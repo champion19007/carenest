@@ -1,9 +1,60 @@
 import Link from 'next/link'
-import {requireUser} from '@/lib/auth'
-import {patientAppointments} from '@/lib/domain/patient'
-import {ownedPets} from '@/lib/domain/pets'
-import {listFamily} from '@/lib/db/family'
-import {PatientWorkspace} from '@/components/patient-workspace'
-import {slotDay,slotTime} from '@/lib/slot-format'
-export const dynamic='force-dynamic'
-export default async function PatientDashboard(){const user=await requireUser('/dashboard/patient');const [appointments,pets,family]=await Promise.all([patientAppointments(user.id),ownedPets(user.id),listFamily(user.id)]);const next=appointments.upcoming[0];return <PatientWorkspace title={`Your care, ${user.name||'welcome'}`}><div className="grid gap-5 md:grid-cols-3">{[['Upcoming visits',appointments.upcoming.length,'/account'],['Household members',family.length,'/account/profile'],['Pets',pets.length,'/account/pets']].map(([label,count,href])=><Link key={String(label)} href={String(href)} className="rounded-2xl border border-border bg-card p-6"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-3 text-3xl font-bold text-primary">{count}</p></Link>)}</div><section className="appointment-banner mt-7"><p className="text-xs">Next appointment</p><h2 className="mt-3 text-xl">{next?next.doctor_name:'Find your next step'}</h2><p className="mt-3 text-sm">{next?.starts_at?`${slotDay(next.starts_at)}, ${slotTime(next.starts_at)} · ${next.status}`:'Choose a doctor or veterinarian and request a suitable time.'}</p><Link href={next?'/account':'/search'} className="care-button mt-4">{next?'View appointment':'Find care'}</Link></section><div className="mt-7 grid gap-4 sm:grid-cols-2"><Link href="/account/records" className="rounded-2xl border border-border bg-card p-6">Consultation notes and prescriptions</Link><Link href="/account/labs" className="rounded-2xl border border-border bg-card p-6">Lab orders and results</Link><Link href="/account/notifications" className="rounded-2xl border border-border bg-card p-6">Appointment updates</Link><Link href="/surgeries" className="rounded-2xl border border-border bg-card p-6">Surgery enquiries</Link></div></PatientWorkspace>}
+import { CalendarDays, ClipboardList, HeartHandshake, PawPrint, UsersRound } from 'lucide-react'
+import { requireUser } from '@/lib/auth'
+import { patientAppointments } from '@/lib/domain/patient'
+import { ownedPets } from '@/lib/domain/pets'
+import { listFamily } from '@/lib/db/family'
+import { PatientWorkspace } from '@/components/patient-workspace'
+import { slotDay, slotTime } from '@/lib/slot-format'
+
+export const dynamic = 'force-dynamic'
+
+export default async function PatientDashboard() {
+  const user = await requireUser('/dashboard/patient')
+  const [appointments, pets, family] = await Promise.all([
+    patientAppointments(user.id), ownedPets(user.id), listFamily(user.id),
+  ])
+  const next = appointments.upcoming[0]
+  const awaitingPayment = next?.status === 'requested' && next.payment_required
+  const household = [
+    { href: '/account/profile', label: 'Family & profile', value: family.length, Icon: UsersRound },
+    { href: '/account/pets', label: 'Pets', value: pets.length, Icon: PawPrint },
+  ]
+
+  return <PatientWorkspace title={`Welcome, ${user.name}`} description="Manage your visits and care for your household.">
+    <section className="care-next-visit">
+      <span className="care-service-icon"><CalendarDays size={22} aria-hidden="true" /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-muted-foreground">{next ? 'Next appointment' : 'Your appointments'}</p>
+        <h2 className="mt-1 text-xl">{next?.doctor_name ?? 'No upcoming visits'}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {next?.starts_at ? `${slotDay(next.starts_at)}, ${slotTime(next.starts_at)} IST` : 'Search for a doctor and compare visit options and fees.'}
+        </p>
+        {next && <p className="mt-1 text-sm font-medium">{awaitingPayment ? 'Awaiting payment' : next.status === 'requested' ? 'Awaiting clinic confirmation' : 'Confirmed'}</p>}
+      </div>
+      <Link href={awaitingPayment ? `/account/checkout/${encodeURIComponent(next.id)}` : next ? '/account' : '/search'} className="care-button">
+        {awaitingPayment ? 'Continue to payment' : next ? 'View appointments' : 'Find a doctor'}
+      </Link>
+    </section>
+    <section className="mt-8" aria-labelledby="household-heading">
+      <h2 id="household-heading" className="text-xl">Your household</h2>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {household.map(({ href, label, value, Icon }) => <Link key={href} href={href} className="care-panel flex items-center gap-3 p-4 hover:bg-soft">
+          <span className="care-service-icon"><Icon size={19} aria-hidden="true" /></span>
+          <span className="flex-1 font-medium">{label}</span>
+          <span className="font-semibold text-primary">{value}</span>
+        </Link>)}
+      </div>
+    </section>
+    <section className="mt-8" aria-labelledby="care-records-heading">
+      <h2 id="care-records-heading" className="text-xl">Records and requests</h2>
+      <div className="mt-3 flex flex-wrap gap-x-6">
+        <Link href="/account/records" className="care-text-link"><ClipboardList size={18} aria-hidden="true" />Notes and prescriptions</Link>
+        <Link href="/account/home-care" className="care-text-link"><HeartHandshake size={18} aria-hidden="true" />Home care requests</Link>
+        <Link href="/account/labs" className="care-text-link">Lab orders and results</Link>
+        <Link href="/account/notifications" className="care-text-link">Appointment updates</Link>
+        <Link href="/surgeries" className="care-text-link">Surgery enquiries</Link>
+      </div>
+    </section>
+  </PatientWorkspace>
+}

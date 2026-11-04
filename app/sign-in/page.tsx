@@ -55,7 +55,7 @@ export default async function SignInPage({
 
       <section className="mx-auto grid max-w-[1100px] grid-cols-1 gap-10 px-5 pb-20 pt-6 lg:grid-cols-[1fr_22rem] lg:px-8">
         <div className="min-w-0 rounded-xl border border-border bg-card p-7 sm:p-9">
-          <p className="eyebrow">Patient login</p>
+          <p className="eyebrow">Patient and clinician sign-in</p>
           <h1 className="mt-3 text-4xl">Log in to CareNest</h1>
           <p className="mt-3 max-w-md leading-8 text-muted-foreground">
             {smsProviderName()==='console'?'Use a local demo code, or receive a real code through a configured WhatsApp channel.':'Receive a 6-digit sign-in code on your phone. There is no password to remember.'}

@@ -1,3 +1,5 @@
+import {appointmentStatusLabel} from '@/lib/appointment-labels'
+import {WorkspaceTitle} from '@/components/workspace/ui'
 import {workspaceTransaction} from '@/lib/domain/workspace-access'
 import Link from 'next/link'
 import { CalendarClock, IndianRupee, Inbox, Phone, Stethoscope, Users, Video } from 'lucide-react'
@@ -55,7 +57,8 @@ export default async function RequestsPage() {
 
   return (
     <>
-      <div className="space-y-8">
+      <WorkspaceTitle title="Visit requests" description="Review new requests and follow up on visits you have already answered." />
+      <div className="workspace-page space-y-8">
         <section>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold">
@@ -198,11 +201,7 @@ export default async function RequestsPage() {
                           : 'bg-warning/10 text-warning'
                     }`}
                   >
-                    {request.status === 'attended'
-                      ? 'Seen'
-                      : request.status === 'confirmed'
-                        ? 'Confirmed'
-                        : 'Declined'}
+                    {appointmentStatusLabel(request.status)}
                   </span>
 
                   {/* Only a confirmed appointment can become an attended one,

@@ -11,6 +11,7 @@ export function BookingForm({
   slug,
   doctorName,
   offersVideo,
+  needsPayment = true,
   offersHomeVisit=false,
   addresses=[],
   patientName,
@@ -24,6 +25,7 @@ export function BookingForm({
   slug: string
   doctorName: string
   offersVideo: boolean
+  needsPayment?: boolean
   offersHomeVisit?:boolean
   addresses?:{id:string;label:string}[]
   patientName: string
@@ -164,7 +166,7 @@ export function BookingForm({
                 type="button"
                 onClick={() => setSlotId(slot.slotId)}
                 aria-pressed={slotId === slot.slotId}
-                className={`min-h-10 rounded-lg border px-4 text-sm font-semibold transition-colors ${
+                className={`min-h-11 rounded-lg border px-4 text-sm font-semibold transition-colors ${
                   slotId === slot.slotId
                     ? 'border-primary bg-cta text-cta-foreground'
                     : 'border-border hover:border-primary hover:bg-soft'
@@ -203,13 +205,13 @@ export function BookingForm({
             'Choose a time slot to continue.'
           )}
         </p>
-        <Submit disabled={!slotId} />
+        <Submit disabled={!slotId} needsPayment={needsPayment} />
       </div>
     </form>
   )
 }
 
-function Submit({ disabled }: { disabled: boolean }) {
+function Submit({ disabled, needsPayment }: { disabled: boolean; needsPayment: boolean }) {
   const status = useFormStatus()
   return (
     <button
@@ -217,7 +219,7 @@ function Submit({ disabled }: { disabled: boolean }) {
       disabled={disabled || status.pending}
       className="mt-4 min-h-13 w-full rounded-lg bg-cta font-semibold text-cta-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
     >
-      {status.pending ? 'Holding your time…' : 'Continue to payment'}
+      {status.pending ? 'Saving your appointment…' : needsPayment ? 'Continue to payment' : 'Confirm appointment'}
     </button>
   )
 }

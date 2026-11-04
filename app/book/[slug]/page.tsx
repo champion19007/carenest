@@ -20,6 +20,7 @@ export default async function BookPage({ params, searchParams }: { params: Promi
   const doctor = await findDoctorBySlug(slug)
   if (!doctor) notFound()
   if(doctor.catalogue_only)return <main className="care-container py-12"><h1>Demo checkout needs setup</h1><p>Cashfree sandbox booking has not been enabled on this deployment.</p><Link href={`/doctor/${doctor.slug}`}>Back to profile</Link></main>
+  const needsPayment = doctor.fee > 0
   await ensureSlots(doctor.id)
 
   /* Booking is the point where an account becomes necessary. */
@@ -50,13 +51,14 @@ export default async function BookPage({ params, searchParams }: { params: Promi
 
         <h1 className="mt-5 text-3xl sm:text-4xl">Book your appointment</h1>
         <p className="mt-3 max-w-2xl leading-8 text-muted-foreground">
-          Choose a date and time, then pay in Cashfree sandbox. Your appointment is scheduled after payment is verified. No real money moves during this MVP test.
+          {needsPayment ? 'Choose a date and time, then complete your test payment to confirm the appointment.' : 'Choose a date and time to confirm your appointment. The consultation fee is waived.'}
         </p>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_18rem]">
           <BookingForm
             slug={doctor.slug}
             doctorName={doctor.name}
+            needsPayment={needsPayment}
             offersVideo={doctor.video}
             offersHomeVisit={doctor.home_visit&&(!doctor.is_demo||localMode())}
             addresses={doctor.home_visit?await ownAddresses(user.id):[]}
@@ -92,7 +94,7 @@ export default async function BookPage({ params, searchParams }: { params: Promi
 
             <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-muted-foreground">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
-              Your chosen time is held for up to 10 minutes while you pay. Cashfree handles payment details; CareNest confirms the appointment only after checking payment with Cashfree.
+              {needsPayment ? 'We hold your time for up to 10 minutes while you complete the Cashfree sandbox payment.' : 'CareNest confirms your time when you submit the booking.'}
             </p>
           </aside>
         </div>
