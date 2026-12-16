@@ -1,0 +1,74 @@
+# CareNest on Render. The app expects a long-lived Node process: the outbox
+# drain and slot sweep run inside the web service, so no cron service is needed.
+services:
+  - type: web
+    name: carenest
+    runtime: node
+    plan: free
+    region: singapore # Same region as the existing Neon database.
+    buildCommand: npm ci && npm run build:hosted
+    startCommand: npm run start:hosted
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Required. The app refuses to boot in production without all three.
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+      # Public origin. Left unset, the app falls back to RENDER_EXTERNAL_URL.
+      - key: APP_ORIGIN
+        sync: false
+      - key: APP_URL
+        sync: false
+      # Optional integrations. Each feature hides itself while its key is unset.
+      - key: ENABLE_PAYMENTS
+        sync: false
+      - key: CASHFREE_ENV
+        sync: false
+      - key: CASHFREE_CLIENT_ID
+        sync: false
+      - key: CASHFREE_CLIENT_SECRET
+        sync: false
+      - key: CARENEST_DEMO_BOOKING
+        sync: false
+      - key: CARENEST_DEMO_VIDEO
+        sync: false
+      - key: CARENEST_DEMO_VIDEO_HOST_ID
+        sync: false
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+      # Sign-in channels.
+      #
+      # SMS is deliberately absent. The Twilio account is a trial with zero
+      # verified recipient numbers, so it cannot deliver to anyone; lifting
+      # that needs a paid upgrade, and Indian carriers additionally filter
+      # non-DLT A2P traffic, which is deferred. With SMS_PROVIDER unset,
+      # smsProviderName() returns 'disabled' and the SMS form is suppressed
+      # rather than offered and broken.
+      #
+      # That leaves Google OAuth as the only route for a NEW user and email
+      # codes for a returning one, so both are required, not optional.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: EMAIL_ENABLED
+        value: "1"
+      - key: EMAIL_OTP_ENABLED
+        value: "1"
+      - key: EMAIL_PROVIDER
+        value: gmail
+      - key: GMAIL_SENDER_EMAIL
+        sync: false
+      - key: GMAIL_APP_PASSWORD
+        sync: false
+      - key: SENTRY_DSN
+        sync: false

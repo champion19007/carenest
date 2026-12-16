@@ -1,9 +1,0 @@
-{
-  "buildCommand": "npm run build:vercel",
-  "crons": [
-    {
-      "path": "/api/cron/sweep",
-      "schedule": "0 3 * * *"
-    }
-  ]
-}

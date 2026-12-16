@@ -35,7 +35,6 @@ export default async function WelcomePage({
 
       <section className="mx-auto max-w-[520px] px-5 pb-20 pt-10">
         <div className="rounded-xl border border-border bg-card p-7 sm:p-9">
-          <p className="eyebrow">One last thing</p>
           <h1 className="mt-3 text-3xl">What should we call you?</h1>
           <p className="mt-3 leading-8 text-muted-foreground">
             Clinics see this name on their calendar, so use the name you would give at a reception

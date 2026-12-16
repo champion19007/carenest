@@ -49,7 +49,7 @@ export function PracticeShell({ children, clinicLabel, clinicianName, demo = fal
       aria-current={isActive(href) ? 'page' : undefined}>
       <Icon size={18} aria-hidden="true" /><span>{label}</span>
     </Link>
-  const fullNavigation = <nav className="practice-nav" aria-label="Clinic tools">
+  const fullNavigation = <nav className="workspace-nav" aria-label="Clinic tools">
     <p>Daily work</p>
     {daily.map(renderLink)}
     {renderLink({ href: '/practice/communications', label: 'Messages', Icon: MessagesSquare })}
@@ -60,13 +60,13 @@ export function PracticeShell({ children, clinicLabel, clinicianName, demo = fal
     <Link href="/" className="practice-patient-site">Go to patient site</Link>
   </nav>
 
-  return <div className="practice-surface">
+  return <div className="workspace-surface">
     <a href="#practice-main" className="workspace-skip">Skip to workspace</a>
     <Dialog title="Clinic navigation" open={open} onClose={() => setOpen(false)}>
       {open && fullNavigation}
     </Dialog>
     <aside className="workspace-rail" aria-label="Clinic workspace navigation">
-      <div className="practice-brand"><Logo /><span>For clinics</span></div>
+      <div className="workspace-brand"><Logo /><span>For clinics</span></div>
       {fullNavigation}
     </aside>
     <div className="workspace-body">
@@ -94,7 +94,7 @@ export function PracticeShell({ children, clinicLabel, clinicianName, demo = fal
           </button>
         </form>
       </header>
-      <nav className="practice-quick-nav" aria-label="Daily clinic tasks">{daily.map(renderLink)}</nav>
+      <nav className="workspace-quick-nav" aria-label="Daily clinic tasks">{daily.map(renderLink)}</nav>
       <main id="practice-main" tabIndex={-1} className="workspace-main">{children}</main>
     </div>
   </div>

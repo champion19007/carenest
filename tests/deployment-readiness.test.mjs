@@ -60,10 +60,12 @@ test('health checks refuse incomplete configuration before touching the database
  }finally{for(const key of Object.keys(process.env))if(!(key in env))delete process.env[key];Object.assign(process.env,env)}
 })
 
-test('Vercel cannot open an embedded database even when a local-mode flag was accidentally copied',async()=>{
- const env={...process.env},saved={db:globalThis.__carenestDb,promise:globalThis.__carenestDbPromise,ready:globalThis.__carenestDbReady};let opened=0
- Object.assign(process.env,{VERCEL:'1',CARENEST_LOCAL_MODE:'1',NODE_ENV:'production'});delete globalThis.__carenestDb;delete globalThis.__carenestDbPromise;delete globalThis.__carenestDbReady
- const load=loadServices({}, {'./adapters':{createDatabase:async()=>{opened++;throw new Error('Local filesystem must not be opened')}}}),client=load('lib/db/client.ts')
- try{await assert.rejects(client.getDb().one('SELECT 1'),/Embedded local storage cannot run on Vercel/);assert.equal(opened,0)}
- finally{globalThis.__carenestDb=saved.db;globalThis.__carenestDbPromise=saved.promise;globalThis.__carenestDbReady=saved.ready;for(const key of Object.keys(process.env))if(!(key in env))delete process.env[key];Object.assign(process.env,env)}
-})
+for(const platform of [{VERCEL:'1'},{RENDER:'true'}]){
+ test(`${Object.keys(platform)[0]} cannot open an embedded database even when a local-mode flag was accidentally copied`,async()=>{
+  const env={...process.env},saved={db:globalThis.__carenestDb,promise:globalThis.__carenestDbPromise,ready:globalThis.__carenestDbReady};let opened=0
+  Object.assign(process.env,{...platform,CARENEST_LOCAL_MODE:'1',NODE_ENV:'production'});delete globalThis.__carenestDb;delete globalThis.__carenestDbPromise;delete globalThis.__carenestDbReady
+  const load=loadServices({}, {'./adapters':{createDatabase:async()=>{opened++;throw new Error('Local filesystem must not be opened')}}}),client=load('lib/db/client.ts')
+  try{await assert.rejects(client.getDb().one('SELECT 1'),/Embedded local storage cannot run on a hosted platform/);assert.equal(opened,0)}
+  finally{globalThis.__carenestDb=saved.db;globalThis.__carenestDbPromise=saved.promise;globalThis.__carenestDbReady=saved.ready;for(const key of Object.keys(process.env))if(!(key in env))delete process.env[key];Object.assign(process.env,env)}
+ })
+}

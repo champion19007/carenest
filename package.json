@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "node scripts/local-start.mjs --dev",
     "build": "node scripts/local-build.mjs",
-    "build:vercel": "node scripts/hosted-build.mjs",
+    "build:hosted": "node scripts/hosted-build.mjs",
+    "start:hosted": "next start -H 0.0.0.0",
     "start": "node scripts/local-start.mjs",
     "seed": "tsx scripts/seed.mjs",
     "test": "tsx --test --test-concurrency=2 \"tests/*.test.mjs\"",
@@ -35,7 +36,7 @@
     "livekit-client": "^2.22.3",
     "livekit-server-sdk": "^2.19.1",
     "lucide-react": "^1.16.0",
-    "next": "16.4.3",
+    "next": "^16.5.2",
     "nodemailer": "^10.1.0",
     "pg": "8.23.1",
     "react": "^19",
@@ -60,5 +61,8 @@
   },
   "allowScripts": {
     "esbuild@0.28.2": true
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

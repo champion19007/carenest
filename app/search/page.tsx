@@ -131,7 +131,6 @@ export default async function SearchPage({
 
       <div className="discovery-hero border-b border-border">
         <div className="mx-auto max-w-[1320px] px-5 py-8 lg:px-8">
-          <p className="eyebrow">Find a doctor</p>
           <h1 className="mt-3 text-3xl sm:text-4xl">
             {query.homeVisit ? 'Doctors for home visits' : area ? `Doctors in ${area.name}` : 'Find your doctor'}
           </h1>

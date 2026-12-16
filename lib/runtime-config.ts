@@ -1,7 +1,9 @@
 /** Pure configuration checks: safe to use before any database or provider call. */
 export type DeploymentIssue='DATABASE_MISSING'|'DATABASE_INVALID'|'AUTH_SECRET_MISSING'|'ENCRYPTION_KEY_MISSING'|'LOCAL_MODE_ON_HOST'
+/** Vercel sets VERCEL=1, Render sets RENDER=true; neither may serve embedded local data. */
+export function hostedPlatform(env:NodeJS.ProcessEnv=process.env){return env.VERCEL==='1'||env.RENDER==='true'}
 export function deploymentIssue(env:NodeJS.ProcessEnv=process.env):DeploymentIssue|null{
- const hosted=env.VERCEL==='1',local=env.CARENEST_LOCAL_MODE==='1'
+ const hosted=hostedPlatform(env),local=env.CARENEST_LOCAL_MODE==='1'
  if(hosted&&local)return 'LOCAL_MODE_ON_HOST'
  if(!hosted&&(local||env.NODE_ENV!=='production'))return null
  if(!env.DATABASE_URL?.trim())return 'DATABASE_MISSING'

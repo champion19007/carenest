@@ -28,7 +28,7 @@ jobs:
       - name: Build-tool dependency audit
         run: npm audit --audit-level=critical
       - name: Build without hosted credentials
-        run: npm run build:vercel
+        run: npm run build:hosted
       - name: Retain coverage report
         if: always()
         uses: actions/upload-artifact@v4
