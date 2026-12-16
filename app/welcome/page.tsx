@@ -30,7 +30,7 @@ export default async function WelcomePage({
     <main className="min-h-screen bg-surface">
       <header className="mx-auto flex max-w-[1320px] items-center justify-between px-5 py-5 lg:px-8">
         <Logo />
-        <ThemeToggle compact />
+        <ThemeToggle />
       </header>
 
       <section className="mx-auto max-w-[520px] px-5 pb-20 pt-10">

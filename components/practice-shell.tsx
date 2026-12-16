@@ -87,7 +87,7 @@ export function PracticeShell({ children, clinicLabel, clinicianName, demo = fal
         <Link href="/practice/patients?view=all&add=1" className="workspace-add-patient" aria-label="Add patient">
           <Plus size={16} aria-hidden="true" /><span>Add patient</span>
         </Link>
-        <ThemeToggle compact />
+        <ThemeToggle />
         <form action={signOut}>
           <button type="submit" className="workspace-account" aria-label="Log out">
             <span>{clinicianName}</span><LogOut size={16} aria-hidden="true" />

@@ -114,7 +114,7 @@ export function PatientShell({ title, description, children }: {
           <strong>{title}</strong><span>Your care · IST</span>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <ThemeToggle compact />
+          <ThemeToggle />
           <form action={signOut}>
             <button type="submit" className="workspace-account" aria-label="Log out">
               <span>Log out</span><LogOut size={16} aria-hidden="true" />

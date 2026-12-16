@@ -17,7 +17,7 @@ export function HelpHero({ heading }: { heading?: string }) {
             <Link href="/help" className="font-medium hover:underline">
               Contact us
             </Link>
-            <ThemeToggle compact />
+            <ThemeToggle />
           </nav>
         </div>
         <div className="mx-auto max-w-[1100px] px-5 pb-14 lg:px-8">

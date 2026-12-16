@@ -38,7 +38,7 @@ export function SiteHeader() {
       <nav aria-label="Main navigation" className="hidden items-center gap-1 xl:flex">{navLinks.map(({ href, label }) => <Link key={href} href={href} className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium hover:bg-soft ${path === href ? 'text-primary' : 'text-muted-foreground'}`}>{href === '/pets' && <PawPrint className="size-4" />}{label}</Link>)}</nav>
       <div className="flex items-center gap-2">
         <Link href="/for-providers" className="mr-2 hidden text-sm font-semibold text-muted-foreground 2xl:inline">For providers</Link>
-        <ThemeToggle compact />
+        <ThemeToggle />
         <div className="hidden sm:flex">{account === undefined ? <span aria-hidden="true" className="h-11 w-24 animate-pulse rounded-xl bg-muted" /> : account ? <AccountMenu name={account.name} phone={account.phone} role={account.role} /> : <AuthButtons />}</div>
         <button type="button" onClick={() => setMobileOpen(!mobileOpen)} aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen} aria-controls="mobile-header-menu" className="inline-flex size-11 items-center justify-center rounded-lg border border-input xl:hidden">{mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}</button>
       </div>

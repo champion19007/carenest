@@ -1,9 +1,21 @@
 'use client'
-import {useEffect,useState} from 'react'
+import {useEffect,useId,useState} from 'react'
+import {Monitor,Moon,Sun} from 'lucide-react'
 type Theme='light'|'dark'|'system'
-export function ThemeToggle({compact=false,onBanner=false}:{compact?:boolean;onBanner?:boolean}){
+/* Radios rather than buttons: the three options are one exclusive choice, so
+   the browser gives arrow-key navigation and group semantics for free, and a
+   screen reader announces "2 of 3" without any ARIA of our own. */
+const options=[
+ {value:'system' as const,label:'System',Icon:Monitor},
+ {value:'light' as const,label:'Light',Icon:Sun},
+ {value:'dark' as const,label:'Dark',Icon:Moon},
+]
+export function ThemeToggle(){
  const [theme,setTheme]=useState<Theme>('system')
  const [ready,setReady]=useState(false)
+ /* Unique per instance: a page may render the toggle twice (topbar and mobile
+    nav), and two radio groups sharing a name would fight over one selection. */
+ const name=useId()
  useEffect(()=>{let saved:Theme='system';try{const value=localStorage.getItem('carenest-theme');if(value==='light'||value==='dark')saved=value}catch{}setTheme(saved);setReady(true)},[])
  useEffect(()=>{
   if(!ready)return
@@ -13,5 +25,5 @@ export function ThemeToggle({compact=false,onBanner=false}:{compact?:boolean;onB
   return()=>media.removeEventListener('change',sync)
  },[theme,ready])
  function change(next:Theme){setTheme(next);try{localStorage.setItem('carenest-theme',next)}catch{}}
- return <label className={`inline-flex min-h-11 items-center ${onBanner?'text-banner-foreground':'text-foreground'}`}><span className="sr-only">Colour theme</span><select aria-label="Colour theme" value={theme} onChange={e=>change(e.target.value as Theme)} className={`field field-inline max-w-36 text-sm ${onBanner?'field-on-banner':''}`}><option value="system">{compact?'System':'System theme'}</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+ return <fieldset><legend className="sr-only">Colour theme</legend><div className="care-segments theme-segments">{options.map(({value,label,Icon})=><label key={value} title={label} className={theme===value?'selected':''}><input type="radio" name={name} value={value} checked={theme===value} onChange={()=>change(value)}/><Icon className="size-4" aria-hidden="true"/><span className="sr-only">{label}</span></label>)}</div></fieldset>
 }

@@ -30,7 +30,7 @@ export default async function SignUpPage() {
       <header className="mx-auto flex max-w-[1320px] items-center justify-between px-5 py-5 lg:px-8">
         <Logo />
         <div className="flex items-center gap-3">
-          <ThemeToggle compact />
+          <ThemeToggle />
           <Link href="/sign-in" className="text-sm font-semibold text-primary hover:underline">
             Already have an account?
           </Link>

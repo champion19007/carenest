@@ -70,7 +70,7 @@ export default async function AdminPage() {
             <span className="text-sm font-semibold text-banner-muted">Admin · {admin.username}</span>
           </div>
           <div className="flex items-center gap-3">
-            <ThemeToggle compact />
+            <ThemeToggle />
             <form action={adminLogout}>
               <button
                 type="submit"
