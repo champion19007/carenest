@@ -306,5 +306,36 @@ input:focus-visible,textarea:focus-visible{outline:2px solid var(--ring);outline
 ::selection { background: var(--soft); color: var(--primary); }
 html { scrollbar-color: var(--input) transparent; }
 input, textarea, select { caret-color: var(--primary); }
+
+/* Native selects.
+   The closed control is ours to style; the open option list is drawn by the
+   operating system and no CSS reaches it, which is why `color-scheme` above
+   matters — it is the only thing that keeps that popup on-theme.
+   Replacing the UA arrow is the rest of the job: left alone, every select
+   carries whatever chevron the OS ships, at a weight and colour that match
+   nothing else on the page. Excluded for multiple/size selects, which render
+   as list boxes and have no arrow to replace. */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23526071' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 0.75rem;
+}
+.dark select:not([multiple]):not([size]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23aab7c7' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+
+/* The theme toggle is the one select that is not a form field: it sits inline
+   in a topbar, so it takes .field's border, radius and height but not its
+   full width. On the dark banner it inverts. */
+.field-inline { width: auto; }
+select.field-on-banner:not([multiple]) {
+  background-color: var(--banner);
+  color: var(--banner-foreground);
+  border-color: var(--banner-foreground);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23aab7c7' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
 a { text-underline-offset: 0.18em; }
 input[type=checkbox], input[type=radio] { accent-color: var(--primary); }

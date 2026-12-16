@@ -13,5 +13,5 @@ export function ThemeToggle({compact=false,onBanner=false}:{compact?:boolean;onB
   return()=>media.removeEventListener('change',sync)
  },[theme,ready])
  function change(next:Theme){setTheme(next);try{localStorage.setItem('carenest-theme',next)}catch{}}
- return <label className={`inline-flex min-h-11 items-center ${onBanner?'text-banner-foreground':'text-foreground'}`}><span className="sr-only">Colour theme</span><select aria-label="Colour theme" value={theme} onChange={e=>change(e.target.value as Theme)} className={`min-h-11 max-w-28 rounded-lg border px-2 text-sm ${onBanner?'border-banner-foreground bg-banner':'border-input bg-card'}`}><option value="system">{compact?'System':'System theme'}</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+ return <label className={`inline-flex min-h-11 items-center ${onBanner?'text-banner-foreground':'text-foreground'}`}><span className="sr-only">Colour theme</span><select aria-label="Colour theme" value={theme} onChange={e=>change(e.target.value as Theme)} className={`field field-inline max-w-36 text-sm ${onBanner?'field-on-banner':''}`}><option value="system">{compact?'System':'System theme'}</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 }
