@@ -30,8 +30,14 @@ export function googleIsConfigured() {
 
 export function redirectUri(origin: string) {
   /* An explicit APP_URL wins: behind a proxy the request's own origin can be
-     the internal one, and Google matches this string exactly. */
-  const base = process.env.APP_URL?.replace(/\/$/, '') || origin
+     the internal one, and Google matches this string exactly.
+     Render sets RENDER_EXTERNAL_URL to the public https origin, so prefer it
+     over the request origin: without it a proxied request can yield
+     http://… and Google rejects the mismatch. Unset off Render, so local
+     development still uses the request origin. */
+  const base = process.env.APP_URL?.replace(/\/$/, '')
+    || process.env.RENDER_EXTERNAL_URL?.replace(/\/$/, '')
+    || origin
   return `${base}/api/auth/google/callback`
 }
 
