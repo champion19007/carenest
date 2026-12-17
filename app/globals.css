@@ -5,6 +5,7 @@
 @import './dashboard.css';
 @import './landing.css';
 @import './replica.css';
+@import './home-care.css';
 
 @source './**/*.{ts,tsx}';
 @source '../components/**/*.{ts,tsx}';
