@@ -13,8 +13,8 @@
 @theme inline {
   /* Inter for everything readable, Plus Jakarta Sans for headings. Both are
      humanist sans faces — the register healthcare products want. */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'General Sans', var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'General Sans', var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -60,27 +60,27 @@
 :root {
   color-scheme: light;
 
-  --background: #e9edf4;
-  --foreground: #14161c;
+  --background: #eaedf4;
+  --foreground: #101010;
   --card: #ffffff;
-  --card-foreground: #14161c;
+  --card-foreground: #101010;
   --popover: #ffffff;
-  --popover-foreground: #14161c;
+  --popover-foreground: #101010;
 
   /* Near-black carries the committed action, as in the reference: the only
      filled control on a screen is the one you are meant to press. */
-  --primary: #14161c;
+  --primary: #101010;
   --primary-foreground: #ffffff;
-  --soft: #dde6f4;
+  --soft: #e2e7f1;
 
-  --cta: #14161c;
+  --cta: #101010;
   --cta-foreground: #ffffff;
 
-  --secondary: #dbe6f6;
-  --secondary-foreground: #2f3f5a;
+  --secondary: #dde6f0;
+  --secondary-foreground: #3b5e80;
 
-  --accent: #5b7fb9;
-  --accent-foreground: #15213a;
+  --accent: #577da5;
+  --accent-foreground: #1b2f45;
 
   --muted: #f2f5fa;
   --muted-foreground: #626a7a;
@@ -89,12 +89,12 @@
 
   --border: #dfe5ef;
   --input: #c7cfdd;
-  --ring: #14161c;
+  --ring: #101010;
 
   --success: #2f7d63;
   --warning: #b4700f;
 
-  --banner: #14161c;
+  --banner: #101010;
   --banner-foreground: #ffffff;
   --banner-muted: #c3cbd9;
 
@@ -104,8 +104,8 @@
   /* Two gradients, not one. The rail is the reference's floating dark nav;
      the feature panels are its pale blue cards, which carry dark text. */
   --rail-gradient: linear-gradient(170deg, #1d222e 0%, #0e1116 100%);
-  --panel-gradient: linear-gradient(145deg, #c3d6ef 0%, #e7eef7 72%);
-  --panel-foreground: #14161c;
+  --panel-gradient: linear-gradient(145deg, #bdd0e6 0%, #eaedf4 72%);
+  --panel-foreground: #101010;
 }
 
 /* ----------------------------------------------------------- dark theme */
@@ -123,11 +123,11 @@
 
   /* Inverted after dark: the filled control becomes the light one. */
   --primary: #eceff5;
-  --primary-foreground: #14161c;
+  --primary-foreground: #101010;
   --soft: #232833;
 
   --cta: #eceff5;
-  --cta-foreground: #14161c;
+  --cta-foreground: #101010;
 
   --secondary: #1d2735;
   --secondary-foreground: #a8c2e4;
@@ -188,7 +188,7 @@ a {
 h1,
 h2,
 h3 {
-  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-family: 'General Sans', var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   font-weight: 700;
   letter-spacing: -0.022em;
   line-height: 1.18;

@@ -54,6 +54,11 @@ export default function RootLayout({
   return (
     <html lang="en-IN" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        {/* General Sans is the brief's face. It is on Fontshare rather than
+            Google Fonts, so next/font cannot self-host it; the stack in
+            globals.css keeps Inter as the fallback if this never arrives. */}
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=general-sans@400,500,600,700&display=swap" />
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
       <body className={`${inter.variable} ${jakarta.variable} font-sans`}>
