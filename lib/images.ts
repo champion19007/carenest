@@ -45,6 +45,14 @@ export function photoUrl(photo: Photo, width: number, ratio?: number) {
 
 export const photos = {
   /* Home ------------------------------------------------------------- */
+  /* A glass form rather than a clinic scene. The brief's reference opens on
+     a transparent double helix, and an abstract has a second advantage here:
+     no stock patient, no stock clinic, nothing to date or to misrepresent. */
+  heroHelix: {
+    id: 'photo-1767515688731-19e90bb276ac',
+    alt: 'Clear glass tubes twisting around each other like a double helix',
+    focus: '50% 50%',
+  },
   heroConsult: {
     id: 'photo-1631217868264-e5b90bb7e133',
     alt: 'A doctor in a white coat going through a report with a patient, both smiling',

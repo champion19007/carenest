@@ -156,3 +156,53 @@
 .lp-footer-columns ul { display: flex; flex-direction: column; gap: .45rem; list-style: none; margin: 0; padding: 0; }
 .lp-footer-columns a { color: var(--muted-foreground); font-size: .8rem; }
 .lp-footer-columns a:hover { color: var(--primary); }
+
+/* ===========================================================================
+   Hero, built on the reference's opening screen: a full-bleed glass helix,
+   an oversized uppercase headline under it, then one filled action.
+   ========================================================================= */
+.lp-hero {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  padding: 2.5rem 0 3.5rem;
+}
+@media (min-width: 62rem) {
+  /* Side by side past 62rem. The reference stacks because it is a phone;
+     on a wide screen the same composition reads as two columns. */
+  .lp-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; }
+}
+.lp-hero-art {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  /* The source frame is neutral grey; this wash seats it on the blue ground
+     without recolouring the glass itself. */
+  background: var(--panel-gradient);
+}
+.lp-hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+.dark .lp-hero-art img { mix-blend-mode: screen; opacity: .85; }
+
+/* Set tight and large, as the reference does. clamp keeps it from running off
+   a narrow phone, and the ch cap stops it going more than two words a line. */
+.lp-hero h1 {
+  font-size: clamp(2.6rem, 7.5vw, 4.6rem);
+  font-weight: 600;
+  line-height: .95;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  max-width: 11ch;
+  margin: 0;
+}
+.lp-hero-lede {
+  margin-top: 1.5rem;
+  max-width: 34ch;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+/* The reference's call to action spans the screen. Full width on a phone,
+   intrinsic once there is room for the eye to find it anyway. */
+.lp-hero-cta { display: block; width: 100%; margin-top: 2rem; text-align: center; font-size: 1rem; padding: 1rem 1.4rem; }
+@media (min-width: 40rem) { .lp-hero-cta { display: inline-block; width: auto; min-width: 16rem; } }
+.lp-hero-search { margin-top: 2.25rem; }

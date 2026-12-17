@@ -39,7 +39,17 @@ export default async function HomePage(){
  const [doctors,user]=await Promise.all([searchDoctors({kind:'human',sort:'rating',limit:3}),currentUser()])
  const next=user?await nextHomeAppointment(user.id):undefined
  return <main className="min-h-screen bg-background"><SiteHeader/>
-  <section className="care-container care-welcome"><div>{user?.name&&<p className="text-sm font-medium text-muted-foreground">Welcome back, {user.name.trim().split(/\s+/)[0]}</p>}<h1>Find the right care<br className="hidden sm:block"/> for your family.</h1><p className="mt-5 max-w-lg text-base leading-7 text-muted-foreground">Book a clinic visit, speak to a doctor online, or arrange support at home.</p><div className="mt-6"><DiscoverySearch/></div><p className="mt-3 text-sm text-muted-foreground">Compare consultation fees before you choose.</p><nav aria-label="Choose your care" className="care-entry-row mt-6">{services.map(({href,label,Icon})=><Link href={href} key={href} className="care-entry"><Icon className="size-4" aria-hidden="true"/>{label}</Link>)}</nav></div><div className="care-welcome-photo"><Photo photo={photos.heroConsult} ratio={1.12} width={620} priority scrim="none" className="rounded-xl"/></div></section>
+  <section className="care-container lp-hero">
+   <div className="lp-hero-art"><Photo photo={photos.heroHelix} ratio={0.92} width={760} priority scrim="none"/></div>
+   <div>
+    {user?.name&&<p className="mb-5 text-sm font-medium text-muted-foreground">Welcome back, {user.name.trim().split(/\s+/)[0]}</p>}
+    <h1>Care that fits your family</h1>
+    <p className="lp-hero-lede">Find a doctor who feels right for you, see the consultation fee before you book, and choose a time that fits your week.</p>
+    <Link href="/search" className="care-button lp-hero-cta">Get started</Link>
+    <div className="lp-hero-search"><DiscoverySearch/></div>
+    <nav aria-label="Choose your care" className="care-entry-row mt-6">{services.map(({href,label,Icon})=><Link href={href} key={href} className="care-entry"><Icon className="size-4" aria-hidden="true"/>{label}</Link>)}</nav>
+   </div>
+  </section>
   <div className="care-container pb-16">
    <section className="pt-10" aria-labelledby="lp-entry"><h2 id="lp-entry" className="sr-only">Ways to get care</h2>
     <div className="lp-cards">{entryPoints.map(({href,label,note,Icon,tint})=><Link key={href} href={href} className="lp-card">
