@@ -47,93 +47,105 @@
   --color-banner-foreground: var(--banner-foreground);
   --color-banner-muted: var(--banner-muted);
 
-  --radius-lg: 0.625rem;
-  --radius-xl: 0.875rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
 }
 
 /* ---------------------------------------------------------- light theme */
+/* A lavender-tinted ground so white cards read as raised without a border,
+   purple for the committed action, teal for the healthy/positive reading.
+   The two hues are the whole palette: everything else is a tint of them. */
 :root {
   color-scheme: light;
 
-  --background: #f7f8fa;
-  --foreground: #17212f;
+  --background: #f1f1fa;
+  --foreground: #15162e;
   --card: #ffffff;
-  --card-foreground: #17212f;
+  --card-foreground: #15162e;
   --popover: #ffffff;
-  --popover-foreground: #0e1533;
+  --popover-foreground: #15162e;
 
-  /* Deep navy carries the brand in light mode. */
-  --primary: #174cbf;
+  --primary: #7c5cf5;
   --primary-foreground: #ffffff;
-  --soft: #edf2fd;
+  --soft: #eee9fe;
 
-  --cta: #245ee0;
+  --cta: #7c5cf5;
   --cta-foreground: #ffffff;
 
-  --secondary: #eaf3ff;
-  --secondary-foreground: #075ac9;
+  --secondary: #e4f8f4;
+  --secondary-foreground: #0b7f72;
 
-  /* Marigold accent for badges, ratings and highlights. */
-  --accent: #f5a524;
-  --accent-foreground: #2a1a00;
+  --accent: #14b8a6;
+  --accent-foreground: #04302b;
 
-  --muted: #f4f6fb;
-  --muted-foreground: #526071;
-  --surface: #eef1f5;
+  --muted: #f6f6fc;
+  --muted-foreground: #696f90;
+  --surface: #ebebf7;
   --elevated: #ffffff;
 
-  --border: #dce1e8;
-  --input: #84909f;
-  --ring: #245ee0;
+  --border: #e7e7f3;
+  --input: #d3d3e7;
+  --ring: #7c5cf5;
 
-  --success: #1a7f5a;
-  --warning: #b4530a;
+  --success: #0d9488;
+  --warning: #d98324;
 
-  --banner: #122d56;
+  /* The portal rail. A gradient in the reference, so the flat token is only
+     the fallback for anywhere the gradient cannot apply. */
+  --banner: #7c5cf5;
   --banner-foreground: #ffffff;
-  --banner-muted: #c3ccea;
+  --banner-muted: #ded5ff;
+
+  --shadow-card: 0 1px 2px rgba(21, 22, 46, .04), 0 8px 24px rgba(21, 22, 46, .06);
+  --shadow-raised: 0 2px 4px rgba(21, 22, 46, .05), 0 16px 40px rgba(21, 22, 46, .10);
+  --rail-gradient: linear-gradient(160deg, #15c3b6 0%, #3aa7d8 45%, #7c5cf5 100%);
 }
 
 /* ----------------------------------------------------------- dark theme */
+/* The same two hues on a deep indigo ground. Kept because the theme switch is
+   a feature, not decoration: a patient reading results at night needs it. */
 .dark {
   color-scheme: dark;
 
-  --background: #10151c;
-  --foreground: #edf2f8;
-  --card: #18202b;
-  --card-foreground: #edf2f8;
-  --popover: #18202b;
-  --popover-foreground: #edf2f8;
+  --background: #0f1020;
+  --foreground: #ececf6;
+  --card: #191a30;
+  --card-foreground: #ececf6;
+  --popover: #191a30;
+  --popover-foreground: #ececf6;
 
-  /* A lighter blue keeps controls legible after dark. */
-  --primary: #9cbeff;
-  --primary-foreground: #0b2448;
-  --soft: #222d3a;
+  --primary: #a690ff;
+  --primary-foreground: #16103a;
+  --soft: #252545;
 
-  --cta: #245ee0;
+  --cta: #7c5cf5;
   --cta-foreground: #ffffff;
 
-  --secondary: #1b3150;
-  --secondary-foreground: #b9d8ff;
+  --secondary: #11322f;
+  --secondary-foreground: #5fded0;
 
-  --accent: #f5a524;
-  --accent-foreground: #2a1a00;
+  --accent: #2dd4bf;
+  --accent-foreground: #04302b;
 
-  --muted: #1b2a41;
-  --muted-foreground: #aab7c7;
-  --surface: #161d27;
-  --elevated: #222d3a;
+  --muted: #1e1f38;
+  --muted-foreground: #a3a6c4;
+  --surface: #141527;
+  --elevated: #22234018;
 
-  --border: #354151;
-  --input: #748399;
-  --ring: #9cbeff;
+  --border: #2c2d4d;
+  --input: #474a75;
+  --ring: #a690ff;
 
-  --success: #3ddc97;
-  --warning: #f5a524;
+  --success: #2dd4bf;
+  --warning: #e8a33d;
 
-  --banner: #101d31;
-  --banner-foreground: #ece8fb;
-  --banner-muted: #aabbd2;
+  --banner: #1b1c38;
+  --banner-foreground: #ececf6;
+  --banner-muted: #a3a6c4;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+  --shadow-raised: 0 2px 4px rgba(0, 0, 0, .45), 0 16px 40px rgba(0, 0, 0, .5);
+  --rail-gradient: linear-gradient(160deg, #0d6e68 0%, #22407e 45%, #40319c 100%);
 }
 
 * {
@@ -207,7 +219,7 @@ h3 {
 .field {
   width: 100%;
   min-height: 3rem;
-  border-radius: var(--radius-lg);
+  border-radius: .75rem;
   border: 1px solid var(--input);
   background: var(--background);
   color: var(--foreground);
@@ -220,12 +232,12 @@ h3 {
 
 /* Patient-facing discovery system, inspired by the supplied mobile reference. */
 .care-container { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 1.25rem; }
-.care-button { display: inline-flex; min-height: 2.875rem; align-items: center; justify-content: center; gap: .5rem; border-radius: .5rem; background: var(--cta); color: var(--cta-foreground); padding: .7rem 1.1rem; font-size: .875rem; font-weight: 600; transition: filter 160ms; }
-.care-button:hover { filter: brightness(.94); }
+.care-button { display: inline-flex; min-height: 2.875rem; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; background: var(--cta); color: var(--cta-foreground); padding: .7rem 1.4rem; font-size: .875rem; font-weight: 600; box-shadow: 0 2px 8px rgba(124, 92, 245, .28); transition: filter 160ms, box-shadow 160ms; }
+.care-button:hover { filter: brightness(.96); box-shadow: 0 4px 14px rgba(124, 92, 245, .34); }
 .discovery-hero,.dark .discovery-hero { background: var(--background); }
 .discovery-search { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; border: 1px solid var(--input); border-radius: .65rem; background: var(--card); padding: .4rem; }
 .discovery-search:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
-.appointment-banner { border-radius: 1.5rem; padding: 1.5rem; color: white; background: radial-gradient(ellipse at 0% 0%, #5ab2ff70, transparent 65%), linear-gradient(120deg, #096ada, #0674fa); box-shadow: 0 8px 22px #0866d925; }
+.appointment-banner { border-radius: var(--radius-xl); padding: 1.75rem; color: white; background: var(--rail-gradient); box-shadow: 0 10px 30px rgba(60, 50, 170, .22); }
 .pet-discovery { background: linear-gradient(120deg, var(--card), var(--surface)); }
 .specialty-chip { display: inline-flex; align-items: center; gap: .6rem; flex-shrink: 0; padding: .5rem .9rem .5rem .5rem; min-height: 3.5rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); font-size: .8rem; font-weight: 500; transition: border-color 160ms; }
 .specialty-chip:hover { border-color: var(--primary); }
@@ -274,9 +286,9 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 .care-home-choices>a{display:flex;align-items:center;gap:1rem;padding:1.35rem 0;border-bottom:1px solid var(--border)}
 .care-home-choices>a:first-child{border-top:1px solid var(--border)}
 .care-home-choices>a>div{flex:1}.care-home-choices>a:hover h3{text-decoration:underline}
-.care-service-icon{display:inline-flex;width:3rem;height:3rem;flex-shrink:0;align-items:center;justify-content:center;background:var(--surface);border-radius:.6rem;color:var(--foreground)}
+.care-service-icon{display:inline-flex;width:3rem;height:3rem;flex-shrink:0;align-items:center;justify-content:center;background:var(--secondary);border-radius:.9rem;color:var(--secondary-foreground)}
 .care-section-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
-.care-panel{border:1px solid var(--border);border-radius:.75rem;background:var(--card);min-width:0}
+.care-panel{border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--card);box-shadow:var(--shadow-card);min-width:0}
 footer nav>a{display:flex;align-items:center;min-height:2.75rem;font-size:.875rem}
 .care-text-link{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;color:var(--primary);font-size:.875rem;font-weight:600;width:fit-content}.care-text-link:hover{text-decoration:underline}
 .care-secondary{display:inline-flex;min-height:2.875rem;gap:.5rem;align-items:center;justify-content:center;padding:.6rem 1rem;border:1px solid var(--input);border-radius:.5rem;background:var(--card);font-size:.875rem;font-weight:600}.care-secondary:hover{background:var(--surface)}
