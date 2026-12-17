@@ -14,7 +14,7 @@ import {whatsappReady} from '@/lib/whatsapp'
 import {emailCodeConfigured} from '@/lib/domain/email-auth'
 import {EmailSignInForm} from '@/components/email-sign-in-form'
 
-export const metadata = { title: 'Log in · CareNest' }
+export const metadata = { title: 'Log in · Mend' }
 
 /**
  * What the Google callback's error codes mean to a person.
@@ -23,7 +23,7 @@ export const metadata = { title: 'Log in · CareNest' }
  * the CSRF check failed and tells everyone else nothing at all.
  */
 const GOOGLE_ERRORS: Record<string, string> = {
-  'account-link-required':'Sign into your existing CareNest account first, then connect Google from Your updates.',
+  'account-link-required':'Sign into your existing Mend account first, then connect Google from Your updates.',
   'google-account':'This account cannot sign in.',
   'google-not-configured': 'Google sign-in is not switched on for this site. Use your mobile number instead.',
   'google-cancelled': 'You cancelled the Google sign-in. Nothing was changed.',
@@ -55,7 +55,7 @@ export default async function SignInPage({
 
       <section className="mx-auto grid max-w-[1100px] grid-cols-1 gap-10 px-5 pb-20 pt-6 lg:grid-cols-[1fr_22rem] lg:px-8">
         <div className="min-w-0 rounded-xl border border-border bg-card p-7 sm:p-9">
-          <h1 className="mt-3 text-4xl">Log in to CareNest</h1>
+          <h1 className="mt-3 text-4xl">Log in to Mend</h1>
           <p className="mt-3 max-w-md leading-8 text-muted-foreground">
             {smsProviderName()==='console'?'Use a local demo code, or receive a real code through a configured WhatsApp channel.':'Receive a 6-digit sign-in code on your phone. There is no password to remember.'}
           </p>

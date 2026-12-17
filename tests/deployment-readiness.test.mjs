@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {deploymentIssue} from '../lib/runtime-config.ts'
 import {loadServices} from './service-loader.mjs'
 
-const complete={NODE_ENV:'production',VERCEL:'1',DATABASE_URL:'postgresql://fixture:fixture@db.example.test/carenest?sslmode=require',AUTH_SECRET:'a'.repeat(48),DATA_ENCRYPTION_KEY:'b'.repeat(64)}
+const complete={NODE_ENV:'production',VERCEL:'1',DATABASE_URL:'postgresql://fixture:fixture@db.example.test/mend?sslmode=require',AUTH_SECRET:'a'.repeat(48),DATA_ENCRYPTION_KEY:'b'.repeat(64)}
 test('hosted configuration does not confuse a local build with a usable Vercel runtime',()=>{
  assert.equal(deploymentIssue({NODE_ENV:'production',VERCEL:'1'}),'DATABASE_MISSING')
  assert.equal(deploymentIssue({...complete,DATABASE_URL:'   '}),'DATABASE_MISSING')
@@ -22,7 +22,7 @@ test('an unconfigured deployment still serves the app, and stays out of search',
  const env={...process.env};for(const key of ['DATABASE_URL','AUTH_SECRET','JWT_SECRET','DATA_ENCRYPTION_KEY','CARENEST_LOCAL_MODE'])delete process.env[key];Object.assign(process.env,{VERCEL:'1',NODE_ENV:'production'})
  const response=(kind,url)=>({kind,url,headers:new Headers()})
  const load=loadServices({}, {'next/server':{NextResponse:{next:()=>response('next'),rewrite:url=>response('rewrite',String(url)),json:(body,options)=>({...response('json'),body,status:options?.status??200})}}}),{proxy}=load('proxy.ts')
- const request=(path,method='GET')=>({url:'https://carenest.example'+path,nextUrl:new URL('https://carenest.example'+path),method})
+ const request=(path,method='GET')=>({url:'https://mend.example'+path,nextUrl:new URL('https://mend.example'+path),method})
  try{
   // No holding page: a deployment being tested should fail where the missing
   // piece is actually needed, not behind a rewrite that hides which piece.
@@ -62,10 +62,10 @@ test('health checks refuse incomplete configuration before touching the database
 
 for(const platform of [{VERCEL:'1'},{RENDER:'true'}]){
  test(`${Object.keys(platform)[0]} cannot open an embedded database even when a local-mode flag was accidentally copied`,async()=>{
-  const env={...process.env},saved={db:globalThis.__carenestDb,promise:globalThis.__carenestDbPromise,ready:globalThis.__carenestDbReady};let opened=0
-  Object.assign(process.env,{...platform,CARENEST_LOCAL_MODE:'1',NODE_ENV:'production'});delete globalThis.__carenestDb;delete globalThis.__carenestDbPromise;delete globalThis.__carenestDbReady
+  const env={...process.env},saved={db:globalThis.__mendDb,promise:globalThis.__mendDbPromise,ready:globalThis.__mendDbReady};let opened=0
+  Object.assign(process.env,{...platform,CARENEST_LOCAL_MODE:'1',NODE_ENV:'production'});delete globalThis.__mendDb;delete globalThis.__mendDbPromise;delete globalThis.__mendDbReady
   const load=loadServices({}, {'./adapters':{createDatabase:async()=>{opened++;throw new Error('Local filesystem must not be opened')}}}),client=load('lib/db/client.ts')
   try{await assert.rejects(client.getDb().one('SELECT 1'),/Embedded local storage cannot run on a hosted platform/);assert.equal(opened,0)}
-  finally{globalThis.__carenestDb=saved.db;globalThis.__carenestDbPromise=saved.promise;globalThis.__carenestDbReady=saved.ready;for(const key of Object.keys(process.env))if(!(key in env))delete process.env[key];Object.assign(process.env,env)}
+  finally{globalThis.__mendDb=saved.db;globalThis.__mendDbPromise=saved.promise;globalThis.__mendDbReady=saved.ready;for(const key of Object.keys(process.env))if(!(key in env))delete process.env[key];Object.assign(process.env,env)}
  })
 }

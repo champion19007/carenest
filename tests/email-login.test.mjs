@@ -32,7 +32,7 @@ test('email sign-in proves only an existing verified identity and never exposes 
   })
   await t.test('unknown SMTP acknowledgement is not considered proof of delivery',async()=>{
    await reset();loseReceipt=true;await auth.requestEmailCode('owner@example.test','fixture');loseReceipt=false;assert.equal((await db.one('SELECT state FROM email_auth_challenges')).state,'UNKNOWN');assert.equal(await auth.consumeEmailCode('owner@example.test',code(),'fixture'),null)
-   const nativeFetch=globalThis.fetch;process.env.EMAIL_PROVIDER='resend';process.env.RESEND_API_KEY='fixture-only';process.env.EMAIL_FROM='CareNest <sender@example.test>'
+   const nativeFetch=globalThis.fetch;process.env.EMAIL_PROVIDER='resend';process.env.RESEND_API_KEY='fixture-only';process.env.EMAIL_FROM='Mend <sender@example.test>'
    try{
     const sender=load('lib/email.ts');for(const id of [undefined,null,'',42]){globalThis.fetch=async()=>({ok:true,json:async()=>({id})});await assert.rejects(sender.sendSignInEmail('owner@example.test','123456','fixture-intent'),error=>error.code==='EMAIL_UNKNOWN')}
     globalThis.fetch=async()=>({ok:true,json:async()=>({id:'accepted-fixture'})});await sender.sendSignInEmail('owner@example.test','123456','fixture-intent')

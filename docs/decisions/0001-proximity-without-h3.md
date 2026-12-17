@@ -25,7 +25,7 @@ Keep (3). Revisit H3 when the trigger below fires.
 
 ## Why the cost argument does not apply
 
-CareNest makes **zero** map API calls. There is no geocoding on the request
+Mend makes **zero** map API calls. There is no geocoding on the request
 path, no tile service, no directions API. Coordinates are used exactly once —
 by `scripts/seed.mjs`, offline, to compute the adjacency graph — and never read
 again at runtime. There is no bill to cut by 99%.

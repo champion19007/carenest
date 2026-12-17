@@ -68,7 +68,7 @@ export function HelpFooter() {
   return (
     <footer className="border-t border-border px-5 py-10 text-center lg:px-8">
       <Link href="/" className="font-semibold text-primary hover:underline">
-        Back to CareNest
+        Back to Mend
       </Link>
     </footer>
   )

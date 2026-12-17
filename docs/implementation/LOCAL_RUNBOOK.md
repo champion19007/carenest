@@ -1,4 +1,4 @@
-# CareNest local implementation and operating guide
+# Mend local implementation and operating guide
 
 Updated 8 October 2026. This is the guide for the implemented local application. The audit dated 6 October remains historical evidence; the cloud architecture documents remain future migration designs. No AWS, Google Cloud, hosted database, storage bucket or deployment was provisioned. Automatic symptom routing is disabled by default; ordinary text discovery still works. Only enable ENABLE_SYMPTOM_ROUTING after clinical review of its rules.
 

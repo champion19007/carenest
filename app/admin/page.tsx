@@ -26,7 +26,7 @@ import {
 import { listLeadsWithEstimateFlag } from '@/lib/db/leads'
 import { LeadQueue } from '@/components/lead-queue'
 
-export const metadata = { title: 'Admin console · CareNest' }
+export const metadata = { title: 'Admin console · Mend' }
 export const dynamic = 'force-dynamic'
 
 export default async function AdminPage() {

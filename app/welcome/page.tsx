@@ -6,7 +6,7 @@ import { WelcomeForm } from '@/components/welcome-form'
 import { currentUser } from '@/lib/auth'
 import { destinationFor } from '@/lib/routes'
 
-export const metadata = { title: 'Welcome · CareNest' }
+export const metadata = { title: 'Welcome · Mend' }
 
 /**
  * The last step of signing up: telling us who you are.

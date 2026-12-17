@@ -11,7 +11,7 @@ import {whatsappReady} from '@/lib/whatsapp'
 import {googleIsConfigured} from '@/lib/google'
 import {fast2smsQuickOtp} from '@/lib/fast2sms'
 
-export const metadata = { title: 'Create an account · CareNest' }
+export const metadata = { title: 'Create an account · Mend' }
 
 const included = [
   'Search and book verified doctors near you',
@@ -39,7 +39,7 @@ export default async function SignUpPage() {
 
       <section className="mx-auto grid max-w-[1100px] grid-cols-1 gap-10 px-5 pb-20 pt-6 lg:grid-cols-[1fr_22rem] lg:px-8">
         <div className="min-w-0 rounded-xl border border-border bg-card p-7 sm:p-9">
-          <h1 className="mt-3 text-4xl">Create your CareNest account</h1>
+          <h1 className="mt-3 text-4xl">Create your Mend account</h1>
           <p className="mt-3 max-w-md leading-8 text-muted-foreground">
             Enter your mobile number to receive a 6-digit verification code. No card details are needed to sign up.
           </p>

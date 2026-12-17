@@ -10,19 +10,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.carenest.app.ui.CareNestTheme
+import com.carenest.app.ui.MendTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { CareNestTheme { CareNestApp() } }
+        setContent { MendTheme { MendApp() } }
     }
 }
 
 @Composable
-fun CareNestApp() {
+fun MendApp() {
     Scaffold(modifier = Modifier.fillMaxSize()) { inner ->
-        Text("CareNest", modifier = Modifier.padding(inner))
+        Text("Mend", modifier = Modifier.padding(inner))
     }
 }

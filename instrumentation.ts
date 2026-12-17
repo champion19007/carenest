@@ -14,5 +14,5 @@ export async function register(){
 export const onRequestError:Instrumentation.onRequestError=async(error)=>{
  reportError(error,'server.request_failed')
  if(!validSentryDsn(process.env.SENTRY_DSN??process.env.NEXT_PUBLIC_SENTRY_DSN))return
- try{const Sentry=await import('@sentry/nextjs');Sentry.captureException(new Error('CareNest runtime error'));await Sentry.flush(1000)}catch{}
+ try{const Sentry=await import('@sentry/nextjs');Sentry.captureException(new Error('Mend runtime error'));await Sentry.flush(1000)}catch{}
 }

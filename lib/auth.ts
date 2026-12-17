@@ -26,8 +26,8 @@ const scrypt = promisify(scryptCb) as (
   keylen: number,
 ) => Promise<Buffer>
 
-export const SESSION_COOKIE = 'carenest_session'
-export const ADMIN_COOKIE = 'carenest_admin'
+export const SESSION_COOKIE = 'mend_session'
+export const ADMIN_COOKIE = 'mend_admin'
 
 export function newId(prefix: string) {
   return `${prefix}_${randomBytes(9).toString('hex')}`

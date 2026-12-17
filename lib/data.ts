@@ -1,5 +1,5 @@
 /**
- * Content for the CareNest surfaces, written for the Indian market:
+ * Content for the Mend surfaces, written for the Indian market:
  * rupee fees, metro + tier-2 cities, Indian insurers/TPAs, and the
  * clinic-visit / video-consult / home-lab mix people actually book here.
  */
@@ -111,12 +111,12 @@ export const helpCollections: HelpCollection[] = [
     articles: [
       {
         slug: 'create-account',
-        title: 'How do I create a CareNest account?',
+        title: 'How do I create a Mend account?',
         blurb: 'Sign up with your mobile number in under a minute.',
         date: '4 June 2026',
         body: [
-          'Anyone booking an appointment on CareNest needs an account. Tap Sign up at the top of any page and enter your 10-digit mobile number.',
-          'We send a 6-digit OTP to that number. CareNest is passwordless — you log in with an OTP every time, so there is no password to remember or reset.',
+          'Anyone booking an appointment on Mend needs an account. Tap Sign up at the top of any page and enter your 10-digit mobile number.',
+          'We send a 6-digit OTP to that number. Mend is passwordless — you log in with an OTP every time, so there is no password to remember or reset.',
           'Add the correct name and household details for the person receiving care. This app does not verify insurance eligibility.',
           'You can add family members to the same account later, which is useful if you book for parents or children.',
         ],
@@ -182,7 +182,7 @@ export const helpCollections: HelpCollection[] = [
         date: '4 June 2026',
         body: [
           'For a confirmed video appointment, open your account near the appointment time. Joining opens ten minutes before the slot and requires the clinician to have a connected Zoom or Google Meet account.',
-          'The doctor can issue a digital prescription at the end of the call, which appears in your CareNest account.',
+          'The doctor can issue a digital prescription at the end of the call, which appears in your Mend account.',
         ],
       },
     ],
@@ -203,21 +203,21 @@ export const helpCollections: HelpCollection[] = [
       },
       {
         slug: 'cashless-claims',
-        title: 'How do cashless claims work on CareNest?',
+        title: 'How do cashless claims work on Mend?',
         blurb: 'Using your health insurance at a partner clinic.',
         date: '4 June 2026',
         body: [
-          'CareNest does not currently perform policy checks or cashless claims. Confirm arrangements directly with the provider and insurer.',
-          'Carry your policy card and a photo ID to the clinic. Cashless approval is granted by the insurer, not by CareNest.',
+          'Mend does not currently perform policy checks or cashless claims. Confirm arrangements directly with the provider and insurer.',
+          'Carry your policy card and a photo ID to the clinic. Cashless approval is granted by the insurer, not by Mend.',
         ],
       },
       {
         slug: 'ayushman-bharat',
-        title: 'Can I use Ayushman Bharat on CareNest?',
+        title: 'Can I use Ayushman Bharat on Mend?',
         blurb: 'PM-JAY at empanelled hospitals.',
         date: '4 June 2026',
         body: [
-          'CareNest does not currently verify or process PM-JAY benefits. Ask the hospital and official scheme help desk about eligibility.',
+          'Mend does not currently verify or process PM-JAY benefits. Ask the hospital and official scheme help desk about eligibility.',
         ],
       },
       {
@@ -264,7 +264,7 @@ export const helpCollections: HelpCollection[] = [
     articles: [
       {
         slug: 'list-your-practice',
-        title: 'How do I list my practice on CareNest?',
+        title: 'How do I list my practice on Mend?',
         blurb: 'Get discovered by patients near you.',
         date: '4 June 2026',
         body: [
@@ -289,7 +289,7 @@ export const helpCollections: HelpCollection[] = [
     articles: [
       {
         slug: 'how-we-use-data',
-        title: 'How CareNest handles your health data',
+        title: 'How Mend handles your health data',
         blurb: 'What we store, and who can see it.',
         date: '4 June 2026',
         body: [

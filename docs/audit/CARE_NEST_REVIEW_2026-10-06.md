@@ -1,12 +1,12 @@
-# CareNest: code audit, product assessment and architecture proposal
+# Mend: code audit, product assessment and architecture proposal
 
 Reviewed on 6 October 2026. Scope: the local project at `C:\Users\champ\Desktop\carenest`, its database schema, server actions, API routes, public browser flows, test suite and build. Competitor and integration references were checked against primary sources.
 
 ## Verdict
 
-**CareNest is a promising prototype, but it is not ready to handle real patient records or compete with Practo.** The obstacle is not the visual design or choice of Next.js. It is that the app promises a complete healthcare service while several important flows are demonstrations and the working flows have failures in authorization and booking consistency.
+**Mend is a promising prototype, but it is not ready to handle real patient records or compete with Practo.** The obstacle is not the visual design or choice of Next.js. It is that the app promises a complete healthcare service while several important flows are demonstrations and the working flows have failures in authorization and booking consistency.
 
-The harsh assessment: another page, AI feature, species filter or video-call logo will not solve the current weaknesses. A healthcare platform earns trust when the right patient sees the right clinician, the appointment actually exists, the records stay private, and someone resolves failures. CareNest does not yet guarantee those outcomes.
+The harsh assessment: another page, AI feature, species filter or video-call logo will not solve the current weaknesses. A healthcare platform earns trust when the right patient sees the right clinician, the appointment actually exists, the records stay private, and someone resolves failures. Mend does not yet guarantee those outcomes.
 
 **Recommended direction:** keep Next.js, TypeScript and Postgres; organize the application as a modular monolith; add one durable worker; finish one local booking and follow-up experience for humans and pets. Expand after clinics are using it regularly.
 
@@ -246,12 +246,12 @@ Start with **scheduled meetings opened through a protected Join consultation pag
 | Google Meet with scheduling | Clinician Google OAuth; create a Calendar event with a new `conferenceData.createRequest`, `conferenceDataVersion=1`; wait for successful conference creation | Conference creation is asynchronous; check the organizer calendar's supported conference solution. Use a unique event/conference per encounter. |
 | Google Meet without a calendar invite | Meet REST `spaces.create`; store the returned meeting URI and resource ID | Requires suitable user authorization and `meetings.space.created` scope. |
 | Zoom using clinicians' accounts | User/account OAuth for the host; create/update/cancel meetings through the Meetings API | Manage connected-account permissions and required app review. |
-| Zoom using CareNest-controlled hosts | Server-to-server OAuth within the platform's own Zoom account | Does not grant access to arbitrary independent doctors' accounts; provision sufficient host capacity. |
+| Zoom using Mend-controlled hosts | Server-to-server OAuth within the platform's own Zoom account | Does not grant access to arbitrary independent doctors' accounts; provision sufficient host capacity. |
 | Zoom inside the app later | Meeting SDK plus backend-generated authorization; host-specific authorization for starting meetings | Meeting creation and SDK authorization are separate steps. Keep host capabilities private. |
 
 Sources: [Google Calendar conferencing](https://developers.google.com/workspace/calendar/api/guides/create-events), [Meet space creation](https://developers.google.com/workspace/meet/api/reference/rest/v2/spaces/create), [Zoom Meetings API](https://developers.zoom.us/docs/api/meetings/), [Zoom internal apps](https://developers.zoom.us/docs/internal-apps/), [Zoom Meeting SDK authorization](https://developers.zoom.us/docs/meeting-sdk/auth/).
 
-Do not assume a Meet URL is an embeddable video SDK. The Meet add-ons SDK places your application inside Meet; that is a different product direction from placing a call inside CareNest. Verify any proposed embedded SDK's availability before promising it. [Google Meet developer products](https://developers.google.com/workspace/meet).
+Do not assume a Meet URL is an embeddable video SDK. The Meet add-ons SDK places your application inside Meet; that is a different product direction from placing a call inside Mend. Verify any proposed embedded SDK's availability before promising it. [Google Meet developer products](https://developers.google.com/workspace/meet).
 
 Proposed adapter boundary:
 

@@ -10,7 +10,7 @@ test('authenticator matches standard SHA1 counter vectors and rejects malformed 
 })
 test('actual sessions use current roles, current account state and privileged idle limits',async t=>{
  process.env.AUTH_SECRET='session-service-test-secret-'.repeat(3)
- const db=await freshDb(),token='test-session-token',jar={get:name=>({value:name==='carenest_session'?token:'tampered-old-claims'})}
+ const db=await freshDb(),token='test-session-token',jar={get:name=>({value:name==='mend_session'?token:'tampered-old-claims'})}
  const load=loadServices(db,{'next/headers':{cookies:async()=>jar},'next/navigation':{redirect:url=>{throw Object.assign(new Error('Redirect'),{location:url})}}}),auth=load('lib/auth.ts'),sql=load('lib/db/sql.ts')
  try{
   await addUser(db,'account','9000000001');await sql.createSession(token,'account')

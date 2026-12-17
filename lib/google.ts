@@ -21,8 +21,8 @@ const ISSUERS = ['https://accounts.google.com', 'accounts.google.com']
 /* Fetched once and cached; jose refreshes it when Google rotates keys. */
 const jwks = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
 
-export const STATE_COOKIE = 'carenest_oauth_state'
-export const PKCE_COOKIE = 'carenest_oauth_verifier'
+export const STATE_COOKIE = 'mend_oauth_state'
+export const PKCE_COOKIE = 'mend_oauth_verifier'
 
 export function googleIsConfigured() {
   return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)

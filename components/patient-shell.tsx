@@ -91,7 +91,7 @@ export function PatientShell({ title, description, children }: {
       <summary>{group.label}<ChevronDown size={16} aria-hidden="true" /></summary>
       {group.links.map(renderLink)}
     </details>)}
-    <Link href="/" className="practice-patient-site">Back to CareNest</Link>
+    <Link href="/" className="practice-patient-site">Back to Mend</Link>
   </nav>
 
   return <div className="workspace-surface">

@@ -12,7 +12,7 @@ import { findDoctorByUserId, requestsForDoctor,writeAudit } from '@/lib/db/sql'
 import { referralsForDoctor } from '@/lib/db/leads'
 import {slotDay,slotTime} from '@/lib/slot-format'
 
-export const metadata = { title: 'Requests · CareNest for clinics' }
+export const metadata = { title: 'Requests · Mend for clinics' }
 
 function ageFrom(dob: string | null) {
   if (!dob) return null

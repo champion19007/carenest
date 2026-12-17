@@ -1,8 +1,8 @@
-# CareNest on Render. The app expects a long-lived Node process: the outbox
+# Mend on Render. The app expects a long-lived Node process: the outbox
 # drain and slot sweep run inside the web service, so no cron service is needed.
 services:
   - type: web
-    name: carenest
+    name: mend
     runtime: node
     plan: free
     region: singapore # Same region as the existing Neon database.

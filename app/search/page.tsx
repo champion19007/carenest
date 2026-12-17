@@ -36,7 +36,7 @@ export async function generateMetadata({
     : 'Find doctors near you'
 
   return {
-    title: `${title} · CareNest`,
+    title: `${title} · Mend`,
     description: area
       ? `Doctors practising in ${area.name} (${area.pin_code}). Compare fees, experience and languages before you book.`
       : 'Browse doctors by area, speciality, fee and language. Consultation fees shown upfront — no account needed to look.',

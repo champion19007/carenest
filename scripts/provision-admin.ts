@@ -20,7 +20,7 @@ async function main(){
   if(password.length<14||password.length>256)throw new Error('Use a password with at least 14 characters')
   const salt=randomBytes(16).toString('hex'),hash=(await promisify(scryptCallback)(password,salt,64) as Buffer).toString('hex'),secret=newTotpSecret()
   const directory='.data/secrets';await mkdir(directory,{recursive:true})
-  const setup=`LOCAL ADMIN SETUP — keep private, remove after enrollment\nUsername: ${username}\nInitial password: ${password}\nAuthenticator secret: ${secret}\notpauth://totp/CareNest:${encodeURIComponent(username)}?secret=${secret}&issuer=CareNest&algorithm=SHA1&digits=6&period=30\nPublic sign-in cannot create administrators. No cloud is used.\n`
+  const setup=`LOCAL ADMIN SETUP — keep private, remove after enrollment\nUsername: ${username}\nInitial password: ${password}\nAuthenticator secret: ${secret}\notpauth://totp/Mend:${encodeURIComponent(username)}?secret=${secret}&issuer=Mend&algorithm=SHA1&digits=6&period=30\nPublic sign-in cannot create administrators. No cloud is used.\n`
   const filename=directory+'/admin-'+username+'-setup.txt'
   // Write setup material before committing; do not leave an unreachable provisioned account.
   await writeFile(filename,setup,{flag:'wx',mode:0o600})

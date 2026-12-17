@@ -1,12 +1,12 @@
-# CareNest: actual infrastructure and cost reduction review
+# Mend: actual infrastructure and cost reduction review
 
 Date: 9 October 2026. Scope: repository, local runtime, configuration readiness and published provider prices. This is an inspection and proposed plan; it does not deploy infrastructure or change application behavior.
 
 ## What the inspection establishes
 
-CareNest is currently a local Next.js application with its own authentication, an embedded PGlite database, a separate local worker, local encrypted file objects and a self-hosted LiveKit container. The local homepage responded successfully. Google OAuth and Razorpay test credentials are configured. Actual mobile SMS, WhatsApp and external email delivery credentials were not configured in the inspected environment.
+Mend is currently a local Next.js application with its own authentication, an embedded PGlite database, a separate local worker, local encrypted file objects and a self-hosted LiveKit container. The local homepage responded successfully. Google OAuth and Razorpay test credentials are configured. Actual mobile SMS, WhatsApp and external email delivery credentials were not configured in the inspected environment.
 
-Earlier AWS estimates described a hypothetical architecture. They are not your current bill. In particular, CareNest does not currently use Cognito or Chime. Removing those hypothetical charges cannot be described as savings on an existing CareNest invoice.
+Earlier AWS estimates described a hypothetical architecture. They are not your current bill. In particular, Mend does not currently use Cognito or Chime. Removing those hypothetical charges cannot be described as savings on an existing Mend invoice.
 
 No AWS/GCP billing export, production traffic history or externally deployed resource inventory was available. A Google project used for OAuth does not establish that Google hosts the website. This inspection cannot prove there are no independently provisioned resources in your accounts. Local computing also consumes electricity, internet access and disk space.
 
@@ -23,9 +23,9 @@ No AWS/GCP billing export, production traffic history or externally deployed res
 | Email | Resend adapter, opt-in, verified email requirement | Not configured; Gmail is not the implemented delivery service. |
 | Push | In-app notification records; no FCM/web-push integration found | A notification inbox is not phone push. Device registration, delivery and preferences still need implementation. |
 | Payments | Razorpay test orders, signature checks, captured-payment verification and ledger | Live processing fees are not established by test-mode operation. Webhook secret was not configured. |
-| Pricing | Confirmed appointment invoice uses the stored consultation fee | The proposed ₹50 CareNest fee, tax breakdown, duration price catalogue and doctor settlement allocation are not implemented by this invoice path. |
+| Pricing | Confirmed appointment invoice uses the stored consultation fee | The proposed ₹50 Mend fee, tax breakdown, duration price catalogue and doctor settlement allocation are not implemented by this invoice path. |
 
-The optional PostgreSQL Compose file exists, but the inspected running CareNest service was LiveKit, not that PostgreSQL container. Other projects' PostgreSQL containers were excluded from the review.
+The optional PostgreSQL Compose file exists, but the inspected running Mend service was LiveKit, not that PostgreSQL container. Other projects' PostgreSQL containers were excluded from the review.
 
 ## Highest-value changes, based on your code
 
@@ -139,7 +139,7 @@ Keep the modular application, own authentication, PostgreSQL outbox and LiveKit.
 
 ```mermaid
 flowchart TD
-  W[Website and native app] --> A[CareNest Next.js API]
+  W[Website and native app] --> A[Mend Next.js API]
   A --> DB[(PostgreSQL)]
   A --> F[Private encrypted object storage]
   DB --> J[Worker and durable outbox]
@@ -163,7 +163,7 @@ The daily Vercel cron route exists and calls maintenance, but a daily schedule c
 
 Evaluate a small app/worker VM, PostgreSQL with encrypted backups, private object storage and a separate LiveKit VM. A self-managed database reduces the service invoice but adds patching, restore and availability responsibilities; managed PostgreSQL is sensible if that operational burden cannot be covered. Do not choose an unencrypted database plan to hit a headline budget.
 
-Current Lightsail Linux public-IPv4 examples are $24/month for 4 GB and $44/month for 8 GB. These are individual VM prices, not a complete CareNest bill or validated capacity. Mumbai includes half the displayed transfer allowance; both inbound and outbound count toward that allowance. [AWS Lightsail pricing](https://aws.amazon.com/lightsail/pricing/).
+Current Lightsail Linux public-IPv4 examples are $24/month for 4 GB and $44/month for 8 GB. These are individual VM prices, not a complete Mend bill or validated capacity. Mumbai includes half the displayed transfer allowance; both inbound and outbound count toward that allowance. [AWS Lightsail pricing](https://aws.amazon.com/lightsail/pricing/).
 
 Defer EKS, microservices, an always-on Redis service, managed search and a separate managed authentication platform until an observed requirement justifies them. Buy redundancy when uptime commitments require it; a single low-cost VM is a single failure domain.
 
@@ -183,7 +183,7 @@ Illustration: if each of two participants receives an average 1.5 Mbps video/aud
 
 This is a bandwidth scenario, not a measurement of your calls. Fifteen-minute calls at the same bitrate use one quarter of those bytes. MAU alone says nothing about peak concurrent calls, bitrate or TURN usage.
 
-Configure and measure suitable video quality, adaptive subscription, encoding and audio-only fallback. Review installed SDK defaults before claiming these features are disabled. Owner decision after this review: do not record consultation audio/video; retain completed-visit history instead. Recording is already disabled in the CareNest LiveKit flow and no egress recording service is configured by its local setup. Call access currently permits ten minutes before the appointment and thirty minutes after it, so actual connected duration can exceed the sold duration. Define a clear grace/extension policy and warn users before expiry rather than surprising them with an abrupt disconnect.
+Configure and measure suitable video quality, adaptive subscription, encoding and audio-only fallback. Review installed SDK defaults before claiming these features are disabled. Owner decision after this review: do not record consultation audio/video; retain completed-visit history instead. Recording is already disabled in the Mend LiveKit flow and no egress recording service is configured by its local setup. Call access currently permits ten minutes before the appointment and thirty minutes after it, so actual connected duration can exceed the sold duration. Define a clear grace/extension policy and warn users before expiry rather than surprising them with an abrupt disconnect.
 
 ## Can ₹50 before tax work?
 
@@ -195,7 +195,7 @@ Use the following conservative cash model with no input-tax-credit assumption:
 
 `contribution per paid booking = 50 - gateway cash cost - allocated hosting/video/messaging cash cost`
 
-Razorpay's advertised standard rate is 2% plus GST for applicable methods. At 18% tax on the processing fee, ₹800 costs ₹18.88 to process. It is charged on the processed payment, not automatically only on CareNest's ₹50 portion. Method-specific and negotiated rates may differ. Razorpay states custom proposals are available for higher volumes, typically above ₹5 lakh/month. Request a written quote; 1.5% is not an existing offer. Standard bank UPI's zero MDR does not remove the gateway's platform fee. [Razorpay pricing](https://razorpay.com/pricing/).
+Razorpay's advertised standard rate is 2% plus GST for applicable methods. At 18% tax on the processing fee, ₹800 costs ₹18.88 to process. It is charged on the processed payment, not automatically only on Mend's ₹50 portion. Method-specific and negotiated rates may differ. Razorpay states custom proposals are available for higher volumes, typically above ₹5 lakh/month. Request a written quote; 1.5% is not an existing offer. Standard bank UPI's zero MDR does not remove the gateway's platform fee. [Razorpay pricing](https://razorpay.com/pricing/).
 
 | Goal per paid booking | Maximum hosting + video + messaging allocation, after ₹18.88 processing |
 |---|---:|
@@ -226,7 +226,7 @@ Minimum metrics should use identifiers and aggregate counters, not OTP values, t
 
 ## ADR-COST-01: optimize the existing modular application before migration
 
-Status: Proposed. Date: 2026-10-09. Decider: CareNest owner.
+Status: Proposed. Date: 2026-10-09. Decider: Mend owner.
 
 ### Context and decision
 

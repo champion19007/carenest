@@ -19,7 +19,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase:new URL(siteOrigin()),
-  title: 'CareNest | Find doctors and care for your family',
+  title: 'Mend | Find doctors and care for your family',
   description:
     'Explore doctors, compare consultation fees, book appointments, and discover veterinary care for your pets.',
 }
@@ -39,7 +39,7 @@ export const viewport: Viewport = {
 const themeBootScript = `
 (function () {
   try {
-    var stored = localStorage.getItem('carenest-theme');
+    var stored = localStorage.getItem('mend-theme');
     var dark = stored === 'light' ? false : stored === 'dark' ? true : window.matchMedia('(prefers-color-scheme: dark)').matches;
     if (dark) document.documentElement.classList.add('dark');
   } catch (e) {}

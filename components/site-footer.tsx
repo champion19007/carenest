@@ -26,7 +26,7 @@ const columns = [
   },
   {
     heading: 'For providers', links: [
-      { href: '/for-providers', label: 'CareNest for clinics' },
+      { href: '/for-providers', label: 'Mend for clinics' },
       { href: '/join', label: 'List your practice' },
       { href: '/practice', label: 'Clinic sign-in' },
     ],
@@ -48,7 +48,7 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-            Care for you, your family, and your pets.<br />Find your next step with CareNest.
+            Care for you, your family, and your pets.<br />Find your next step with Mend.
           </p>
         </div>
         <nav aria-label="Footer" className="lp-footer-columns">
@@ -60,7 +60,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="mt-10 flex flex-col justify-between gap-3 border-t border-border pt-5 text-xs leading-6 text-muted-foreground sm:flex-row">
-        <p>© 2026 CareNest</p>
+        <p>© 2026 Mend</p>
         <p>For urgent medical care, contact your local emergency service or nearest hospital.</p>
       </div>
     </div>

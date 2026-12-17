@@ -6,7 +6,7 @@ import path from 'node:path'
 import {createDatabase} from '../lib/db/adapters.ts'
 import {applyMigrations,LATEST_MIGRATION,migrations} from '../lib/db/migrations.ts'
 test('real local adapter applies ordered migrations once and rolls back failed transactions',async()=>{
- const prefix=path.join(os.tmpdir(),'carenest-migration-test-'),directory=await fs.mkdtemp(prefix),db=await createDatabase(undefined,directory)
+ const prefix=path.join(os.tmpdir(),'mend-migration-test-'),directory=await fs.mkdtemp(prefix),db=await createDatabase(undefined,directory)
  try{
   await applyMigrations(db);await applyMigrations(db)
   assert.equal(Number((await db.one('SELECT count(*) n FROM schema_migrations')).n),migrations.length)

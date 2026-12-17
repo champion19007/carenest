@@ -1,4 +1,4 @@
-/** Cashfree sandbox test data only. Run with CareNest stopped, then start it again. */
+/** Cashfree sandbox test data only. Run with Mend stopped, then start it again. */
 import {createRequire} from 'node:module'
 import {createDatabase} from '../lib/db/adapters.ts'
 import {applyMigrations} from '../lib/db/migrations.ts'
@@ -24,5 +24,5 @@ try{
  }
  if(beneficiary.beneficiary_instrument_details?.bank_account_number!=='026291800001191'||beneficiary.beneficiary_instrument_details?.bank_ifsc!=='YESB0000262')throw new Error('The QA beneficiary must match Cashfree’s published test bank details')
  await load('lib/domain/doctor-payouts.ts').bindDoctorBeneficiary(admin.id,'qa_payment_doctor',id,true)
- console.log('Verified Cashfree test beneficiary linked only to the synthetic QA doctor. Restart CareNest to process its completed paid consultation.')
+ console.log('Verified Cashfree test beneficiary linked only to the synthetic QA doctor. Restart Mend to process its completed paid consultation.')
 }catch(error){console.error(error.code??'QA_SETUP',error.message);process.exitCode=1}finally{await db.close()}

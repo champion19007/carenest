@@ -13,7 +13,7 @@ import {ownAddresses} from '@/lib/domain/home-visits'
 import { requireUser, newId } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Book your appointment · CareNest', robots: { index: false } }
+export const metadata = { title: 'Book your appointment · Mend', robots: { index: false } }
 
 export default async function BookPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { slug } = await params
@@ -94,7 +94,7 @@ export default async function BookPage({ params, searchParams }: { params: Promi
 
             <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-muted-foreground">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" />
-              {needsPayment ? 'We hold your time for up to 10 minutes while you complete the Cashfree sandbox payment.' : 'CareNest confirms your time when you submit the booking.'}
+              {needsPayment ? 'We hold your time for up to 10 minutes while you complete the Cashfree sandbox payment.' : 'Mend confirms your time when you submit the booking.'}
             </p>
           </aside>
         </div>

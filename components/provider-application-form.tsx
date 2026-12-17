@@ -29,7 +29,7 @@ export function ProviderApplicationForm({applicationId,initial,revision=0,files=
    </section>
    <form action={submit} className="space-y-4 rounded-2xl border bg-card p-5"><h2 className="text-xl">3. Submit for review</h2><input name="applicationId" type="hidden" value={id}/><input name="revision" type="hidden" value={currentRevision}/>
     <p className="text-sm">The reviewer checks your identity, council registration, qualifications supporting the claimed specialty, and clinic affiliation. You cannot accept appointments until your profile is approved.</p>
-    <label className="flex gap-3 text-sm leading-6"><input name="attested" required type="checkbox" className="mt-1"/>I confirm that these details and documents are accurate, and authorise CareNest to review them for professional verification.</label>
+    <label className="flex gap-3 text-sm leading-6"><input name="attested" required type="checkbox" className="mt-1"/>I confirm that these details and documents are accurate, and authorise Mend to review them for professional verification.</label>
     <button disabled={submitPending||pending} className="care-button">{submitPending?'Submitting…':'Submit for verification'}</button><p role="status" className="text-sm">{submitted.error??submitted.notice}</p>
    </form>
   </>}

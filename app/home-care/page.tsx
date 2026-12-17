@@ -5,7 +5,7 @@ import {SiteFooter} from '@/components/site-footer'
 import {photos,photoUrl} from '@/lib/images'
 import {homeCareOptions} from '@/lib/home-care'
 
-export const metadata={title:'Nurses, home visits and care homes · CareNest',description:'Request nursing, doctor or veterinarian home visits, residential elder care or pet boarding and assisted stays.'}
+export const metadata={title:'Nurses, home visits and care homes · Mend',description:'Request nursing, doctor or veterinarian home visits, residential elder care or pet boarding and assisted stays.'}
 
 const icons={nursing:HeartHandshake,doctor_visit:Stethoscope,care_home:House}
 /* No photograph is ever attached to a named carer here, per lib/images.ts.
@@ -82,7 +82,7 @@ export default async function HomeCare({searchParams}:{searchParams:Promise<{for
   <section className="hc-section" aria-labelledby="hc-way-title">
    <div className="hc-lede-grid">
     <div>
-     <p className="hc-kicker">The CareNest way</p>
+     <p className="hc-kicker">The Mend way</p>
      <h2 id="hc-way-title" className="hc-display">Your life.<br/>Your home.<br/>Care that <em>fits</em>.</h2>
     </div>
     <div>
@@ -107,7 +107,7 @@ export default async function HomeCare({searchParams}:{searchParams:Promise<{for
    <h2 id="hc-faq-title" className="hc-display max-w-xl">It&rsquo;s okay to have questions.</h2>
    <div className="hc-faq">
     <details><summary>Does a request book anything?</summary><p>No. A request is saved to your account and put in front of a care team for review. It does not reserve a nurse, a home visit or a residential place. Nothing is arranged until suitability, availability and fees have been confirmed with you.</p></details>
-    <details><summary>How much does it cost?</summary><p>It depends on the support, how long and how often, and the skills needed. Doctors listed on CareNest publish their own consultation fees, so you can see those before you choose. For nursing and residential care, costs are reviewed and explained with your request rather than quoted here.</p></details>
+    <details><summary>How much does it cost?</summary><p>It depends on the support, how long and how often, and the skills needed. Doctors listed on Mend publish their own consultation fees, so you can see those before you choose. For nursing and residential care, costs are reviewed and explained with your request rather than quoted here.</p></details>
     <details><summary>Can I arrange this for someone else?</summary><p>Yes. Most requests are made by a family member. Record the care that is needed and who it is for, and say in the request how you would like to be contacted and kept informed.</p></details>
     <details><summary>Can you arrange care for a pet?</summary><p>Yes. Switch to <Link className="underline" href="/home-care?for=pet">for pets</Link> for veterinary home visits, nursing support and assisted stays. The process is the same: you request, a team reviews, and nothing is arranged until you agree.</p></details>
     <details><summary>Where do I see what I have asked for?</summary><p>Every request stays on your account with its current status, so you can check where it has got to without having to chase anyone.</p></details>
@@ -128,7 +128,7 @@ export default async function HomeCare({searchParams}:{searchParams:Promise<{for
    <div className="flex flex-col gap-3">
     <Link className="care-button justify-center" href={`/home-care/request?service=nursing&for=${audience}`}>Start a care request<ArrowRight className="size-4"/></Link>
     <Link className="care-secondary justify-center" href="/account/home-care">Track my requests</Link>
-    <p className="mt-1 text-xs leading-6 text-muted-foreground">CareNest is not an emergency service. For urgent medical help call 112, or your nearest hospital.</p>
+    <p className="mt-1 text-xs leading-6 text-muted-foreground">Mend is not an emergency service. For urgent medical help call 112, or your nearest hospital.</p>
    </div>
   </section>
  </div><SiteFooter/></main>

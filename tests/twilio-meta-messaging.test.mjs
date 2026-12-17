@@ -81,13 +81,13 @@ test('Twilio Verify uses provider approval, durable intent binding and bounded s
 
 test('Meta transaction and appointment notifications remain independent of Gmail and require approved templates',async t=>{
  const env={...process.env},originalFetch=globalThis.fetch,db=await freshDb(),emails=[],messages=[];let approval='APPROVED',smtpLost=false,metaLost=false,metaRejected=false
- Object.assign(process.env,{CARENEST_LOCAL_MODE:'1',AUTH_SECRET:'fixture-secret-'.repeat(5),APP_URL:'http://localhost:3000',WHATSAPP_PROVIDER:'meta',META_WHATSAPP_ENABLED:'1',META_WHATSAPP_ACCESS_TOKEN:'fixture-token-'.repeat(4),META_WHATSAPP_BUSINESS_ACCOUNT_ID:'123456789',WHATSAPP_PHONE_NUMBER_ID:'987654321',WHATSAPP_TO:'919000000001',WHATSAPP_TEMPLATE_LANG:'en',META_WHATSAPP_GRAPH_VERSION:'v24.0',META_WHATSAPP_LOCAL_DAILY_LIMIT:'20',META_WHATSAPP_BOOKING_TEMPLATE:'carenest_booking',META_WHATSAPP_REMINDER_TEMPLATE:'carenest_reminder',META_WHATSAPP_TRANSACTION_TEMPLATE:'carenest_transaction',META_WHATSAPP_UPDATE_TEMPLATE:'carenest_update',EMAIL_ENABLED:'1',EMAIL_PROVIDER:'gmail',GMAIL_SENDER_EMAIL:'fixture.sender@gmail.com',GMAIL_APP_PASSWORD:'a'.repeat(16),EMAIL_LOCAL_DAILY_LIMIT:'20'})
+ Object.assign(process.env,{CARENEST_LOCAL_MODE:'1',AUTH_SECRET:'fixture-secret-'.repeat(5),APP_URL:'http://localhost:3000',WHATSAPP_PROVIDER:'meta',META_WHATSAPP_ENABLED:'1',META_WHATSAPP_ACCESS_TOKEN:'fixture-token-'.repeat(4),META_WHATSAPP_BUSINESS_ACCOUNT_ID:'123456789',WHATSAPP_PHONE_NUMBER_ID:'987654321',WHATSAPP_TO:'919000000001',WHATSAPP_TEMPLATE_LANG:'en',META_WHATSAPP_GRAPH_VERSION:'v24.0',META_WHATSAPP_LOCAL_DAILY_LIMIT:'20',META_WHATSAPP_BOOKING_TEMPLATE:'mend_booking',META_WHATSAPP_REMINDER_TEMPLATE:'mend_reminder',META_WHATSAPP_TRANSACTION_TEMPLATE:'mend_transaction',META_WHATSAPP_UPDATE_TEMPLATE:'mend_update',EMAIL_ENABLED:'1',EMAIL_PROVIDER:'gmail',GMAIL_SENDER_EMAIL:'fixture.sender@gmail.com',GMAIL_APP_PASSWORD:'a'.repeat(16),EMAIL_LOCAL_DAILY_LIMIT:'20'})
  const load=loadServices(db,{nodemailer:{createTransport:()=>({sendMail:async mail=>{emails.push(mail);if(smtpLost)throw new Error('SMTP acknowledgement lost');return {messageId:mail.messageId,accepted:[mail.to]}},close:()=>{}})}}),prefs=load('lib/domain/notification-preferences.ts'),meta=load('lib/meta-whatsapp.ts'),external=load('lib/notifications.ts'),notices=load('lib/domain/appointment-notifications.ts')
  globalThis.fetch=async(url,options)=>{
   assert.ok(String(url).startsWith('https://graph.facebook.com/v24.0/'));assert.equal(options.headers.Authorization,'Bearer '+process.env.META_WHATSAPP_ACCESS_TOKEN)
   if(options.method!=='POST'){
-   const name=new URL(url).searchParams.get('name'),count=name==='carenest_transaction'?4:name==='carenest_update'?2:5
-   return Response.json({data:[{name,status:approval,language:'en',category:'UTILITY',components:[{type:'BODY',text:'CareNest '+Array.from({length:count},(_,i)=>'{{'+(i+1)+'}}').join(' ')+' account details.'}]}]})
+   const name=new URL(url).searchParams.get('name'),count=name==='mend_transaction'?4:name==='mend_update'?2:5
+   return Response.json({data:[{name,status:approval,language:'en',category:'UTILITY',components:[{type:'BODY',text:'Mend '+Array.from({length:count},(_,i)=>'{{'+(i+1)+'}}').join(' ')+' account details.'}]}]})
   }
   messages.push(JSON.parse(options.body));if(metaLost)throw new Error('Network acknowledgement lost');if(metaRejected)return Response.json({error:{code:190}},{status:401})
   return Response.json({messaging_product:'whatsapp',contacts:[{wa_id:'919000000001'}],messages:[{id:'wamid.fixture_'+messages.length}]})
@@ -147,9 +147,9 @@ test('Meta transaction and appointment notifications remain independent of Gmail
   await t.test('booking date and IST time come from the appointment; ten-minute reminder uses its own template',async()=>{
    await db.query("INSERT INTO patient.bookings(id,user_id,doctor_id,kind,slot,status,starts_at,ends_at) VALUES('meta-booking','owner','doctor','clinic','fixture','confirmed',now()+interval '9 minutes',now()+interval '39 minutes')")
    const e=await event('booking.confirmed','meta-booking');await external.sendExternalUpdate('owner',String(e.id));const values=messages.at(-1).template.components[0].parameters.map(p=>p.text)
-   assert.equal(messages.at(-1).template.name,'carenest_booking');assert.equal(values[0],'Dr doctor');assert.match(values[2],/IST/);assert.match(values[3],/Appointment confirmed/)
+   assert.equal(messages.at(-1).template.name,'mend_booking');assert.equal(values[0],'Dr doctor');assert.match(values[2],/IST/);assert.match(values[3],/Appointment confirmed/)
    await notices.scheduleAppointmentReminders();const reminder=await db.one("SELECT id FROM domain_events WHERE kind='booking.reminder_due' AND subject_id='meta-booking'")
-   await external.sendExternalUpdate('owner',String(reminder.id));assert.equal(messages.at(-1).template.name,'carenest_reminder')
+   await external.sendExternalUpdate('owner',String(reminder.id));assert.equal(messages.at(-1).template.name,'mend_reminder')
    await db.query("UPDATE patient.bookings SET status='cancelled',revision=revision+1 WHERE id='meta-booking'");assert.equal(await notices.updateMessage('owner',String(reminder.id)),null)
   })
   await t.test('hello_world cannot stand in for a payment receipt; consent opt-out skips both channels',async()=>{

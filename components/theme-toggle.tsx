@@ -16,7 +16,7 @@ export function ThemeToggle(){
  /* Unique per instance: a page may render the toggle twice (topbar and mobile
     nav), and two radio groups sharing a name would fight over one selection. */
  const name=useId()
- useEffect(()=>{let saved:Theme='system';try{const value=localStorage.getItem('carenest-theme');if(value==='light'||value==='dark')saved=value}catch{}setTheme(saved);setReady(true)},[])
+ useEffect(()=>{let saved:Theme='system';try{const value=localStorage.getItem('mend-theme');if(value==='light'||value==='dark')saved=value}catch{}setTheme(saved);setReady(true)},[])
  useEffect(()=>{
   if(!ready)return
   const media=window.matchMedia('(prefers-color-scheme: dark)')
@@ -24,6 +24,6 @@ export function ThemeToggle(){
   sync();media.addEventListener('change',sync)
   return()=>media.removeEventListener('change',sync)
  },[theme,ready])
- function change(next:Theme){setTheme(next);try{localStorage.setItem('carenest-theme',next)}catch{}}
+ function change(next:Theme){setTheme(next);try{localStorage.setItem('mend-theme',next)}catch{}}
  return <fieldset><legend className="sr-only">Colour theme</legend><div className="care-segments theme-segments">{options.map(({value,label,Icon})=><label key={value} title={label} className={theme===value?'selected':''}><input type="radio" name={name} value={value} checked={theme===value} onChange={()=>change(value)}/><Icon className="size-4" aria-hidden="true"/><span className="sr-only">{label}</span></label>)}</div></fieldset>
 }

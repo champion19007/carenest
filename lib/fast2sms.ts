@@ -44,7 +44,7 @@ async function request(endpoint:string,body:unknown){
  return data
 }
 function payload(channel:Channel,purpose:Purpose,digits:string,values:string[],appointmentTemplate?:AppointmentTemplate){
- if(channel==='sms')return purpose==='OTP'?(fast2smsQuickOtp()?{route:'q',numbers:digits,message:`${values[0]} is your CareNest sign-in code. Valid for 5 minutes. Do not share it.`,sms_details:'1'}:{otp_id:process.env.FAST2SMS_SMS_OTP_ID,mobile:digits,otp:values[0],otp_length:6,otp_expiry:5,variables_values:'{otp}'}):{route:'dlt',sender_id:process.env.FAST2SMS_SMS_SENDER_ID,message:Number(process.env.FAST2SMS_SMS_UPDATE_MESSAGE_ID),variables_values:values.join('|'),numbers:digits}
+ if(channel==='sms')return purpose==='OTP'?(fast2smsQuickOtp()?{route:'q',numbers:digits,message:`${values[0]} is your Mend sign-in code. Valid for 5 minutes. Do not share it.`,sms_details:'1'}:{otp_id:process.env.FAST2SMS_SMS_OTP_ID,mobile:digits,otp:values[0],otp_length:6,otp_expiry:5,variables_values:'{otp}'}):{route:'dlt',sender_id:process.env.FAST2SMS_SMS_SENDER_ID,message:Number(process.env.FAST2SMS_SMS_UPDATE_MESSAGE_ID),variables_values:values.join('|'),numbers:digits}
  const body={type:'body',parameters:values.map(text=>({type:'text',text}))}
  const components:unknown[]=[body]
  if(purpose==='OTP')components.push({type:'button',sub_type:'url',index:'0',parameters:[{type:'text',text:values[0]}]})

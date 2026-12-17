@@ -4,7 +4,7 @@
    The information architecture follows the Practo home page the brief pinned:
    a search band, a row of entry-point cards, concern shortcuts, in-clinic
    specialities, reading, trust, and a phone band above a grouped footer.
-   The copy, routes and figures are CareNest's own.
+   The copy, routes and figures are Mend's own.
    ========================================================================= */
 
 /* --- entry-point cards (video consult / doctors / labs / surgeries) ------ */
@@ -134,7 +134,7 @@
 @media (min-width: 56rem) { .lp-phone { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
 .lp-phone h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0; }
 .lp-phone p { color: var(--muted-foreground); font-size: .92rem; line-height: 1.65; }
-/* A drawn handset, not a store badge: CareNest ships no native app, and an
+/* A drawn handset, not a store badge: Mend ships no native app, and an
    App Store button that leads nowhere is a promise the product cannot keep. */
 .lp-handset {
   width: min(13rem, 70%);

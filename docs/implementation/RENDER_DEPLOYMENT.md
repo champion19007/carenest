@@ -1,4 +1,4 @@
-# CareNest on Render
+# Mend on Render
 
 Replaces the Vercel deployment. `render.yaml` at the repository root is the Blueprint.
 

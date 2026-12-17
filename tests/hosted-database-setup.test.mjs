@@ -1,28 +1,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {databaseTarget,inspectCareNestDatabase} from '../scripts/database-target.mjs'
+import {databaseTarget,inspectMendDatabase} from '../scripts/database-target.mjs'
 import {freshDb,addDoctor,addUser} from './helpers.mjs'
 import {loadServices} from './service-loader.mjs'
 
 test('remote maintenance needs an explicit destination; default commands cannot target hosted data',()=>{
- const env={DATABASE_URL:'postgresql://fixture:fixture@dedicated.example.test/carenest',CARENEST_EXPECTED_DB_HOST:'dedicated.example.test'}
+ const env={DATABASE_URL:'postgresql://fixture:fixture@dedicated.example.test/mend',CARENEST_EXPECTED_DB_HOST:'dedicated.example.test'}
  assert.equal(databaseTarget([],env).url,undefined)
  assert.equal(databaseTarget(['--postgres'],env).local,false)
- for(const invalid of [{...env,CARENEST_EXPECTED_DB_HOST:undefined},{...env,CARENEST_EXPECTED_DB_HOST:'other.example.test'},{...env,DATABASE_URL:'https://dedicated.example.test/carenest'}])assert.throws(()=>databaseTarget(['--postgres'],invalid))
+ for(const invalid of [{...env,CARENEST_EXPECTED_DB_HOST:undefined},{...env,CARENEST_EXPECTED_DB_HOST:'other.example.test'},{...env,DATABASE_URL:'https://dedicated.example.test/mend'}])assert.throws(()=>databaseTarget(['--postgres'],invalid))
 })
 
-test('remote inspection rejects another app before DDL and recognises only CareNest checksums',async()=>{
- const migrations=[{version:'fixture-carenest',sql:'fixture schema'}]
+test('remote inspection rejects another app before DDL and recognises only Mend checksums',async()=>{
+ const migrations=[{version:'fixture-mend',sql:'fixture schema'}]
  let tables=[],history=[];const db={query:async sql=>sql.includes('pg_tables')?tables:history}
- assert.equal((await inspectCareNestDatabase(db,migrations)).empty,true)
- await assert.rejects(inspectCareNestDatabase(db,migrations,{seed:true}))
- tables=[{schemaname:'neon_auth',tablename:'user'}];assert.equal((await inspectCareNestDatabase(db,migrations)).empty,true)
- tables=[{schemaname:'public',tablename:'Series'}];await assert.rejects(inspectCareNestDatabase(db,migrations),/existing application/)
- tables=[{schemaname:'public',tablename:'schema_migrations'}];history=[{version:'other-app',checksum:'fixture'}];await assert.rejects(inspectCareNestDatabase(db,migrations),/recognised CareNest/)
- history=[{version:'fixture-carenest',checksum:createHash('sha256').update(migrations[0].sql).digest('hex')}]
- assert.equal((await inspectCareNestDatabase(db,migrations,{seed:true})).empty,false)
- history[0].checksum='changed';await assert.rejects(inspectCareNestDatabase(db,migrations))
+ assert.equal((await inspectMendDatabase(db,migrations)).empty,true)
+ await assert.rejects(inspectMendDatabase(db,migrations,{seed:true}))
+ tables=[{schemaname:'neon_auth',tablename:'user'}];assert.equal((await inspectMendDatabase(db,migrations)).empty,true)
+ tables=[{schemaname:'public',tablename:'Series'}];await assert.rejects(inspectMendDatabase(db,migrations),/existing application/)
+ tables=[{schemaname:'public',tablename:'schema_migrations'}];history=[{version:'other-app',checksum:'fixture'}];await assert.rejects(inspectMendDatabase(db,migrations),/recognised Mend/)
+ history=[{version:'fixture-mend',checksum:createHash('sha256').update(migrations[0].sql).digest('hex')}]
+ assert.equal((await inspectMendDatabase(db,migrations,{seed:true})).empty,false)
+ history[0].checksum='changed';await assert.rejects(inspectMendDatabase(db,migrations))
 })
 
 test('hosted demo catalogue shows labelled sample fees without enabling real bookings or bypassing KYC',async()=>{

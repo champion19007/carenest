@@ -75,7 +75,7 @@ private val CareTypography = Typography(
 )
 
 @Composable
-fun CareNestTheme(
+fun MendTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {

@@ -36,7 +36,7 @@ export async function updateMessage(userId:string,eventId:string):Promise<Update
  if(event.kind==='campaign.funding_captured'){
   const row=await getDb().one<{amount_paise:string}>("SELECT o.amount_paise FROM clinic.campaign_funding_orders o JOIN provider.doctors d ON d.id=o.doctor_id WHERE o.id=$1 AND d.user_id=$2 AND o.state='CAPTURED'",[event.subject_id,userId]);if(!row)return null
   const transaction={status:title,amount:decimalRupees(row.amount_paise)+' INR',url:appOrigin()+'/practice/marketing'}
-  return {title,reference,transaction,reminder:false,text:`${title}.\nAmount: ${transaction.amount}\nReference: ${reference}\nNo real money was collected in this sandbox test.\nOpen CareNest: ${transaction.url}`}
+  return {title,reference,transaction,reminder:false,text:`${title}.\nAmount: ${transaction.amount}\nReference: ${reference}\nNo real money was collected in this sandbox test.\nOpen Mend: ${transaction.url}`}
  }
  if(event.kind==='provider.booking_confirmed'){
   const b=await getDb().one<{doctor_user_id:string;revision:number;status:string;starts_at:string;ends_at:string;kind:string;name:string;eligible:boolean;payment_ok:boolean}>(`SELECT b.*,d.name,d.user_id doctor_user_id,
@@ -46,7 +46,7 @@ export async function updateMessage(userId:string,eventId:string):Promise<Update
   if(!b||b.doctor_user_id!==userId||!b.eligible||b.status!=='confirmed'||event.payload.revision!==b.revision||!b.payment_ok||new Date(b.starts_at).getTime()<=Date.now())return null
   const clock=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true})
   const appointment={doctor:clean(b.name),date:new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'}).format(new Date(b.starts_at)),time:clock.format(new Date(b.starts_at))+' - '+clock.format(new Date(b.ends_at))+' IST',mode:b.kind==='video'?'Video consultation':b.kind==='home_visit'?'Home visit':'Clinic visit',url:appOrigin()+'/practice/requests'}
-  return {title:'New clinic appointment confirmed',reference,reminder:false,appointment,text:`New clinic appointment confirmed.\nDate: ${appointment.date}\nTime: ${appointment.time}\nType: ${appointment.mode}\nReference: ${reference}\nOpen CareNest: ${appointment.url}`}
+  return {title:'New clinic appointment confirmed',reference,reminder:false,appointment,text:`New clinic appointment confirmed.\nDate: ${appointment.date}\nTime: ${appointment.time}\nType: ${appointment.mode}\nReference: ${reference}\nOpen Mend: ${appointment.url}`}
  }
  if(event.kind.startsWith('booking.')){
   const b=await getDb().one<{user_id:string;revision:number;status:string;starts_at:string;ends_at:string;kind:string;name:string;is_demo:boolean;started_at:string|null;future:boolean;reminder_due:boolean;payment_ok:boolean}>(`SELECT b.*,d.name,d.is_demo,b.starts_at>clock_timestamp() future,b.starts_at-interval '10 minutes'<=clock_timestamp() reminder_due,
@@ -59,7 +59,7 @@ export async function updateMessage(userId:string,eventId:string):Promise<Update
   const clock=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true})
   const appointment={doctor:clean(b.name),date:new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'}).format(new Date(b.starts_at)),time:clock.format(new Date(b.starts_at))+' - '+clock.format(new Date(b.ends_at))+' IST',mode:b.kind==='video'?'Video consultation':b.kind==='home_visit'?'Home visit':'Clinic visit',url:appOrigin()+(b.kind==='video'?'/consult/'+encodeURIComponent(reference):'/account')}
   const bookingTitle=b.is_demo?'Demo: '+title:title
-  return {title:bookingTitle,reference,reminder,appointment,text:`${bookingTitle}.\n${b.is_demo?'Sandbox demonstration only; no medical care is arranged.\n':''}Doctor: ${appointment.doctor}\nDate: ${appointment.date}\nTime: ${appointment.time}\nType: ${appointment.mode}\nReference: ${reference}\n${reminder?'Your appointment starts shortly.\n':''}Open CareNest: ${appointment.url}`}
+  return {title:bookingTitle,reference,reminder,appointment,text:`${bookingTitle}.\n${b.is_demo?'Sandbox demonstration only; no medical care is arranged.\n':''}Doctor: ${appointment.doctor}\nDate: ${appointment.date}\nTime: ${appointment.time}\nType: ${appointment.mode}\nReference: ${reference}\n${reminder?'Your appointment starts shortly.\n':''}Open Mend: ${appointment.url}`}
  }
  if(['payment.recorded','payment.refunded','demo.payment_completed','doctor.payout_paid','doctor.payout_reversed'].includes(event.kind)){
   const eventKey=event.event_key??''
@@ -76,7 +76,7 @@ export async function updateMessage(userId:string,eventId:string):Promise<Update
   // A pending order or invented event must never produce a success receipt.
   if(!row)return null
   const transaction={status:row.status,amount:decimalRupees(String(row.amount_paise))+' '+clean(row.currency,3),url:appOrigin()+'/account/billing'},receipt=clean(row.reference)
-  return {title:row.status,reference:receipt,transaction,reminder:false,text:`${transaction.status}.\nAmount: ${transaction.amount}\nReference: ${receipt}\nOpen CareNest: ${transaction.url}`}
+  return {title:row.status,reference:receipt,transaction,reminder:false,text:`${transaction.status}.\nAmount: ${transaction.amount}\nReference: ${receipt}\nOpen Mend: ${transaction.url}`}
  }
- return {title,reference,reminder:false,text:`${title}.\nReference: ${reference}\nOpen CareNest: ${appOrigin()}/account`}
+ return {title,reference,reminder:false,text:`${title}.\nReference: ${reference}\nOpen Mend: ${appOrigin()}/account`}
 }

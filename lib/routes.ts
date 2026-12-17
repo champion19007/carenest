@@ -18,7 +18,7 @@ export function destinationFor(role: string, next?: string) {
     try {
       const decoded = decodeURIComponent(next)
       if (!/[\\\u0000-\u001f\u007f]/.test(decoded) && !decoded.startsWith('//')) {
-        const origin = 'https://carenest.invalid'
+        const origin = 'https://mend.invalid'
         const parsed = new URL(next, origin)
         if (parsed.origin === origin) return parsed.pathname + parsed.search + parsed.hash
       }

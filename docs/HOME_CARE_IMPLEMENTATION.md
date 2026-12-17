@@ -1,6 +1,6 @@
-# CareNest care discovery and home care
+# Mend care discovery and home care
 
-The visual direction is in [the interactive design brief](CARENEST_DESIGN_DIRECTION.html). It adapts the supplied Workspace proposal to CareNest: neutral light/dark surfaces, cobalt actions, readable type and service choices before provider lists. Existing photography and fonts are reused; sample clinicians remain labelled.
+The visual direction is in [the interactive design brief](CARENEST_DESIGN_DIRECTION.html). It adapts the supplied Workspace proposal to Mend: neutral light/dark surfaces, cobalt actions, readable type and service choices before provider lists. Existing photography and fonts are reused; sample clinicians remain labelled.
 
 ## Available paths
 
@@ -55,7 +55,7 @@ npm run dev -- --webpack
 
 Use the configured local sign-in flow, then open Home Care. Local console-code QA is a separate process configuration; it does not replace the saved SMS provider. The temporary QA preview disables outbound sending and has no worker. Never use console OTP on a hosted deployment.
 
-For a persistent hosted database, back up and inspect the intended CareNest target before applying migration 0016. Apply it before deploying this branch; readiness checks require the latest migration. Do not reuse another project's database or export a production connection string into a repository file. This branch has not migrated or deployed the hosted database.
+For a persistent hosted database, back up and inspect the intended Mend target before applying migration 0016. Apply it before deploying this branch; readiness checks require the latest migration. Do not reuse another project's database or export a production connection string into a repository file. This branch has not migrated or deployed the hosted database.
 
 ## Verification evidence
 
@@ -119,7 +119,7 @@ Scope: the new public discovery and patient request experience, with backend and
 | R-20, specificity | PASS: household/pet separation and clinical versus residential care drive the page content. |
 | R-21, default theme | PASS: saved choices and system preference determine the theme; dark is not forced. |
 | R-29, palette | PASS: neutral canvas/surfaces plus cobalt; semantic status colours retain their existing role. |
-| R-30, references | PASS: the supplied reference guides readability and restraint, while CareNest retains its own branding and care workflows. |
+| R-30, references | PASS: the supplied reference guides readability and restraint, while Mend retains its own branding and care workflows. |
 | R-31, rationale | PASS: the design brief records palette, typography, spacing, photography reuse and care-first page anatomy. |
 
 ## Operational work before offering fulfilment

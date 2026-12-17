@@ -31,12 +31,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const doctor = await findDoctorBySlug(slug)
-  if (!doctor) return { title: 'Doctor not found · CareNest' }
+  if (!doctor) return { title: 'Doctor not found · Mend' }
 
   const title = `${doctor.name} — ${doctor.speciality} in ${doctor.locality}, ${doctor.city}`
   return {
     ...(doctor.is_demo?{robots:{index:false,follow:false}}:{}),
-    title: `${title} · CareNest`,
+    title: `${title} · Mend`,
     description: `Book an appointment with ${doctor.name}, ${doctor.qualification}. ${doctor.experience} years experience. Consultation fee ₹${doctor.fee}. ${doctor.about}`,
     alternates: { canonical: `/doctor/${doctor.slug}` },
     openGraph: { title, description: doctor.about, type: 'profile' },

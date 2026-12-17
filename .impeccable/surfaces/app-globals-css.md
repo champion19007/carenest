@@ -7,7 +7,7 @@ related_targets: ["app/page.tsx","app/account","app/practice"]
 
 ## Direction contract
 
-**THESIS:** CareNest owns the fee before the booking: the price is visible at
+**THESIS:** Mend owns the fee before the booking: the price is visible at
 every point a commitment is asked for. It refuses, not the category's patterns,
 but the category's execution — the user chose the standard deliberately, so the
 familiar layout is built straight and the distinction comes from craft alone.

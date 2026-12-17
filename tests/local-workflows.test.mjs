@@ -9,7 +9,7 @@ import {loadServices} from './service-loader.mjs'
 
 test('actual local pet, lab, file, finance, profile, review and worker workflows',async t=>{
  process.env.CARENEST_LOCAL_MODE='1';process.env.AUTH_SECRET='local-workflow-test-secret-'.repeat(3)
- const prefix=path.join(os.tmpdir(),'carenest-file-test-'),directory=await fs.mkdtemp(prefix),priorRoot=process.env.PRIVATE_FILE_ROOT
+ const prefix=path.join(os.tmpdir(),'mend-file-test-'),directory=await fs.mkdtemp(prefix),priorRoot=process.env.PRIVATE_FILE_ROOT
  process.env.PRIVATE_FILE_ROOT=directory
  const db=await freshDb(),load=loadServices(db),pets=load('lib/domain/pets.ts'),labs=load('lib/domain/labs.ts'),files=load('lib/domain/files.ts'),billing=load('lib/domain/billing.ts'),booking=load('lib/domain/bookings.ts')
  try{
@@ -143,7 +143,7 @@ test('actual local pet, lab, file, finance, profile, review and worker workflows
   })
   await t.test('old ambiguous email delivery is held beyond the provider deduplication window',async()=>{
    const oldFetch=globalThis.fetch,oldAppUrl=process.env.APP_URL;let calls=0
-   process.env.CARENEST_LOCAL_MODE='0';process.env.APP_URL='https://carenest.example.invalid';process.env.EMAIL_ENABLED='1';process.env.EMAIL_PROVIDER='resend';process.env.RESEND_API_KEY='fake-test-key';process.env.EMAIL_FROM='test@example.invalid'
+   process.env.CARENEST_LOCAL_MODE='0';process.env.APP_URL='https://mend.example.invalid';process.env.EMAIL_ENABLED='1';process.env.EMAIL_PROVIDER='resend';process.env.RESEND_API_KEY='fake-test-key';process.env.EMAIL_FROM='test@example.invalid'
    try{
     await db.query("UPDATE patient.users SET email='patient@example.invalid',email_verified_at=now() WHERE id='patient'")
     await db.query("INSERT INTO patient.notification_preferences(user_id,email_enabled) VALUES('patient',true) ON CONFLICT(user_id) DO UPDATE SET email_enabled=true")

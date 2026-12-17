@@ -14,12 +14,12 @@ export const glossary = [
  {term:'Consultation fee',plain:'The fee recorded for the selected consultation. Ask the provider about additional tests, procedures or medicines.'},
 ]
 export const faqs = [
- {q:'Is CareNest a hospital?',a:'CareNest is an appointment and care-record application. Practitioners and laboratories are responsible for actual services; local sample data supplies none.'},
+ {q:'Is Mend a hospital?',a:'Mend is an appointment and care-record application. Practitioners and laboratories are responsible for actual services; local sample data supplies none.'},
  {q:'Do I need an account to browse?',a:'Public search does not require sign-in. Requests and private account data do.'},
  {q:'When is my appointment confirmed?',a:'After the clinic accepts your current request. A request banner or URL parameter alone cannot establish confirmation.'},
  {q:'Can I cancel or reschedule?',a:'Eligible future visits have account controls. Started appointments require clinic review. A paid visit requires a separate refund review; cancellation does not automatically transfer money.'},
  {q:'How do I get my records?',a:'Read assigned consultation records in your account. You can download an individual record or export your account data. Privacy and retention requests go through Contact support.'},
- {q:'Does CareNest process insurance or emergency care?',a:'The current implementation does not process insurer/ABDM integrations or operate an emergency helpline. Confirm actual services directly with the relevant provider.'},
+ {q:'Does Mend process insurance or emergency care?',a:'The current implementation does not process insurer/ABDM integrations or operate an emergency helpline. Confirm actual services directly with the relevant provider.'},
 ]
 export const trustPoints = [
  {title:'Publication requires a review',body:'Real provider publication requires recorded professional verification. Local sample profiles are explicitly marked.'},

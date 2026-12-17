@@ -9,7 +9,7 @@ import {slotDay,slotTime} from '@/lib/slot-format'
 import {formatPaise} from '@/lib/money'
 
 export const dynamic='force-dynamic'
-export const metadata={title:'Appointment payment · CareNest',robots:{index:false}}
+export const metadata={title:'Appointment payment · Mend',robots:{index:false}}
 export default async function AppointmentCheckout({params}:{params:Promise<{bookingId:string}>}){
  const {bookingId}=await params,user=await requireUser(`/account/checkout/${encodeURIComponent(bookingId)}`)
  await ensureSchema()

@@ -1,10 +1,10 @@
-# CareNest MVP: doctor KYC, catalogue cleanup, LiveKit and QA
+# Mend MVP: doctor KYC, catalogue cleanup, LiveKit and QA
 
 Updated 10 October 2026, Asia/Kolkata. This report describes the current local application and distinguishes implemented code from external setup and human validation.
 
 ## Verdict
 
-**CareNest is a testable local prototype. It is not ready for a public healthcare launch.** The main blockers are real clinical supply, reviewed operating policies, messaging/settlement activation, the unfinished commercial fee model and testing with real people/devices. Another visual redesign will not resolve those blockers.
+**Mend is a testable local prototype. It is not ready for a public healthcare launch.** The main blockers are real clinical supply, reviewed operating policies, messaging/settlement activation, the unfinished commercial fee model and testing with real people/devices. Another visual redesign will not resolve those blockers.
 
 The local inventory contains **zero real provider profiles**, **no company settings**, and **no approved operating policies**. There are **15 active, explicitly labelled demo profiles**, one per supported specialty category. Six existing appointments remain linked to their original provider records, with zero orphaned bookings. Five surplus demonstration profiles were archived.
 
@@ -35,7 +35,7 @@ The workflow is available at `/join`; authenticated MFA administrators review it
 
 ```mermaid
 flowchart TD
-  Login[Sign into CareNest] --> Draft[Save professional and clinic details]
+  Login[Sign into Mend] --> Draft[Save professional and clinic details]
   Draft --> Evidence[Upload four private evidence categories]
   Evidence --> Safety[Decode images or scan PDFs]
   Safety --> Consent[Confirm accuracy and authorise review]
@@ -72,7 +72,7 @@ The actual register URL and lookup result/reference are also required. The recor
 
 **This is a manual professional verification workflow, not an automated government KYC or biometric-liveness service.** A qualified operator must perform the real checks. Four checked boxes without an actual review do not make a person a genuine practitioner.
 
-Practo publicly describes collecting photo ID, council registration and degree evidence, checking council records and mapping degrees to appropriate specialties. CareNest now implements the underlying evidence/review controls, but it does not reproduce Practo's proprietary Bluebook or claim an automated government registry integration. [Practo verification description](https://help.practo.com/practo/practo-faq/)
+Practo publicly describes collecting photo ID, council registration and degree evidence, checking council records and mapping degrees to appropriate specialties. Mend now implements the underlying evidence/review controls, but it does not reproduce Practo's proprietary Bluebook or claim an automated government registry integration. [Practo verification description](https://help.practo.com/practo/practo-faq/)
 
 Use the [NMC National Medical Register](https://nmr.nmc.org.in/search-doctor), the appropriate state/dental/other council, or the [Veterinary Council of India register](https://vci.dahd.gov.in/ivpr) for the actual profession. Missing or stale online information requires proper follow-up, not invented verification.
 
@@ -139,7 +139,7 @@ Screenshots: [sample doctor](qa-mvp-demo-doctor.png), [cattle listing](qa-mvp-ca
 | Activate WhatsApp confirmations and reminders | You + Fast2SMS/Meta | Business number ID and approved confirmation/reminder/transaction templates saved; opted-in real test phone receives the correct booking details and reminder. |
 | Validate Google sign-in/linking and Gmail inbox delivery | You | Actual Google consent succeeds, the same account/history is used, and booking/test/reminder email arrives at its verified address. Gmail SMTP authentication was verified earlier; inbox delivery is still a separate test. |
 | Finish doctor settlement setup | You + Cashfree | Correct sandbox authentication/whitelist or approved alternative, verified test beneficiary, completed test transfer and status reconciliation. Prior payout authentication was blocked; no successful doctor credit is claimed here. |
-| Implement the agreed commercial invoice model | Development + you + accountant | Doctor fee, ₹50 CareNest service fee, applicable tax/processor treatment and doctor net amount are explicit. Clinic-owned booking waiver requires validated booking provenance and active subscription entitlement. Current invoices primarily use the doctor's fee; the promised margin model is not complete. |
+| Implement the agreed commercial invoice model | Development + you + accountant | Doctor fee, ₹50 Mend service fee, applicable tax/processor treatment and doctor net amount are explicit. Clinic-owned booking waiver requires validated booking provenance and active subscription entitlement. Current invoices primarily use the doctor's fee; the promised margin model is not complete. |
 | Validate payment failure, refund and dispute handling | You + development | Sandbox checkout/cancellation/failure/refund/retry evidence; cancellation rules, disputes and settlement-release policy reviewed for your operating model. |
 | Run one real-device clinician/patient acceptance journey | You + test clinician/patient | Search → choose slot → sandbox pay → confirmed visit → reminders → two-device call → clinician completion → consultation history → reconciled test settlement. Use test care data. |
 | Prepare access, backup and recovery operations | You + development | Individual MFA reviewers; backup/restore drill; protected local keys/files; error monitoring; verified ingress/proxy/IP limits before any public exposure. |

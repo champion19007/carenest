@@ -8,7 +8,7 @@ import {HomeCareRequestForm} from '@/components/home-care-request-form'
 import {SiteHeader} from '@/components/site-header'
 import {SiteFooter} from '@/components/site-footer'
 export const dynamic='force-dynamic'
-export const metadata={title:'Request home care · CareNest'}
+export const metadata={title:'Request home care · Mend'}
 export default async function Request({searchParams}:{searchParams:Promise<{service?:string;for?:string}>}){
  const p=await searchParams,service=HOME_CARE_SERVICES.includes(p.service as HomeCareService)?p.service as HomeCareService:'nursing',audience=p.for==='pet'?'pet':'human'
  const user=await requireUser(`/home-care/request?service=${service}&for=${audience}`)

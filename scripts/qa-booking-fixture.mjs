@@ -1,4 +1,4 @@
-/** Local-only, synthetic QA records. Run with CareNest stopped. Never touches real bookings. */
+/** Local-only, synthetic QA records. Run with Mend stopped. Never touches real bookings. */
 import {createDatabase} from '../lib/db/adapters.ts'
 import {applyMigrations} from '../lib/db/migrations.ts'
 import {assertLocalStopped} from './local-lock.mjs'

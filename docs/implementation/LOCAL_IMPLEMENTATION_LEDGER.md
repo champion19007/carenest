@@ -1,6 +1,6 @@
 > 8 October 2026 update: LiveKit replaces Zoom API/Meeting SDK for local in-app calls. Google Meet remains optional. See [the LiveKit implementation and updated architecture](../implementation/LIVEKIT_LOCAL_VIDEO_IMPLEMENTATION.md). Earlier Zoom setup instructions below are historical and superseded.
 
-# CareNest local implementation ledger
+# Mend local implementation ledger
 
 > October 8 expansion: see [Remaining-work implementation and setup](REMAINING_WORK_IMPLEMENTATION_AND_SETUP.md) for the current scope, validation and explicit remaining requirements. The original ledger below is historical.
 

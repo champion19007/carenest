@@ -41,7 +41,7 @@ async function requireApprovedTemplate(c:ReturnType<typeof configuration>,name:s
  const body=await response.json() as {data?:{name:string;status:string;language:string;category:string;components:{type:string;text?:string}[]}[]}
  const approved=body.data?.find(t=>t.name===name&&t.language===c.language&&t.status==='APPROVED'&&t.category==='UTILITY')
  const components=approved?.components??[],text=components.find(v=>v.type==='BODY')?.text??'',variables=[...text.matchAll(/\{\{(\d+)\}\}/g)].map(v=>Number(v[1]))
- if(!approved||components.some(v=>v.type!=='BODY')||Array.from({length:count},(_,i)=>i+1).some(n=>!variables.includes(n))||variables.some(n=>n<1||n>count)||variables.length!==count)reject('META_TEMPLATE','This Utility template is not approved or its body variables do not match CareNest. No message was sent.',503)
+ if(!approved||components.some(v=>v.type!=='BODY')||Array.from({length:count},(_,i)=>i+1).some(n=>!variables.includes(n))||variables.some(n=>n<1||n>count)||variables.length!==count)reject('META_TEMPLATE','This Utility template is not approved or its body variables do not match Mend. No message was sent.',503)
 }
 export async function sendMetaWhatsAppUpdate(userId:string,eventId:string){
  await ensureSchema();if(!(await notificationPreferences(userId)).whatsapp_enabled)return

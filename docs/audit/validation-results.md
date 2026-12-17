@@ -17,6 +17,6 @@ The audit harness uses actual TypeScript source modules, transpiled in memory, w
 
 Build warnings: type validation disabled by `ignoreBuildErrors`; middleware convention deprecated; a package lock outside the repository ignored. The separate type check passed. The README's reference to 59 tests is stale.
 
-Dependency exposure needs individual evaluation. Next 16.3.3 is within the affected range of GHSA-vcvr-r3jv-pc5j, but no `next/og` / `ImageResponse` use was found in application source. This report does not claim demonstrated remote code execution in CareNest. The audit also flags transitive tooling packages included in runtime dependencies.
+Dependency exposure needs individual evaluation. Next 16.3.3 is within the affected range of GHSA-vcvr-r3jv-pc5j, but no `next/og` / `ImageResponse` use was found in application source. This report does not claim demonstrated remote code execution in Mend. The audit also flags transitive tooling packages included in runtime dependencies.
 
 No production database credentials, SMS gateways, Google/Zoom OAuth accounts or payment gateways were used. Authenticated browser journeys and mobile/device testing remain required. The application's implementation was not changed: new audit documentation, a reproduction harness and its results were added. The pre-existing `.claude/launch.json` edit was left alone.

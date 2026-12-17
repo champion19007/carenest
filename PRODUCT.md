@@ -77,7 +77,7 @@ and WhatsApp for OTP; transactional outbox for notification delivery.
 
 ## Brand Commitments
 
-- **The name is open.** "CareNest" is the incumbent name but the user has put
+- **The name is open.** "Mend" is the incumbent name but the user has put
   renaming on the table (confirmed). Nothing about the name is binding.
 - **The current logo is rejected.** The existing shield-and-heart icon is to be
   replaced outright, not refined (confirmed).
@@ -90,7 +90,7 @@ and WhatsApp for OTP; transactional outbox for notification delivery.
   familiar telehealth/booking pattern language is executed straight, at full
   fidelity, with no irony and no smuggled quirk. This is binding; it is not a
   fallback and must not be "improved" back toward distinctiveness.
-- **The craft bar is Stripe, Linear and Vercel** (confirmed). CareNest is held
+- **The craft bar is Stripe, Linear and Vercel** (confirmed). Mend is held
   to their level of spacing, typographic discipline, state coverage and empty
   states — not to the polish level of the Indian health incumbents. Convention
   in pattern, top-tier in execution.
@@ -99,7 +99,7 @@ and WhatsApp for OTP; transactional outbox for notification delivery.
 
 **Real and usable:**
 - A 20-second screen recording of the running application:
-  `docs/media/carenest-demo.mp4`, poster at `docs/media/carenest-poster.jpg`.
+  `docs/media/mend-demo.mp4`, poster at `docs/media/mend-poster.jpg`.
   Every frame is the real product.
 - Ten seeded sample provider profiles with real-shaped consultation fees
   (₹400–₹1,500), labelled in the UI as sample profiles.

@@ -1,10 +1,10 @@
 # LiveKit replaces Zoom — local implementation, 8 October 2026
 
-This document supersedes earlier Zoom API/Meeting SDK setup instructions. CareNest now uses a local LiveKit server for in-app video. Google Meet remains an optional clinician account integration. No cloud project, LiveKit Cloud account, paid video subscription, public tunnel or cloud hosting deployment was created.
+This document supersedes earlier Zoom API/Meeting SDK setup instructions. Mend now uses a local LiveKit server for in-app video. Google Meet remains an optional clinician account integration. No cloud project, LiveKit Cloud account, paid video subscription, public tunnel or cloud hosting deployment was created.
 
 ## What changed
 
-- `/consult/[bookingId]` renders the LiveKit call screen inside CareNest. Patient and clinician appointment buttons open this screen.
+- `/consult/[bookingId]` renders the LiveKit call screen inside Mend. Patient and clinician appointment buttons open this screen.
 - The default `provider.doctors.video_provider` is `livekit`. A clinician can choose `google` after connecting their Google account. Pending/confirmed video appointments block changing this preference, preventing an unprovisioned appointment from silently switching vendors.
 - Zoom OAuth requests are rejected. Its embedded route and webhook return HTTP 410. No Zoom API calls remain in the implementation. Old Zoom rows are preserved as historical data; an existing legacy booking must be reviewed/rebooked rather than redirected silently.
 - Google OAuth, Calendar conference reconciliation and scoped external join links continue to work. Credentials and owner consent are still required before a real Google account can be connected.
@@ -14,7 +14,7 @@ This document supersedes earlier Zoom API/Meeting SDK setup instructions. CareNe
 
 ```mermaid
 flowchart LR
-  P[Patient or pet owner browser] -->|Authenticated same-origin POST| A[CareNest Next.js API]
+  P[Patient or pet owner browser] -->|Authenticated same-origin POST| A[Mend Next.js API]
   D[Assigned clinician browser] -->|Authenticated same-origin POST| A
   A -->|Current appointment, consent and role checks| DB[(Local PGlite)]
   A -->|Room service API with private key| L[Local LiveKit SFU]
@@ -67,13 +67,13 @@ The existing local worker wakes every 5 seconds. This is an intended reconciliat
 
 ### Self-hosting limitation that must remain visible
 
-An issued LiveKit token is a bearer credential. Self-hosted LiveKit does not offer Cloud’s instant token revocation. Token expiry controls initial connection, and an active connection can outlive that expiry. Deleting a room disconnects its participants, but a still-accepted token can recreate a room; the worker deletes retired rooms again. Browser access checks additionally disconnect the normal CareNest client after access changes. A modified client could ignore those checks. Do not represent this as instantaneous or mathematically bounded revocation, particularly while the worker is unavailable.
+An issued LiveKit token is a bearer credential. Self-hosted LiveKit does not offer Cloud’s instant token revocation. Token expiry controls initial connection, and an active connection can outlive that expiry. Deleting a room disconnects its participants, but a still-accepted token can recreate a room; the worker deletes retired rooms again. Browser access checks additionally disconnect the normal Mend client after access changes. A modified client could ignore those checks. Do not represent this as instantaneous or mathematically bounded revocation, particularly while the worker is unavailable.
 
 Before regulated production use, review this model and implement a stronger signalling admission/revocation boundary if immediate revocation is required. Also distinguish transport encryption from end-to-end encryption: this implementation does not configure LiveKit E2EE. The self-hosted media server is trusted. Recording and egress are not deployed or granted; chat/data and screen sharing are disabled in the interface and token permissions.
 
 ## Run, verify and stop
 
-Run `npm run video:local` to prepare the local service. It verifies that Docker uses a local named-pipe/Unix-socket context, generates a random private key pair, writes its configuration under `.data/infrastructure/livekit`, and updates `.env.local` without printing credentials. It starts only the labelled CareNest container and rejects an existing container that does not match its managed loopback configuration. Restart the CareNest app afterwards to load the environment. Keep the config/key files private and backed up; changing keys invalidates outstanding tokens.
+Run `npm run video:local` to prepare the local service. It verifies that Docker uses a local named-pipe/Unix-socket context, generates a random private key pair, writes its configuration under `.data/infrastructure/livekit`, and updates `.env.local` without printing credentials. It starts only the labelled Mend container and rejects an existing container that does not match its managed loopback configuration. Restart the Mend app afterwards to load the environment. Keep the config/key files private and backed up; changing keys invalidates outstanding tokens.
 
 Run `node scripts/verify-livekit-local.mjs` for a synthetic two-participant network check. This uses the official Node realtime SDK, creates only its own `verify_` room, tests two connections and room deletion, then closes its synthetic clients and room. It does not access the camera, microphone or any real patient records.
 
