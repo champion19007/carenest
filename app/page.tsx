@@ -17,10 +17,10 @@ export const dynamic='force-dynamic'
    photography, and a stock face standing in for an Indian clinician would be
    the wrong promise on the first screen a patient sees. */
 const entryPoints=[
- {href:'/search?video=1',label:'Video consultation',note:'Speak to a clinician from home.',Icon:Video,tint:'#14161c'},
- {href:'/search',label:'Find doctors near you',note:'Compare fees, then request a time.',Icon:Stethoscope,tint:'#2f4668'},
- {href:'/labs',label:'Lab tests',note:'Request a published lab package.',Icon:FlaskConical,tint:'#4a6fa5'},
- {href:'/surgeries',label:'Planned surgery',note:'Record an enquiry for review.',Icon:HeartPulse,tint:'#6b8db8'},
+ {href:'/search?video=1',label:'Video consultation',note:'Speak to a clinician from home.',Icon:Video,tint:'#111111'},
+ {href:'/search',label:'Find doctors near you',note:'Compare fees, then request a time.',Icon:Stethoscope,tint:'#d9743e'},
+ {href:'/labs',label:'Lab tests',note:'Request a published lab package.',Icon:FlaskConical,tint:'#7e97b0'},
+ {href:'/surgeries',label:'Planned surgery',note:'Record an enquiry for review.',Icon:HeartPulse,tint:'#5f8a2a'},
 ]
 /* Shortcuts into search by reason rather than by speciality, for the patient
    who knows the symptom but not which kind of doctor treats it. */
@@ -39,16 +39,18 @@ export default async function HomePage(){
  const [doctors,user]=await Promise.all([searchDoctors({kind:'human',sort:'rating',limit:3}),currentUser()])
  const next=user?await nextHomeAppointment(user.id):undefined
  return <main className="min-h-screen bg-background"><SiteHeader/>
-  <section className="care-container lp-hero">
-   <div className="lp-hero-art"><Photo photo={photos.heroHelix} ratio={0.92} width={760} priority scrim="none"/></div>
-   <div>
+  <section className="lp-hero">
+   <div className="lp-hero-copy">
     {user?.name&&<p className="mb-5 text-sm font-medium text-muted-foreground">Welcome back, {user.name.trim().split(/\s+/)[0]}</p>}
     <h1>Care that fits your family</h1>
     <p className="lp-hero-lede">Find a doctor who feels right for you, see the consultation fee before you book, and choose a time that fits your week.</p>
     <Link href="/search" className="care-button lp-hero-cta">Get started</Link>
-    <div className="lp-hero-search"><DiscoverySearch/></div>
-    <nav aria-label="Choose your care" className="care-entry-row mt-6">{services.map(({href,label,Icon})=><Link href={href} key={href} className="care-entry"><Icon className="size-4" aria-hidden="true"/>{label}</Link>)}</nav>
    </div>
+  </section>
+  <section className="care-container lp-hero-tools">
+   <DiscoverySearch/>
+   <p className="mt-3 text-sm text-muted-foreground">Compare consultation fees before you choose.</p>
+   <nav aria-label="Choose your care" className="care-entry-row mt-5">{services.map(({href,label,Icon})=><Link href={href} key={href} className="care-entry"><Icon className="size-4" aria-hidden="true"/>{label}</Link>)}</nav>
   </section>
   <div className="care-container pb-16">
    <section className="pt-10" aria-labelledby="lp-entry"><h2 id="lp-entry" className="sr-only">Ways to get care</h2>

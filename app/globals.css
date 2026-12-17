@@ -4,6 +4,7 @@
 @import './workspace.css';
 @import './dashboard.css';
 @import './landing.css';
+@import './replica.css';
 
 @source './**/*.{ts,tsx}';
 @source '../components/**/*.{ts,tsx}';
@@ -49,8 +50,8 @@
   --color-banner-foreground: var(--banner-foreground);
   --color-banner-muted: var(--banner-muted);
 
-  --radius-lg: 1rem;
-  --radius-xl: 1.5rem;
+  --radius-lg: 1.15rem;
+  --radius-xl: 1.65rem;
 }
 
 /* ---------------------------------------------------------- light theme */
@@ -60,52 +61,59 @@
 :root {
   color-scheme: light;
 
-  --background: #eaedf4;
-  --foreground: #101010;
+  /* A warm cream ground rather than a white one: in the reference nothing is
+     pure white except the cards, which is what makes them lift. */
+  --background: #fbefe6;
+  --foreground: #111111;
   --card: #ffffff;
-  --card-foreground: #101010;
+  --card-foreground: #111111;
   --popover: #ffffff;
-  --popover-foreground: #101010;
+  --popover-foreground: #111111;
 
-  /* Near-black carries the committed action, as in the reference: the only
-     filled control on a screen is the one you are meant to press. */
-  --primary: #101010;
+  /* Black carries every committed action. The colours below are signals, not
+     buttons: peach for warmth and rating, lime for go, slate for the chips
+     that hold icons. Keeping them out of the button role is what stops the
+     palette turning into confetti. */
+  --primary: #111111;
   --primary-foreground: #ffffff;
-  --soft: #e2e7f1;
-
-  --cta: #101010;
+  --cta: #111111;
   --cta-foreground: #ffffff;
+  --soft: #f7e6d9;
 
-  --secondary: #dde6f0;
-  --secondary-foreground: #3b5e80;
+  --accent: #f5a97f;
+  --accent-foreground: #5a2f14;
+  --secondary: #fdeadb;
+  --secondary-foreground: #8a4a22;
 
-  --accent: #577da5;
-  --accent-foreground: #1b2f45;
+  --lime: #b8f556;
+  --lime-foreground: #1d3307;
+  --chip: #a9bdd1;
+  --chip-foreground: #1b2b3a;
+  --rating: #ff7a3d;
+  --rating-foreground: #ffffff;
 
-  --muted: #f2f5fa;
-  --muted-foreground: #626a7a;
-  --surface: #e3e9f3;
+  --muted: #fdf5ef;
+  --muted-foreground: #8a8a8e;
+  --surface: #f6e8dd;
   --elevated: #ffffff;
 
-  --border: #dfe5ef;
-  --input: #c7cfdd;
-  --ring: #101010;
+  --border: #f0e2d6;
+  --input: #ded0c4;
+  --ring: #111111;
 
-  --success: #2f7d63;
-  --warning: #b4700f;
+  --success: #5c9c2f;
+  --warning: #d9802a;
 
-  --banner: #101010;
+  --banner: #111111;
   --banner-foreground: #ffffff;
-  --banner-muted: #c3cbd9;
+  --banner-muted: #cfc5bc;
 
-  --shadow-card: 0 1px 2px rgba(20, 28, 48, .05), 0 10px 28px rgba(20, 28, 48, .07);
-  --shadow-raised: 0 2px 4px rgba(20, 28, 48, .06), 0 18px 44px rgba(20, 28, 48, .12);
+  --shadow-card: 0 1px 2px rgba(90, 60, 40, .04), 0 10px 30px rgba(90, 60, 40, .07);
+  --shadow-raised: 0 2px 4px rgba(90, 60, 40, .05), 0 20px 48px rgba(90, 60, 40, .12);
 
-  /* Two gradients, not one. The rail is the reference's floating dark nav;
-     the feature panels are its pale blue cards, which carry dark text. */
-  --rail-gradient: linear-gradient(170deg, #1d222e 0%, #0e1116 100%);
-  --panel-gradient: linear-gradient(145deg, #bdd0e6 0%, #eaedf4 72%);
-  --panel-foreground: #101010;
+  --rail-gradient: linear-gradient(170deg, #1b1b1d 0%, #0d0d0e 100%);
+  --panel-gradient: linear-gradient(150deg, #fbdcc4 0%, #fdeadb 55%, #f8dfe4 100%);
+  --panel-foreground: #111111;
 }
 
 /* ----------------------------------------------------------- dark theme */
@@ -114,49 +122,53 @@
 .dark {
   color-scheme: dark;
 
-  --background: #0d0f14;
-  --foreground: #eceff5;
-  --card: #171a21;
-  --card-foreground: #eceff5;
-  --popover: #171a21;
-  --popover-foreground: #eceff5;
+  --background: #141211;
+  --foreground: #f6efe9;
+  --card: #1e1b19;
+  --card-foreground: #f6efe9;
+  --popover: #1e1b19;
+  --popover-foreground: #f6efe9;
 
-  /* Inverted after dark: the filled control becomes the light one. */
-  --primary: #eceff5;
-  --primary-foreground: #101010;
-  --soft: #232833;
+  --primary: #f6efe9;
+  --primary-foreground: #141211;
+  --cta: #f6efe9;
+  --cta-foreground: #141211;
+  --soft: #2a2522;
 
-  --cta: #eceff5;
-  --cta-foreground: #101010;
+  --accent: #f5a97f;
+  --accent-foreground: #2a1407;
+  --secondary: #332620;
+  --secondary-foreground: #f0b48d;
 
-  --secondary: #1d2735;
-  --secondary-foreground: #a8c2e4;
+  --lime: #b8f556;
+  --lime-foreground: #1d3307;
+  --chip: #4a5d70;
+  --chip-foreground: #dce8f2;
+  --rating: #ff7a3d;
+  --rating-foreground: #ffffff;
 
-  --accent: #7fa3d8;
-  --accent-foreground: #0b1322;
+  --muted: #231f1d;
+  --muted-foreground: #a09890;
+  --surface: #191615;
+  --elevated: #272220;
 
-  --muted: #1b1f27;
-  --muted-foreground: #9aa3b4;
-  --surface: #12151b;
-  --elevated: #1f232c;
+  --border: #322c28;
+  --input: #4e453f;
+  --ring: #f6efe9;
 
-  --border: #272c37;
-  --input: #414856;
-  --ring: #8fa6c9;
+  --success: #8fd05c;
+  --warning: #e8a33d;
 
-  --success: #4cb795;
-  --warning: #d79a3a;
+  --banner: #1e1b19;
+  --banner-foreground: #f6efe9;
+  --banner-muted: #a09890;
 
-  --banner: #171a21;
-  --banner-foreground: #eceff5;
-  --banner-muted: #9aa3b4;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.45), 0 10px 30px rgba(0,0,0,.4);
+  --shadow-raised: 0 2px 4px rgba(0,0,0,.5), 0 20px 48px rgba(0,0,0,.55);
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, .45), 0 10px 28px rgba(0, 0, 0, .4);
-  --shadow-raised: 0 2px 4px rgba(0, 0, 0, .5), 0 18px 44px rgba(0, 0, 0, .55);
-
-  --rail-gradient: linear-gradient(170deg, #1d222e 0%, #0b0d12 100%);
-  --panel-gradient: linear-gradient(145deg, #243448 0%, #171d28 72%);
-  --panel-foreground: #eceff5;
+  --rail-gradient: linear-gradient(170deg, #1b1b1d 0%, #0d0d0e 100%);
+  --panel-gradient: linear-gradient(150deg, #3a2a20 0%, #2b211c 55%, #332026 100%);
+  --panel-foreground: #f6efe9;
 }
 
 * {
