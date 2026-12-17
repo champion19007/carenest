@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import './ui-variants.css';
 @import './workspace.css';
+@import './dashboard.css';
 
 @source './**/*.{ts,tsx}';
 @source '../components/**/*.{ts,tsx}';
