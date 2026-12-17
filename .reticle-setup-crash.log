@@ -1,7 +1,0 @@
-Error: EPIPE: broken pipe, write
-    at Socket._write (node:internal/net:75:18)
-    at writeOrBuffer (node:internal/streams/writable:570:12)
-    at _write (node:internal/streams/writable:499:10)
-    at Writable.write (node:internal/streams/writable:508:10)
-    at log (file:///C:/Users/champ/AppData/Roaming/npm/node_modules/@reticlehq/server/dist/log.js:17:20)
-    at file:///C:/Users/champ/AppData/Roaming/npm/node_modules/@reticlehq/server/dist/command/cli/mcp-command.js:149:9
