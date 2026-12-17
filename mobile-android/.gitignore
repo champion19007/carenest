@@ -1,0 +1,4 @@
+# Build output and machine-local paths.
+build/
+.gradle/
+local.properties

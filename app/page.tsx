@@ -5,7 +5,7 @@ import {SiteFooter} from '@/components/site-footer'
 import {DiscoverySearch,SpecialtyChips} from '@/components/discovery-search'
 import {ProviderCard} from '@/components/provider-card'
 import {Photo} from '@/components/photo'
-import {photos} from '@/lib/images'
+import {photos, photoUrl} from '@/lib/images'
 import {searchDoctors} from '@/lib/db/sql'
 import {currentUser} from '@/lib/auth'
 import {nextHomeAppointment} from '@/lib/db/home'
@@ -17,11 +17,15 @@ export const dynamic='force-dynamic'
    photography, and a stock face standing in for an Indian clinician would be
    the wrong promise on the first screen a patient sees. */
 const entryPoints=[
- {href:'/search?video=1',label:'Video consultation',note:'Speak to a clinician from home.',Icon:Video,tint:'#111111'},
- {href:'/search',label:'Find doctors near you',note:'Compare fees, then request a time.',Icon:Stethoscope,tint:'#d9743e'},
- {href:'/labs',label:'Lab tests',note:'Request a published lab package.',Icon:FlaskConical,tint:'#7e97b0'},
- {href:'/surgeries',label:'Planned surgery',note:'Record an enquiry for review.',Icon:HeartPulse,tint:'#5f8a2a'},
+ {href:'/search?video=1',label:'Video consultation',note:'Speak to a clinician from home.',Icon:Video,photo:photos.teleconsult},
+ {href:'/search',label:'Find doctors near you',note:'Compare fees, then request a time.',Icon:Stethoscope,photo:photos.heroConsult},
+ {href:'/labs',label:'Lab tests',note:'Request a published lab package.',Icon:FlaskConical,photo:photos.lab},
+ {href:'/surgeries',label:'Planned surgery',note:'Record an enquiry for review.',Icon:HeartPulse,photo:photos.theatre},
 ]
+/* Photography on the category cards only. A clinic photo attached to a named
+   clinic would be inventing what that building looks like, and the schema
+   holds no image a clinic actually supplied. */
+const serviceImage:Record<string,typeof photos.lab>={doctors:photos.reception,video:photos.clinicianPhone,labs:photos.lab,surgeries:photos.theatreTeam,pets:photos.petDog}
 /* Shortcuts into search by reason rather than by speciality, for the patient
    who knows the symptom but not which kind of doctor treats it. */
 const concerns=[
@@ -54,8 +58,8 @@ export default async function HomePage(){
   </section>
   <div className="care-container pb-16">
    <section className="pt-10" aria-labelledby="lp-entry"><h2 id="lp-entry" className="sr-only">Ways to get care</h2>
-    <div className="lp-cards">{entryPoints.map(({href,label,note,Icon,tint})=><Link key={href} href={href} className="lp-card">
-     <span className="lp-card-art" style={{background:tint}}><Icon className="size-11" aria-hidden="true"/></span>
+    <div className="lp-cards">{entryPoints.map(({href,label,note,Icon,photo})=><Link key={href} href={href} className="lp-card">
+     <span className="lp-card-art"><img src={photoUrl(photo,520,4/3)} srcSet={`${photoUrl(photo,520,4/3)} 1x, ${photoUrl(photo,1040,4/3)} 2x`} alt="" loading="lazy" decoding="async"/><span className="lp-card-icon"><Icon className="size-5" aria-hidden="true"/></span></span>
      <span className="lp-card-body"><strong>{label}</strong><span>{note}</span></span></Link>)}</div></section>
    <section className="mt-12 border-t border-border pt-9"><div className="care-section-heading"><div>
     <h2 className="text-2xl">Consult a doctor for a common concern</h2>
@@ -67,7 +71,7 @@ export default async function HomePage(){
     <h2 className="text-2xl">Book an in-clinic appointment</h2>
     <p className="mt-2 text-sm text-muted-foreground">What each kind of request actually covers, before you make one.</p></div></div>
     <div className="lp-specialities mt-7">{careServices.map(s=>{const Icon=serviceIcon[s.slug]??Stethoscope;return <Link key={s.slug} href={serviceHref[s.slug]??'/search'} className="lp-speciality">
-     <span className="lp-speciality-art"><Icon className="size-9" aria-hidden="true"/></span>
+     <span className="lp-speciality-art"><img src={photoUrl(serviceImage[s.slug]??photos.reception,460,16/11)} srcSet={`${photoUrl(serviceImage[s.slug]??photos.reception,460,16/11)} 1x, ${photoUrl(serviceImage[s.slug]??photos.reception,920,16/11)} 2x`} alt="" loading="lazy" decoding="async"/><span className="lp-card-icon"><Icon className="size-5" aria-hidden="true"/></span></span>
      <strong>{s.name}</strong><p>{s.oneLine}</p></Link>})}</div></section>
    {next&&<section className="care-next-visit mt-8" aria-label="Your next appointment"><CalendarDays className="size-6 shrink-0"/><div className="flex-1"><p className="text-sm text-muted-foreground">{next.status==='requested'?(next.payment_required?'Awaiting payment':'Awaiting clinic confirmation'):'Upcoming appointment'}</p><h2 className="mt-1 text-lg">{next.doctor_name}</h2><p className="mt-2 flex flex-wrap items-center gap-2 text-sm"><Clock3 className="size-4"/>{slotDay(next.starts_at)} · {slotTime(next.starts_at)} IST</p></div><Link href={next.status==='requested'&&next.payment_required?`/account/checkout/${encodeURIComponent(next.id)}`:'/account'} className="care-button">{next.status==='requested'&&next.payment_required?'Continue to payment':'View visit'}<ArrowRight className="size-4"/></Link></section>}
    <section className="care-home-preview"><div><h2 className="mt-3 text-3xl">Nursing, home visits and supported stays</h2><p className="mt-4 max-w-sm text-sm leading-7 text-muted-foreground">Plan nursing support, a doctor’s visit at home, or a supported stay. For people and pets.</p><Link href="/home-care" className="care-text-link mt-5">Explore home care<ArrowRight className="size-4"/></Link><Link href="/home-care?for=pet" className="care-text-link mt-2"><PawPrint className="size-4"/>Home care for pets<ArrowRight className="size-4"/></Link></div><div className="care-home-choices">{[{Icon:HeartHandshake,title:'Nurses at home',body:'Recovery visits and ongoing support.',href:'/home-care/request?service=nursing'},{Icon:Stethoscope,title:'Doctor & vet home visits',body:'Explore clinicians who offer home visits.',href:'/home-care'},{Icon:House,title:'Care homes & pet stays',body:'Residential support, boarding and assisted stays.',href:'/home-care#home-care-services'}].map(({Icon,title,body,href})=><Link key={title} href={href}><span className="care-service-icon"><Icon className="size-5"/></span><div><h3 className="text-base">{title}</h3><p className="mt-1 text-sm text-muted-foreground">{body}</p></div><ArrowRight className="size-4 shrink-0"/></Link>)}</div></section>

@@ -26,12 +26,24 @@
 .lp-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-raised); }
 /* The tinted panel stands in for the reference's photography. Each card gets
    its own wash so the four read as a set of distinct doors, not one block. */
-.lp-card-art {
-  display: flex;
+/* The reference sits a white circular control on the photograph; the icon
+   takes that place here, so the card still says what it is at a glance when
+   the photo is still loading or fails. */
+.lp-card-art { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--soft); }
+.lp-card-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lp-card-icon {
+  position: absolute;
+  left: .85rem;
+  bottom: .85rem;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 4 / 3;
-  color: #fff;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--shadow-card);
 }
 .lp-card-body { padding: 1rem 1.1rem 1.2rem; }
 .lp-card-body strong { display: block; font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
@@ -69,14 +81,13 @@
 }
 .lp-speciality { display: flex; flex-direction: column; gap: .7rem; }
 .lp-speciality-art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
   aspect-ratio: 16 / 11;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--surface);
-  color: var(--primary);
 }
+.lp-speciality-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lp-speciality strong { font-size: .95rem; font-weight: 600; }
 .lp-speciality p { color: var(--muted-foreground); font-size: .82rem; line-height: 1.55; margin: 0; }
 
