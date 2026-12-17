@@ -10,7 +10,7 @@ const options=[
  {value:'light' as const,label:'Light',Icon:Sun},
  {value:'dark' as const,label:'Dark',Icon:Moon},
 ]
-export function ThemeToggle(){
+export function ThemeToggle({labelled=false}:{labelled?:boolean}={}){
  const [theme,setTheme]=useState<Theme>('system')
  const [ready,setReady]=useState(false)
  /* Unique per instance: a page may render the toggle twice (topbar and mobile
@@ -25,5 +25,5 @@ export function ThemeToggle(){
   return()=>media.removeEventListener('change',sync)
  },[theme,ready])
  function change(next:Theme){setTheme(next);try{localStorage.setItem('mend-theme',next)}catch{}}
- return <fieldset><legend className="sr-only">Colour theme</legend><div className="care-segments theme-segments">{options.map(({value,label,Icon})=><label key={value} title={label} className={theme===value?'selected':''}><input type="radio" name={name} value={value} checked={theme===value} onChange={()=>change(value)}/><Icon className="size-4" aria-hidden="true"/><span className="sr-only">{label}</span></label>)}</div></fieldset>
+ return <fieldset><legend className={labelled?'text-sm font-medium':'sr-only'}>Colour theme</legend><div className={`care-segments ${labelled?'mt-3':'theme-segments'}`}>{options.map(({value,label,Icon})=><label key={value} title={labelled?undefined:label} className={theme===value?'selected':''}><input type="radio" name={name} value={value} checked={theme===value} onChange={()=>change(value)}/><Icon className="size-4" aria-hidden="true"/>{labelled?<span>{label}</span>:<span className="sr-only">{label}</span>}</label>)}</div></fieldset>
 }

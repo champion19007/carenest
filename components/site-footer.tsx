@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ThemeToggle } from './theme-toggle'
 import { Logo } from './logo'
 
 /* Grouped columns rather than one flat list, as in the reference: a visitor
@@ -61,6 +62,7 @@ export function SiteFooter() {
       </div>
       <div className="mt-10 flex flex-col justify-between gap-3 border-t border-border pt-5 text-xs leading-6 text-muted-foreground sm:flex-row">
         <p>© 2026 Mend</p>
+        <ThemeToggle />
         <p>For urgent medical care, contact your local emergency service or nearest hospital.</p>
       </div>
     </div>

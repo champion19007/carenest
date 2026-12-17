@@ -5,12 +5,11 @@ import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import {
   CalendarDays, ChevronDown, ClipboardList, CreditCard, FlaskConical, Gauge,
-  HeartHandshake, Home, LogOut, Menu, PawPrint, Pill, ShieldCheck, Smartphone,
+  HeartHandshake, Home, LogOut, Menu, Monitor, PawPrint, Pill, ShieldCheck, Smartphone,
   Stethoscope, UsersRound,
 } from 'lucide-react'
 import { signOut } from '@/app/actions/auth'
 import { Logo } from './logo'
-import { ThemeToggle } from './theme-toggle'
 import { Dialog } from './workspace/forms'
 
 type NavLink = { href: string; label: string; Icon: typeof CalendarDays }
@@ -37,6 +36,7 @@ const link = {
   privacy: { href: '/account/privacy', label: 'Privacy & consent', Icon: ShieldCheck },
   mobile: { href: '/account/mobile', label: 'Mobile devices', Icon: Smartphone },
   integrations: { href: '/account/integrations', label: 'Coverage & health ID', Icon: ShieldCheck },
+  appearance: { href: '/account/appearance', label: 'Appearance', Icon: Monitor },
 } satisfies Record<string, NavLink>
 
 /**
@@ -54,7 +54,7 @@ const isDaily = (candidate: NavLink) => daily.some(chosen => chosen.href === can
 const groups: { label: string; links: NavLink[] }[] = [
   { label: 'Visits & records', links: [link.overview, link.history, link.labs, link.pharmacy, link.claim] },
   { label: 'Updates & billing', links: [link.notifications, link.billing, link.enquiries] },
-  { label: 'Account settings', links: [link.addresses, link.privacy, link.mobile, link.integrations] },
+  { label: 'Account settings', links: [link.addresses, link.appearance, link.privacy, link.mobile, link.integrations] },
 ].map(group => ({ ...group, links: group.links.filter(l => !isDaily(l)) }))
   .filter(group => group.links.length > 0)
 
@@ -114,7 +114,6 @@ export function PatientShell({ title, description, children }: {
           <strong>{title}</strong><span>Your care · IST</span>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <ThemeToggle />
           <form action={signOut}>
             <button type="submit" className="workspace-account" aria-label="Log out">
               <span>Log out</span><LogOut size={16} aria-hidden="true" />
