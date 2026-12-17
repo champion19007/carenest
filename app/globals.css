@@ -51,70 +51,86 @@
   --color-banner-foreground: var(--banner-foreground);
   --color-banner-muted: var(--banner-muted);
 
-  --radius-lg: 1.15rem;
-  --radius-xl: 1.65rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-inner: .875rem;
+}
+
+/* One easing curve and three durations for the whole app. A single curve is
+   most of what makes motion feel like one hand made it. */
+:root {
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --t-control: 200ms;
+  --t-overlay: 340ms;
+  --t-reveal: 520ms;
+  --gutter: 2.5rem;
+  --section-gap: clamp(3.5rem, 8vw, 6.5rem);
 }
 
 /* ---------------------------------------------------------- light theme */
-/* A lavender-tinted ground so white cards read as raised without a border,
-   purple for the committed action, teal for the healthy/positive reading.
-   The two hues are the whole palette: everything else is a tint of them. */
+/* The ground is barely off-white rather than a saturated cream. A strongly
+   tinted ground drags every white card toward beige and eats the contrast
+   headroom that makes type read as crisp; at #fbfaf7 the cards are genuinely
+   white and the near-black ink has room to punch.
+
+   One accent does every committed action. The warm tints below are signals —
+   rating, status, icon chips — and never buttons. Keeping them out of the
+   button role is what stops the palette turning into confetti. */
 :root {
   color-scheme: light;
 
-  /* A warm cream ground rather than a white one: in the reference nothing is
-     pure white except the cards, which is what makes them lift. */
-  --background: #fbefe6;
-  --foreground: #111111;
+  --background: #fbfaf7;
+  --foreground: #121512;
   --card: #ffffff;
-  --card-foreground: #111111;
+  --card-foreground: #121512;
   --popover: #ffffff;
-  --popover-foreground: #111111;
+  --popover-foreground: #121512;
 
-  /* Black carries every committed action. The colours below are signals, not
-     buttons: peach for warmth and rating, lime for go, slate for the chips
-     that hold icons. Keeping them out of the button role is what stops the
-     palette turning into confetti. */
-  --primary: #111111;
+  --primary: #0f5a4a;
   --primary-foreground: #ffffff;
-  --cta: #111111;
+  --cta: #0f5a4a;
   --cta-foreground: #ffffff;
-  --soft: #f7e6d9;
+  --soft: #eef3f0;
 
-  --accent: #f5a97f;
-  --accent-foreground: #5a2f14;
-  --secondary: #fdeadb;
-  --secondary-foreground: #8a4a22;
+  --accent: #e8f1ed;
+  --accent-foreground: #0f5a4a;
+  --secondary: #e8f1ed;
+  --secondary-foreground: #0f5a4a;
 
+  /* Signals, not buttons. */
   --lime: #b8f556;
   --lime-foreground: #1d3307;
   --chip: #a9bdd1;
   --chip-foreground: #1b2b3a;
-  --rating: #ff7a3d;
+  --rating: #ef7a3d;
   --rating-foreground: #ffffff;
+  --peach: #f5a97f;
 
-  --muted: #fdf5ef;
-  --muted-foreground: #8a8a8e;
-  --surface: #f6e8dd;
+  --muted: #f5f5f2;
+  --muted-foreground: #5c635e;
+  --surface: #f2f2ee;
   --elevated: #ffffff;
 
-  --border: #f0e2d6;
-  --input: #ded0c4;
-  --ring: #111111;
+  --border: #e7e8e4;
+  --input: #dfe1dc;
+  --ring: #0f5a4a;
 
-  --success: #5c9c2f;
-  --warning: #d9802a;
+  --success: #0f5a4a;
+  --warning: #b4690e;
 
-  --banner: #111111;
+  --banner: #121512;
   --banner-foreground: #ffffff;
-  --banner-muted: #cfc5bc;
+  --banner-muted: #c3c7c3;
 
-  --shadow-card: 0 1px 2px rgba(90, 60, 40, .04), 0 10px 30px rgba(90, 60, 40, .07);
-  --shadow-raised: 0 2px 4px rgba(90, 60, 40, .05), 0 20px 48px rgba(90, 60, 40, .12);
+  /* A hairline drawn as a ring, not a blur. Every component already asks for
+     --shadow-card, so redefining it here gives the whole app Avyora's crisp
+     1px edge without touching a single component file. */
+  --shadow-card: 0 0 0 1px var(--border);
+  --shadow-raised: 0 0 0 1px var(--border), 0 16px 40px rgba(18, 22, 19, .10);
 
-  --rail-gradient: linear-gradient(170deg, #1b1b1d 0%, #0d0d0e 100%);
-  --panel-gradient: linear-gradient(150deg, #fbdcc4 0%, #fdeadb 55%, #f8dfe4 100%);
-  --panel-foreground: #111111;
+  --rail-gradient: linear-gradient(170deg, #11201c 0%, #0a1512 100%);
+  --panel-gradient: linear-gradient(150deg, #e8f1ed 0%, #f1f4f0 55%, #f7f0e8 100%);
+  --panel-foreground: #121512;
 }
 
 /* ----------------------------------------------------------- dark theme */
@@ -123,53 +139,57 @@
 .dark {
   color-scheme: dark;
 
-  --background: #141211;
-  --foreground: #f6efe9;
-  --card: #1e1b19;
-  --card-foreground: #f6efe9;
-  --popover: #1e1b19;
-  --popover-foreground: #f6efe9;
+  /* The same system inverted onto a near-black with the accent's green cast,
+     so the teal stays the accent at night instead of becoming the only light
+     thing on screen. */
+  --background: #0e1211;
+  --foreground: #eef1ee;
+  --card: #161b19;
+  --card-foreground: #eef1ee;
+  --popover: #161b19;
+  --popover-foreground: #eef1ee;
 
-  --primary: #f6efe9;
-  --primary-foreground: #141211;
-  --cta: #f6efe9;
-  --cta-foreground: #141211;
-  --soft: #2a2522;
+  --primary: #3fa38a;
+  --primary-foreground: #06100d;
+  --cta: #3fa38a;
+  --cta-foreground: #06100d;
+  --soft: #1b2321;
 
-  --accent: #f5a97f;
-  --accent-foreground: #2a1407;
-  --secondary: #332620;
-  --secondary-foreground: #f0b48d;
+  --accent: #17302a;
+  --accent-foreground: #7fd0b8;
+  --secondary: #17302a;
+  --secondary-foreground: #7fd0b8;
 
   --lime: #b8f556;
   --lime-foreground: #1d3307;
-  --chip: #4a5d70;
+  --chip: #3c4f5e;
   --chip-foreground: #dce8f2;
-  --rating: #ff7a3d;
-  --rating-foreground: #ffffff;
+  --rating: #ff8a52;
+  --rating-foreground: #1a0c04;
+  --peach: #f5a97f;
 
-  --muted: #231f1d;
-  --muted-foreground: #a09890;
-  --surface: #191615;
-  --elevated: #272220;
+  --muted: #171c1a;
+  --muted-foreground: #9aa39d;
+  --surface: #131817;
+  --elevated: #1d2321;
 
-  --border: #322c28;
-  --input: #4e453f;
-  --ring: #f6efe9;
+  --border: #262e2b;
+  --input: #38423e;
+  --ring: #3fa38a;
 
-  --success: #8fd05c;
-  --warning: #e8a33d;
+  --success: #4fb892;
+  --warning: #e0a44a;
 
-  --banner: #1e1b19;
-  --banner-foreground: #f6efe9;
-  --banner-muted: #a09890;
+  --banner: #161b19;
+  --banner-foreground: #eef1ee;
+  --banner-muted: #9aa39d;
 
-  --shadow-card: 0 1px 2px rgba(0,0,0,.45), 0 10px 30px rgba(0,0,0,.4);
-  --shadow-raised: 0 2px 4px rgba(0,0,0,.5), 0 20px 48px rgba(0,0,0,.55);
+  --shadow-card: 0 0 0 1px var(--border);
+  --shadow-raised: 0 0 0 1px var(--border), 0 18px 44px rgba(0, 0, 0, .55);
 
-  --rail-gradient: linear-gradient(170deg, #1b1b1d 0%, #0d0d0e 100%);
-  --panel-gradient: linear-gradient(150deg, #3a2a20 0%, #2b211c 55%, #332026 100%);
-  --panel-foreground: #f6efe9;
+  --rail-gradient: linear-gradient(170deg, #11201c 0%, #080f0d 100%);
+  --panel-gradient: linear-gradient(150deg, #17302a 0%, #16201d 55%, #241f1a 100%);
+  --panel-foreground: #eef1ee;
 }
 
 * {
@@ -203,8 +223,8 @@ h2,
 h3 {
   font-family: 'General Sans', var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   font-weight: 700;
-  letter-spacing: -0.022em;
-  line-height: 1.18;
+  letter-spacing: -0.028em;
+  line-height: 1.08;
 }
 
 /* Theme swap: one composited cross-fade rather than thousands of
@@ -256,8 +276,9 @@ h3 {
 
 /* Patient-facing discovery system, inspired by the supplied mobile reference. */
 .care-container { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 1.25rem; }
-.care-button { display: inline-flex; min-height: 2.875rem; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; background: var(--cta); color: var(--cta-foreground); padding: .7rem 1.4rem; font-size: .875rem; font-weight: 600; box-shadow: 0 2px 8px rgba(20, 28, 48, .18); transition: filter 160ms, box-shadow 160ms; }
-.care-button:hover { filter: brightness(1.12); box-shadow: 0 4px 14px rgba(20, 28, 48, .24); }
+.care-button { display: inline-flex; min-height: 2.875rem; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; background: var(--cta); color: var(--cta-foreground); padding: .7rem 1.4rem; font-size: .875rem; font-weight: 500; transition: background-color var(--t-control) var(--ease), transform var(--t-control) var(--ease); }
+.care-button:hover { background: color-mix(in srgb, var(--cta) 88%, #fff); }
+.care-button:active { transform: translateY(1px); }
 .discovery-hero,.dark .discovery-hero { background: var(--background); }
 .discovery-search { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; border: 1px solid var(--input); border-radius: .65rem; background: var(--card); padding: .4rem; }
 .discovery-search:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
@@ -297,9 +318,9 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: 0ms !important; } }
 
 /* Care discovery keeps service choices distinct from bookable provider profiles. */
-.care-title{font-size:clamp(2rem,4vw,3rem);line-height:1.15;font-weight:600;letter-spacing:-.035em}
+.care-title{font-size:clamp(2.25rem,4.4vw,3.5rem);line-height:1.06;font-weight:700;letter-spacing:-.03em}
 .care-welcome{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr);gap:3rem;align-items:center;padding-block:3.5rem}
-.care-welcome h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.13;letter-spacing:-.04em;font-weight:600;margin-top:1rem}
+.care-welcome h1{font-size:clamp(2.25rem,4.6vw,3.8rem);line-height:1.04;letter-spacing:-.032em;font-weight:700;margin-top:1rem}
 .care-welcome-photo{max-width:400px;justify-self:end;width:100%}
 .care-entry-row{display:flex;flex-wrap:wrap;gap:.5rem}
 .care-entry{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:.5rem .875rem;border:1px solid var(--border);border-radius:.5rem;background:var(--card);font-size:.875rem;font-weight:500;white-space:nowrap}
@@ -315,7 +336,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 .care-panel{border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--card);box-shadow:var(--shadow-card);min-width:0}
 footer nav>a{display:flex;align-items:center;min-height:2.75rem;font-size:.875rem}
 .care-text-link{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;color:var(--primary);font-size:.875rem;font-weight:600;width:fit-content}.care-text-link:hover{text-decoration:underline}
-.care-secondary{display:inline-flex;min-height:2.875rem;gap:.5rem;align-items:center;justify-content:center;padding:.6rem 1rem;border:1px solid var(--input);border-radius:.5rem;background:var(--card);font-size:.875rem;font-weight:600}.care-secondary:hover{background:var(--surface)}
+.care-secondary{display:inline-flex;min-height:2.875rem;gap:.5rem;align-items:center;justify-content:center;padding:.6rem 1rem;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:.875rem;font-weight:500;transition:background-color var(--t-control) var(--ease)}.care-secondary:hover{background:var(--surface)}
 button:disabled{cursor:wait;opacity:.65}
 .care-home-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:4rem;align-items:center}
 .care-service-list{border-top:1px solid var(--border)}.care-service-list>article{display:grid;grid-template-columns:auto minmax(0,1fr) 13rem;gap:1.5rem;padding:2rem 0;border-bottom:1px solid var(--border)}

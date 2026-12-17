@@ -48,7 +48,16 @@ export default async function HomePage(){
     {user?.name&&<p className="mb-5 text-sm font-medium text-muted-foreground">Welcome back, {user.name.trim().split(/\s+/)[0]}</p>}
     <h1>Care that fits your family</h1>
     <p className="lp-hero-lede">Find a doctor who feels right for you, see the consultation fee before you book, and choose a time that fits your week.</p>
-    <Link href="/search" className="care-button lp-hero-cta">Get started</Link>
+    <div className="lp-hero-actions">
+     <Link href="/search" className="care-button lp-hero-cta">Find a doctor</Link>
+     <Link href="/search?video=1" className="care-secondary lp-hero-cta">Talk to one today</Link>
+    </div>
+    <ol className="lp-hero-steps">
+     <li><b>1</b>Search</li><li><b>2</b>Compare fees</li><li><b>3</b>Pick a time</li><li><b>4</b>Confirm</li>
+    </ol>
+   </div>
+   <div className="lp-hero-art">
+    <img src={photoUrl(photos.heroConsult,900,5/4)} srcSet={`${photoUrl(photos.heroConsult,900,5/4)} 1x, ${photoUrl(photos.heroConsult,1800,5/4)} 2x`} alt={photos.heroConsult.alt} fetchPriority="high" decoding="async"/>
    </div>
   </section>
   <section className="care-container lp-hero-tools">
