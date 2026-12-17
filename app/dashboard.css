@@ -166,12 +166,12 @@
   gap: 1rem;
   padding: 1.4rem;
   border-radius: var(--radius-xl);
-  background: var(--rail-gradient);
-  color: #fff;
-  box-shadow: 0 10px 30px rgba(60, 50, 170, .22);
+  background: var(--panel-gradient);
+  color: var(--panel-foreground);
+  box-shadow: var(--shadow-card);
 }
 .dash-schedule header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-.dash-schedule h2 { font-size: 1.1rem; margin: 0; color: #fff; }
+.dash-schedule h2 { font-size: 1.1rem; margin: 0; }
 .dash-schedule-day {
   display: inline-flex;
   flex-direction: column;
@@ -183,22 +183,23 @@
   font-size: .72rem;
   /* Readable on the gradient without a second colour: the panel is one surface
      and the selected day is the only thing that reverses out of it. */
-  color: #ffffffc4;
+  color: var(--muted-foreground);
 }
 .dash-schedule-day strong { font-size: .95rem; font-weight: 700; }
-.dash-schedule-day[aria-current='date'] { background: #fff; color: #1d1b4b; }
+.dash-schedule-day[aria-current='date'] { background: var(--primary); color: var(--primary-foreground); }
 .dash-slot {
   display: flex;
   align-items: center;
   gap: .7rem;
   padding: .7rem .8rem;
   border-radius: 1rem;
-  background: #ffffff26;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
 }
-.dash-slot .dash-avatar { background: #ffffff33; color: #fff; }
+.dash-slot .dash-avatar { background: var(--soft); color: var(--primary); }
 .dash-slot strong { display: block; font-size: .85rem; font-weight: 600; }
-.dash-slot small { color: #ffffffc4; font-size: .72rem; }
-.dash-slot time { margin-left: auto; font-size: .72rem; color: #ffffffdd; white-space: nowrap; }
+.dash-slot small { color: var(--muted-foreground); font-size: .72rem; }
+.dash-slot time { margin-left: auto; font-size: .72rem; color: var(--muted-foreground); white-space: nowrap; }
 
 /* --- small charts -------------------------------------------------------- */
 .dash-charts { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }

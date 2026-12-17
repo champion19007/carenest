@@ -1,0 +1,158 @@
+/* ===========================================================================
+   Landing page sections.
+
+   The information architecture follows the Practo home page the brief pinned:
+   a search band, a row of entry-point cards, concern shortcuts, in-clinic
+   specialities, reading, trust, and a phone band above a grouped footer.
+   The copy, routes and figures are CareNest's own.
+   ========================================================================= */
+
+/* --- entry-point cards (video consult / doctors / labs / surgeries) ------ */
+.lp-cards {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+.lp-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  transition: transform 180ms, box-shadow 180ms;
+}
+.lp-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-raised); }
+/* The tinted panel stands in for the reference's photography. Each card gets
+   its own wash so the four read as a set of distinct doors, not one block. */
+.lp-card-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  color: #fff;
+}
+.lp-card-body { padding: 1rem 1.1rem 1.2rem; }
+.lp-card-body strong { display: block; font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
+.lp-card-body span { display: block; margin-top: .35rem; color: var(--muted-foreground); font-size: .82rem; line-height: 1.5; }
+
+/* --- concern shortcuts --------------------------------------------------- */
+.lp-concerns {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+}
+.lp-concern { display: flex; flex-direction: column; align-items: center; gap: .55rem; text-align: center; }
+.lp-concern i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--primary);
+}
+.lp-concern strong { font-size: .85rem; font-weight: 600; line-height: 1.35; }
+/* Small caps call to action, as in the reference. Letter-spacing rather than
+   text-transform so a screen reader still reads the words, not the letters. */
+.lp-concern span { color: var(--accent-foreground); font-size: .72rem; font-weight: 700; letter-spacing: .06em; }
+.dark .lp-concern span { color: var(--accent); }
+.lp-concern:hover i { background: var(--secondary); color: var(--secondary-foreground); }
+
+/* --- in-clinic speciality cards ------------------------------------------ */
+.lp-specialities {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+.lp-speciality { display: flex; flex-direction: column; gap: .7rem; }
+.lp-speciality-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 11;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--primary);
+}
+.lp-speciality strong { font-size: .95rem; font-weight: 600; }
+.lp-speciality p { color: var(--muted-foreground); font-size: .82rem; line-height: 1.55; margin: 0; }
+
+/* --- reading / glossary -------------------------------------------------- */
+.lp-reading { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+@media (min-width: 60rem) { .lp-reading { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: start; } }
+.lp-reading-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+/* Pinned to two columns once there is room: auto-fit put four cards into
+   a 3 + 1 wrap, which left the last one stranded against white space. */
+@media (min-width: 60rem) { .lp-reading-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lp-term {
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+.lp-term strong { display: block; color: var(--primary); font-size: .72rem; font-weight: 700; letter-spacing: .06em; }
+.lp-term p { margin: .5rem 0 0; font-size: .85rem; line-height: 1.55; }
+
+/* --- trust band ---------------------------------------------------------- */
+.lp-trust { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.lp-trust article {
+  padding: 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+.lp-trust strong { display: block; font-size: .95rem; font-weight: 600; }
+.lp-trust p { margin: .5rem 0 0; color: var(--muted-foreground); font-size: .83rem; line-height: 1.6; }
+
+/* --- phone band ---------------------------------------------------------- */
+.lp-phone {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding: 2rem;
+  border-radius: var(--radius-xl);
+  background: var(--panel-gradient);
+  color: var(--panel-foreground);
+  box-shadow: var(--shadow-card);
+}
+@media (min-width: 56rem) { .lp-phone { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
+.lp-phone h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0; }
+.lp-phone p { color: var(--muted-foreground); font-size: .92rem; line-height: 1.65; }
+/* A drawn handset, not a store badge: CareNest ships no native app, and an
+   App Store button that leads nowhere is a promise the product cannot keep. */
+.lp-handset {
+  width: min(13rem, 70%);
+  margin-inline: auto;
+  padding: .55rem;
+  border: 3px solid rgba(20, 28, 48, .14);
+  border-radius: 1.75rem;
+  background: rgba(255, 255, 255, .55);
+}
+.lp-handset-screen {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: .9rem .7rem;
+  border-radius: 1.3rem;
+  /* Follows the theme: a hardcoded white screen glared against the dark panel. */
+  background: var(--card);
+}
+.lp-handset-screen i { display: block; height: .5rem; border-radius: 999px; background: var(--surface); }
+.lp-handset-screen i:first-child { width: 55%; }
+.lp-handset-screen i:nth-child(3) { width: 75%; }
+
+/* --- grouped footer ------------------------------------------------------ */
+.lp-footer-columns {
+  display: grid;
+  gap: 1.75rem 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+.lp-footer-columns h3 { font-size: .85rem; font-weight: 600; margin: 0 0 .7rem; }
+.lp-footer-columns ul { display: flex; flex-direction: column; gap: .45rem; list-style: none; margin: 0; padding: 0; }
+.lp-footer-columns a { color: var(--muted-foreground); font-size: .8rem; }
+.lp-footer-columns a:hover { color: var(--primary); }

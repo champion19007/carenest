@@ -137,8 +137,8 @@ export default async function PracticeOverview() {
 
       <aside className="dash-schedule">
         <header><h2>Appointments</h2>
-          <Link href="/practice/calendar" className="care-button bg-white/20 shadow-none">Open calendar</Link></header>
-        <p className="text-sm text-white/80 -mt-2">{monthName.format(new Date())}</p>
+          <Link href="/practice/calendar" className="care-button">Open calendar</Link></header>
+        <p className="text-sm text-[var(--muted-foreground)] -mt-2">{monthName.format(new Date())}</p>
         {upcoming.length ? <>
           <div className="flex gap-1 overflow-x-auto">
             {upcoming.map((a, i) => <span key={a.id} className="dash-schedule-day"
@@ -154,7 +154,7 @@ export default async function PracticeOverview() {
               <time dateTime={a.starts_at}>{clock.format(new Date(a.starts_at))}</time>
             </div>)}
           </div>
-        </> : <p className="text-sm text-white/80">Nothing booked ahead. New requests appear here once confirmed.</p>}
+        </> : <p className="text-sm text-[var(--muted-foreground)]">Nothing booked ahead. New requests appear here once confirmed.</p>}
       </aside>
     </div>
 

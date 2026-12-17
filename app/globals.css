@@ -3,6 +3,7 @@
 @import './ui-variants.css';
 @import './workspace.css';
 @import './dashboard.css';
+@import './landing.css';
 
 @source './**/*.{ts,tsx}';
 @source '../components/**/*.{ts,tsx}';
@@ -59,47 +60,52 @@
 :root {
   color-scheme: light;
 
-  --background: #f1f1fa;
-  --foreground: #15162e;
+  --background: #e9edf4;
+  --foreground: #14161c;
   --card: #ffffff;
-  --card-foreground: #15162e;
+  --card-foreground: #14161c;
   --popover: #ffffff;
-  --popover-foreground: #15162e;
+  --popover-foreground: #14161c;
 
-  --primary: #7c5cf5;
+  /* Near-black carries the committed action, as in the reference: the only
+     filled control on a screen is the one you are meant to press. */
+  --primary: #14161c;
   --primary-foreground: #ffffff;
-  --soft: #eee9fe;
+  --soft: #dde6f4;
 
-  --cta: #7c5cf5;
+  --cta: #14161c;
   --cta-foreground: #ffffff;
 
-  --secondary: #e4f8f4;
-  --secondary-foreground: #0b7f72;
+  --secondary: #dbe6f6;
+  --secondary-foreground: #2f3f5a;
 
-  --accent: #14b8a6;
-  --accent-foreground: #04302b;
+  --accent: #5b7fb9;
+  --accent-foreground: #15213a;
 
-  --muted: #f6f6fc;
-  --muted-foreground: #696f90;
-  --surface: #ebebf7;
+  --muted: #f2f5fa;
+  --muted-foreground: #626a7a;
+  --surface: #e3e9f3;
   --elevated: #ffffff;
 
-  --border: #e7e7f3;
-  --input: #d3d3e7;
-  --ring: #7c5cf5;
+  --border: #dfe5ef;
+  --input: #c7cfdd;
+  --ring: #14161c;
 
-  --success: #0d9488;
-  --warning: #d98324;
+  --success: #2f7d63;
+  --warning: #b4700f;
 
-  /* The portal rail. A gradient in the reference, so the flat token is only
-     the fallback for anywhere the gradient cannot apply. */
-  --banner: #7c5cf5;
+  --banner: #14161c;
   --banner-foreground: #ffffff;
-  --banner-muted: #ded5ff;
+  --banner-muted: #c3cbd9;
 
-  --shadow-card: 0 1px 2px rgba(21, 22, 46, .04), 0 8px 24px rgba(21, 22, 46, .06);
-  --shadow-raised: 0 2px 4px rgba(21, 22, 46, .05), 0 16px 40px rgba(21, 22, 46, .10);
-  --rail-gradient: linear-gradient(160deg, #15c3b6 0%, #3aa7d8 45%, #7c5cf5 100%);
+  --shadow-card: 0 1px 2px rgba(20, 28, 48, .05), 0 10px 28px rgba(20, 28, 48, .07);
+  --shadow-raised: 0 2px 4px rgba(20, 28, 48, .06), 0 18px 44px rgba(20, 28, 48, .12);
+
+  /* Two gradients, not one. The rail is the reference's floating dark nav;
+     the feature panels are its pale blue cards, which carry dark text. */
+  --rail-gradient: linear-gradient(170deg, #1d222e 0%, #0e1116 100%);
+  --panel-gradient: linear-gradient(145deg, #c3d6ef 0%, #e7eef7 72%);
+  --panel-foreground: #14161c;
 }
 
 /* ----------------------------------------------------------- dark theme */
@@ -108,45 +114,49 @@
 .dark {
   color-scheme: dark;
 
-  --background: #0f1020;
-  --foreground: #ececf6;
-  --card: #191a30;
-  --card-foreground: #ececf6;
-  --popover: #191a30;
-  --popover-foreground: #ececf6;
+  --background: #0d0f14;
+  --foreground: #eceff5;
+  --card: #171a21;
+  --card-foreground: #eceff5;
+  --popover: #171a21;
+  --popover-foreground: #eceff5;
 
-  --primary: #a690ff;
-  --primary-foreground: #16103a;
-  --soft: #252545;
+  /* Inverted after dark: the filled control becomes the light one. */
+  --primary: #eceff5;
+  --primary-foreground: #14161c;
+  --soft: #232833;
 
-  --cta: #7c5cf5;
-  --cta-foreground: #ffffff;
+  --cta: #eceff5;
+  --cta-foreground: #14161c;
 
-  --secondary: #11322f;
-  --secondary-foreground: #5fded0;
+  --secondary: #1d2735;
+  --secondary-foreground: #a8c2e4;
 
-  --accent: #2dd4bf;
-  --accent-foreground: #04302b;
+  --accent: #7fa3d8;
+  --accent-foreground: #0b1322;
 
-  --muted: #1e1f38;
-  --muted-foreground: #a3a6c4;
-  --surface: #141527;
-  --elevated: #22234018;
+  --muted: #1b1f27;
+  --muted-foreground: #9aa3b4;
+  --surface: #12151b;
+  --elevated: #1f232c;
 
-  --border: #2c2d4d;
-  --input: #474a75;
-  --ring: #a690ff;
+  --border: #272c37;
+  --input: #414856;
+  --ring: #8fa6c9;
 
-  --success: #2dd4bf;
-  --warning: #e8a33d;
+  --success: #4cb795;
+  --warning: #d79a3a;
 
-  --banner: #1b1c38;
-  --banner-foreground: #ececf6;
-  --banner-muted: #a3a6c4;
+  --banner: #171a21;
+  --banner-foreground: #eceff5;
+  --banner-muted: #9aa3b4;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
-  --shadow-raised: 0 2px 4px rgba(0, 0, 0, .45), 0 16px 40px rgba(0, 0, 0, .5);
-  --rail-gradient: linear-gradient(160deg, #0d6e68 0%, #22407e 45%, #40319c 100%);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .45), 0 10px 28px rgba(0, 0, 0, .4);
+  --shadow-raised: 0 2px 4px rgba(0, 0, 0, .5), 0 18px 44px rgba(0, 0, 0, .55);
+
+  --rail-gradient: linear-gradient(170deg, #1d222e 0%, #0b0d12 100%);
+  --panel-gradient: linear-gradient(145deg, #243448 0%, #171d28 72%);
+  --panel-foreground: #eceff5;
 }
 
 * {
@@ -233,12 +243,12 @@ h3 {
 
 /* Patient-facing discovery system, inspired by the supplied mobile reference. */
 .care-container { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 1.25rem; }
-.care-button { display: inline-flex; min-height: 2.875rem; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; background: var(--cta); color: var(--cta-foreground); padding: .7rem 1.4rem; font-size: .875rem; font-weight: 600; box-shadow: 0 2px 8px rgba(124, 92, 245, .28); transition: filter 160ms, box-shadow 160ms; }
-.care-button:hover { filter: brightness(.96); box-shadow: 0 4px 14px rgba(124, 92, 245, .34); }
+.care-button { display: inline-flex; min-height: 2.875rem; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; background: var(--cta); color: var(--cta-foreground); padding: .7rem 1.4rem; font-size: .875rem; font-weight: 600; box-shadow: 0 2px 8px rgba(20, 28, 48, .18); transition: filter 160ms, box-shadow 160ms; }
+.care-button:hover { filter: brightness(1.12); box-shadow: 0 4px 14px rgba(20, 28, 48, .24); }
 .discovery-hero,.dark .discovery-hero { background: var(--background); }
 .discovery-search { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; border: 1px solid var(--input); border-radius: .65rem; background: var(--card); padding: .4rem; }
 .discovery-search:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
-.appointment-banner { border-radius: var(--radius-xl); padding: 1.75rem; color: white; background: var(--rail-gradient); box-shadow: 0 10px 30px rgba(60, 50, 170, .22); }
+.appointment-banner { border-radius: var(--radius-xl); padding: 1.75rem; color: var(--panel-foreground); background: var(--panel-gradient); box-shadow: var(--shadow-card); }
 .pet-discovery { background: linear-gradient(120deg, var(--card), var(--surface)); }
 .specialty-chip { display: inline-flex; align-items: center; gap: .6rem; flex-shrink: 0; padding: .5rem .9rem .5rem .5rem; min-height: 3.5rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); font-size: .8rem; font-weight: 500; transition: border-color 160ms; }
 .specialty-chip:hover { border-color: var(--primary); }
