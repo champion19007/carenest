@@ -2,6 +2,7 @@ import 'server-only'
 import {randomUUID} from 'node:crypto'
 import {getDb,ensureSchema,type Db} from '@/lib/db/client'
 import {localMode} from '@/lib/secrets'
+import {IN_HOURS} from '@/lib/db/open-slot'
 import {reject} from './errors'
 async function practitioner(tx:Db,actorId:string,write=false){
  const d=await tx.one<{id:string;clinic_id:string;name:string;clinic:string;status:string;verified_at:string|null;is_demo:boolean;role:string;kyc_level:string}>(`SELECT d.*,u.role,u.kyc_level FROM provider.doctors d JOIN patient.users u ON u.id=d.user_id WHERE d.user_id=$1 AND u.status='ACTIVE' ${write?'FOR UPDATE OF d FOR SHARE OF u':'FOR SHARE OF d,u'}`,[actorId])
@@ -50,6 +51,8 @@ export async function setSchedule(actorId:string,raw:unknown){
  })
 }
 const realDate=(day:string)=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&!Number.isNaN(Date.parse(day))&&new Date(day).toISOString().slice(0,10)===day
+/** Unbooked times the new hours no longer cover, so a page opened earlier cannot book them. */
+const blockOutsideHours=(tx:Db,doctorId:string)=>tx.query(`UPDATE provider.appointment_slots s SET status='BLOCKED',version=version+1 WHERE s.doctor_id=$1 AND s.status='AVAILABLE' AND s.slot_start>now() AND NOT ${IN_HOURS}`,[doctorId])
 /** Opens hours on one date only. Saving the same start again moves its end. */
 export async function addExtraHours(actorId:string,input:{day:string;start:number;end:number;duration:number}){
  const {day,start,end,duration}=input
@@ -60,6 +63,7 @@ export async function addExtraHours(actorId:string,input:{day:string;start:numbe
   if(!(await tx.one<{valid:boolean}>("SELECT ($1::date+make_interval(mins=>$2::int)) AT TIME ZONE 'Asia/Kolkata'>now() AND $1::date<=(now() AT TIME ZONE 'Asia/Kolkata')::date+90 valid",[day,end]))?.valid)reject('VALIDATION','Choose hours that have not passed, within the next 90 days.',400)
   if(await tx.one('SELECT day FROM provider.schedule_exceptions WHERE doctor_id=$1 AND day=$2 AND closed',[d.id,day]))reject('CLOSED','You closed this date, so it cannot take extra hours.',409)
   await tx.query('INSERT INTO provider.extra_hours(id,doctor_id,day,start_minute,end_minute,duration_minutes) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(doctor_id,day,start_minute) DO UPDATE SET end_minute=EXCLUDED.end_minute,duration_minutes=EXCLUDED.duration_minutes',['extra_'+randomUUID(),d.id,day,start,end,duration])
+  await blockOutsideHours(tx,d.id)
   await tx.query("INSERT INTO audit_log(actor_id,action,resource) VALUES($1,'schedule:extra-hours',$2)",[actorId,d.id])
   return d.id
  })
@@ -67,7 +71,7 @@ export async function addExtraHours(actorId:string,input:{day:string;start:numbe
 /** Booked visits stay; only the unbooked times stop being offered. */
 export async function removeExtraHours(actorId:string,id:string){
  await ensureSchema()
- await getDb().transaction(async tx=>{const d=await practitioner(tx,actorId,true);await tx.query('DELETE FROM provider.extra_hours WHERE id=$1 AND doctor_id=$2',[id,d.id]);await tx.query("INSERT INTO audit_log(actor_id,action,resource) VALUES($1,'schedule:extra-hours-removed',$2)",[actorId,d.id])})
+ await getDb().transaction(async tx=>{const d=await practitioner(tx,actorId,true);await tx.query('DELETE FROM provider.extra_hours WHERE id=$1 AND doctor_id=$2',[id,d.id]);await blockOutsideHours(tx,d.id);await tx.query("INSERT INTO audit_log(actor_id,action,resource) VALUES($1,'schedule:extra-hours-removed',$2)",[actorId,d.id])})
 }
 export async function closeClinicDate(actorId:string,day:string,reason:string){
  if(!realDate(day)||reason.length>200)reject('VALIDATION','Check the closure date and reason.',400)

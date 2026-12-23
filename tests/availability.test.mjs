@@ -69,8 +69,13 @@ test('extra hours open one date only, may overlap the weekly hours, and can be t
     assert.equal((await on(addDays(day, 7))).at(-1), '09:30', 'the next week keeps only the weekly hours')
     await assert.rejects(practice.addExtraHours('doc', { day: addDays(today, -1), start: 540, end: 600, duration: 30 }), (e) => e.code === 'VALIDATION')
     await assert.rejects(practice.addExtraHours('doc', { day, start: 540, end: 550, duration: 30 }), (e) => e.code === 'VALIDATION')
+    /* A page opened before the hours were removed still holds this slot id. */
+    await addUser(db, 'patient', '9000000001')
+    const stale = (await slots.openSlots('d', 14)).find((slot) => istDateKey(new Date(slot.slot_start)) === day && istClock(slot.slot_start) === '10:00')
+    const book = () => load('lib/domain/bookings.ts').requestAppointment({ actorId: 'patient', doctorId: 'd', slotId: stale.slot_id, mode: 'clinic', idempotencyKey: 'stale-extra-hours-request', consent: true })
     const [extra] = await db.query('SELECT id FROM provider.extra_hours')
     await practice.removeExtraHours('doc', extra.id)
+    await assert.rejects(book(), (e) => e.code === 'SLOT_UNAVAILABLE')
     assert.equal((await on(day)).at(-1), '09:30')
   } finally { await db.close() }
 })
