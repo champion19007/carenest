@@ -1,6 +1,9 @@
 import {DomainError} from './domain/errors'
 import {localMode} from './secrets'
 import {reportError} from './observability'
+import {siteOrigin} from './site-origin'
+/** Behind a host's proxy request.url can hold the bind address (0.0.0.0:10000), so hosted redirects use the configured origin. */
+export function publicUrl(path:string,request:Request){return new URL(path,localMode()?request.url:siteOrigin())}
 export function sameOrigin(request:Request) {
  const origin=request.headers.get('origin')
  if(!origin)return false
@@ -8,7 +11,7 @@ export function sameOrigin(request:Request) {
  if(origin===target.origin)return true
  // Next's local request URL may use localhost even when the browser used 127.0.0.1.
  // Use the actual Host only for loopback at the same port, never a forwarded header.
- if(!localMode())return false
+ if(!localMode())return origin===siteOrigin()
  try{const host=request.headers.get('host');if(!host)return false;const actual=new URL(target.protocol+'//'+host)
  return !actual.username&&!actual.password&&!actual.search&&!actual.hash&&actual.pathname==='/'&&['localhost','127.0.0.1','[::1]'].includes(actual.hostname)&&actual.port===target.port&&origin===actual.origin
  }catch{return false}

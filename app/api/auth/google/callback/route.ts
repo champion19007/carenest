@@ -6,6 +6,7 @@ import { destinationForUser } from '@/lib/routes'
 import { currentUser,newId, startSession } from '@/lib/auth'
 import {acceptGoogleIdentity} from '@/lib/domain/google-identity'
 import {DomainError} from '@/lib/domain/errors'
+import {publicUrl} from '@/lib/http'
 import { ensureSelfMember } from '@/lib/db/family'
 import { logActivity } from '@/lib/db/docs'
 import {
@@ -13,7 +14,7 @@ import {
 } from '@/lib/db/sql'
 
 function fail(request: NextRequest, reason: string) {
-  return NextResponse.redirect(new URL(`/sign-in?error=${reason}`, request.url))
+  return NextResponse.redirect(publicUrl(`/sign-in?error=${reason}`, request))
 }
 
 /** Constant time, so a mismatch cannot be probed a character at a time. */
@@ -70,5 +71,5 @@ export async function GET(request: NextRequest) {
      still goes to the profile page to choose one. */
   const next = intent.linkUserId?'/account/notifications?google=linked':intent.next
   const target = destinationForUser(user, next || undefined)
-  return NextResponse.redirect(new URL(target, request.url))
+  return NextResponse.redirect(publicUrl(target, request))
 }

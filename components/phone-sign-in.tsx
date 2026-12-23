@@ -4,6 +4,9 @@ import {googleIsConfigured} from '@/lib/google'
 import {whatsappReady} from '@/lib/whatsapp'
 import {SignInForm} from './sign-in-form'
 
+/** False when Google is the only way in, so pages do not ask for a mobile number. */
+export const asksForPhone=()=>smsProviderName()!=='disabled'||whatsappReady('OTP')||!googleIsConfigured()
+
 /** Phone number and one-time code, with whichever channels this server has set up. */
 export function PhoneSignIn({next,askName}:{next?:string;askName?:boolean}){
  const provider=smsProviderName()
