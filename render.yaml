@@ -6,7 +6,8 @@ services:
     runtime: node
     plan: free
     region: singapore # Same region as the existing Neon database.
-    buildCommand: npm ci && npm run build:hosted
+    # NODE_ENV=production makes npm skip the build tools (Tailwind, TypeScript).
+    buildCommand: npm ci --include=dev && npm run build:hosted
     startCommand: npm run start:hosted
     healthCheckPath: /api/health
     envVars:

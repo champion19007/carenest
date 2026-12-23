@@ -21,7 +21,7 @@ One free web service, region `singapore`, matching the existing Neon database's 
 
 | Setting | Value |
 |---|---|
-| Build | `npm ci && npm run build:hosted` |
+| Build | `npm ci --include=dev && npm run build:hosted` |
 | Start | `npm run start:hosted` (`next start -H 0.0.0.0`, port from `$PORT`) |
 | Health check | `/api/health` |
 
