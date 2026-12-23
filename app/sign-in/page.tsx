@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { AuthShell } from '@/components/auth-shell'
-import { PhoneSignIn } from '@/components/phone-sign-in'
+import { PhoneSignIn, asksForPhone } from '@/components/phone-sign-in'
 import { destinationForUser } from '@/lib/routes'
 import { currentUser } from '@/lib/auth'
 import {emailCodeConfigured} from '@/lib/domain/email-auth'
@@ -40,7 +40,7 @@ export default async function SignInPage({
   return (
     <AuthShell
       title={clinic ? 'Log in to your clinic' : 'Log in to Mend'}
-      intro="Enter your mobile number and we will send you a code. There is no password to remember."
+      intro={asksForPhone() ? 'Enter your mobile number and we will send you a code. There is no password to remember.' : 'Use your Google account. There is no password to remember.'}
       link={clinic
         ? <Link href="/sign-in" className="care-text-link">Patient log in</Link>
         : <Link href="/sign-in?next=/practice" className="care-text-link">Doctor log in</Link>}

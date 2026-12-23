@@ -46,6 +46,9 @@ export function SignInForm({ next, askName=false, google, whatsapp=false, dualOt
     )
   }
 
+  /* A phone form that cannot send a code only gets in the way of the button that works. */
+  if (google && !smsReady && !whatsapp) return <div className="mt-8"><GoogleLink next={next} /></div>
+
   return (
     <form action={requestAction} className="mt-8 space-y-5">
       {setupNotice&&!whatsapp&&<p role="status" className="care-feedback">{setupNotice}</p>}
@@ -99,18 +102,20 @@ export function SignInForm({ next, askName=false, google, whatsapp=false, dualOt
             <span className="h-px flex-1 bg-border" />
           </div>
 
-          {/* A plain link, not a fetch: the OAuth handshake is a series of
-              browser redirects and has to leave the page. */}
-          <a
-            href={`/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ''}`}
-            className="care-secondary w-full"
-          >
-            <GoogleMark />
-            Continue with Google
-          </a>
+          <GoogleLink next={next} />
         </>
       )}
     </form>
+  )
+}
+
+/** A plain link, not a fetch: the OAuth handshake is a series of browser redirects and has to leave the page. */
+function GoogleLink({ next }: { next?: string }) {
+  return (
+    <a href={`/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="care-secondary w-full">
+      <GoogleMark />
+      Continue with Google
+    </a>
   )
 }
 
