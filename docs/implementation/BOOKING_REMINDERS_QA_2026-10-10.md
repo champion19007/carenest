@@ -13,7 +13,7 @@
 - Quick SMS is explicitly selected, does not require a Smart OTP ID, uses one short code/recipient, is local-only, and admits at most two OTP attempts per rolling day across users.
 - Challenges are keyed hashes, expire, can be consumed once, and cannot be promoted from displayed demo codes into verified phone identities.
 - Concurrent reminder scheduler runs create one durable event per eligible booking revision. Unpaid holds are excluded, future events use the ten-minute due timestamp, and within-ten-minute bookings are due immediately.
-- Confirmation and reminder messages derive the doctor, full date, start/end time in IST, visit type and authenticated CareNest URL from the current owned booking.
+- Confirmation and reminder messages derive the doctor, full date, start/end time in IST, visit type and authenticated Mend URL from the current owned booking.
 - Cancellation, obsolete revision, consultation start, reminder opt-out and past-start conditions suppress reminders.
 - WhatsApp and email use independent receipts; a WhatsApp failure does not suppress email. Repeating an accepted event does not send it again.
 - Lost SMTP acknowledgement stays UNKNOWN and is not blindly duplicated; unverified email and channel opt-outs are skipped.
@@ -28,6 +28,6 @@ Automatic approval review blocked the browser QA action involving Google's sign-
 
 Quick SMS is configured with the authorized cap, but no actual OTP was sent by these tools. Fast2SMS account sending eligibility, final debit and handset delivery require a controlled phone test. WhatsApp remains blocked by missing business-number/approved template configuration; no WhatsApp delivery is claimed.
 
-Gmail demo sending has a separate ten-attempt rolling daily cap. The app's **Your updates → Send a test email** button is available after Google/email verification and email preference opt-in. Appointment reminders require the local app/worker to remain running. Localhost links work on the computer hosting CareNest; phone access requires separate networking setup.
+Gmail demo sending has a separate ten-attempt rolling daily cap. The app's **Your updates → Send a test email** button is available after Google/email verification and email preference opt-in. Appointment reminders require the local app/worker to remain running. Localhost links work on the computer hosting Mend; phone access requires separate networking setup.
 
 Full setup guide: [DEMO_SMS_WHATSAPP_GMAIL_GOOGLE_SETUP.md](DEMO_SMS_WHATSAPP_GMAIL_GOOGLE_SETUP.md).

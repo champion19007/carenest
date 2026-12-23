@@ -2,7 +2,7 @@
 
 Owner decision, 9 October 2026: keep a history of consultations instead of recording calls.
 
-CareNest's existing LiveKit interface has recording disabled. The application does not implement LiveKit recording/egress requests, and the managed local setup does not configure an egress recording service. No audio/video files were deleted by this change. Existing clinical notes, prescriptions, invoices and audit records are preserved. Recording outside CareNest, such as a participant's own screen recorder or separate meeting-provider settings, is outside this application change.
+Mend's existing LiveKit interface has recording disabled. The application does not implement LiveKit recording/egress requests, and the managed local setup does not configure an egress recording service. No audio/video files were deleted by this change. Existing clinical notes, prescriptions, invoices and audit records are preserved. Recording outside Mend, such as a participant's own screen recorder or separate meeting-provider settings, is outside this application change.
 
 ## Implemented
 

@@ -156,7 +156,7 @@ test('prepaid appointment and completed-doctor payout lifecycle',async t=>{
 })
 
 test('Cashfree public-key authentication encrypts only the client ID and fresh timestamp',async()=>{
- const env={...process.env},originalFetch=globalThis.fetch,file=path.join(tmpdir(),'carenest-public-key-'+randomUUID()+'.pem')
+ const env={...process.env},originalFetch=globalThis.fetch,file=path.join(tmpdir(),'mend-public-key-'+randomUUID()+'.pem')
  const keys=generateKeyPairSync('rsa',{modulusLength:2048,publicKeyEncoding:{type:'spki',format:'pem'},privateKeyEncoding:{type:'pkcs8',format:'pem'}})
  Object.assign(process.env,{CARENEST_LOCAL_MODE:'1',CASHFREE_ENV:'sandbox',ENABLE_DOCTOR_PAYOUTS:'1',CASHFREE_PAYOUT_CLIENT_ID:'TEST_SIGNING_FIXTURE',CASHFREE_PAYOUT_CLIENT_SECRET:'fixture-signing-secret',CASHFREE_PAYOUT_PUBLIC_KEY_PATH:file})
  writeFileSync(file,keys.publicKey)

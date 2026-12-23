@@ -1,5 +1,18 @@
+import { visitModeLabel } from './appointment-labels'
+
 export type CalendarView='day'|'week'|'month'|'agenda'
 export type WorkspaceAppointment={id:string;source:'online'|'clinic'|'walk-in'|'reminder'|'block';title:string;startsAt:string;endsAt:string;state:string;startedAt?:string|null;checkedInAt?:string|null;encounterId?:string|null;personId?:string;revision:number;walkInId?:string|null;walkInRevision?:number;feePaise?:string;invoiceId?:string;details?:string}
+const calendarLabels = {
+  clinic: 'Clinic reservation',
+  'walk-in': 'Walk-in',
+  reminder: 'Reminder',
+  block: 'Unavailable',
+}
+
+export function calendarItemLabel(item: Pick<WorkspaceAppointment, 'source' | 'details'>) {
+  return item.source === 'online' ? visitModeLabel(item.details ?? '') : calendarLabels[item.source]
+}
+
 export const istDate=(value:Date|string=new Date())=>new Date(new Date(value).getTime()+330*60000).toISOString().slice(0,10)
 export const dayOffset=(day:string,n:number)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10)
 export const dayStart=(day:string)=>new Date(Date.parse(day+'T00:00:00Z')-330*60000).toISOString()

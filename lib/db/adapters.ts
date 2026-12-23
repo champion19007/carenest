@@ -21,7 +21,7 @@ export async function createDatabase(url?: string, directory = path.join(process
     const maximum = Number(process.env.DB_POOL_MAX ?? 4)
     if (!Number.isInteger(maximum) || maximum < 1 || maximum > 20) throw new Error('DB_POOL_MAX must be 1–20')
     const pool = new Pool({ connectionString: connection.toString(), max: maximum, connectionTimeoutMillis: 10000,
-      idleTimeoutMillis: 30_000, statement_timeout: 5000, application_name: 'carenest',
+      idleTimeoutMillis: 30_000, statement_timeout: 5000, application_name: 'mend',
       ...(process.env.PG_SSL === 'require' ? { ssl: { rejectUnauthorized: true, ca: process.env.PG_CA_CERT } } : {}),
     })
     pool.on('error', error => reportError(error,'database.pool_failed'))

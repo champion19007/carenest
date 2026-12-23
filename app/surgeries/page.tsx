@@ -2,4 +2,13 @@ import Link from 'next/link'
 import {SiteHeader} from '@/components/site-header'
 import {SiteFooter} from '@/components/site-footer'
 import {EnquiryForm} from '@/components/enquiry-form'
-export default function SurgeriesPage(){return <main className="min-h-screen bg-background"><SiteHeader/><div className="care-container py-10"><h1 className="text-3xl sm:text-5xl">Plan the next step in your care</h1><p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">Send an authenticated enquiry for human coordinator review. Where a participating provider issues an estimate, previous versions stay readable.</p><div className="mt-8 grid gap-6 lg:grid-cols-2"><EnquiryForm/><section className="rounded-2xl border border-border bg-soft/40 p-6"><h2 className="text-xl">What happens next</h2><ol className="mt-4 list-decimal space-y-3 pl-5 text-sm leading-7"><li>Your enquiry is recorded under your account.</li><li>An authorized operator reviews it before making a referral.</li><li>Estimates and their versions appear in your enquiry history.</li><li>You can raise a pricing dispute linked to a specific estimate.</li></ol><Link href="/account/enquiries" className="care-button mt-6">Your enquiries</Link><p className="mt-5 text-xs text-muted-foreground">No hospital partnership, insurance eligibility or response-time guarantee is implied by this page.</p></section></div></div><SiteFooter/></main>}
+export const metadata={title:'Planned surgery enquiries · Mend'}
+export default function SurgeriesPage(){return <main className="min-h-screen bg-background"><SiteHeader/>
+ <header className="page-head"><div className="care-container"><h1>Ask about a planned surgery</h1><p>Send an enquiry from your account and a coordinator will review it. If a participating provider issues an estimate, you can read every version of it.</p><Link href="/account/enquiries" className="care-secondary mt-5">Your enquiries</Link></div></header>
+ <div className="care-container split split-aside py-8"><EnquiryForm/>
+  <section><h2 className="text-xl">What happens next</h2><dl className="defs mt-4">
+   <div><dt>Your enquiry is recorded</dt><dd>It is saved under your account.</dd></div>
+   <div><dt>An authorised operator reviews it</dt><dd>This happens before any referral is made.</dd></div>
+   <div><dt>Estimates appear in your enquiry history</dt><dd>Earlier versions stay readable, and you can raise a pricing dispute about a specific estimate.</dd></div>
+  </dl><p className="mt-4 text-sm text-muted-foreground">No hospital partnership, insurance eligibility or response-time guarantee is implied by this page.</p></section>
+ </div><SiteFooter/></main>}

@@ -31,3 +31,6 @@ docs/implementation/screenshots/
 graphify-out/
 strix_runs/
 brag-output/
+
+# Crash logs from local tooling, never part of the project.
+.reticle-setup-crash.log

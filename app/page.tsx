@@ -1,86 +1,118 @@
 import Link from 'next/link'
-import { ArrowRight, CalendarDays, Clock3, Heart, PawPrint, ShieldCheck, Stethoscope, Video } from 'lucide-react'
-import { SiteHeader } from '@/components/site-header'
-import { SiteFooter } from '@/components/site-footer'
-import { DiscoverySearch, SpecialtyChips } from '@/components/discovery-search'
-import { ProviderCard } from '@/components/provider-card'
-import { Photo } from '@/components/photo'
-import { photos } from '@/lib/images'
-import { searchDoctors } from '@/lib/db/sql'
-import { currentUser } from '@/lib/auth'
-import { nextHomeAppointment } from '@/lib/db/home'
-import { slotDay, slotTime } from '@/lib/slot-format'
+import {Suspense} from 'react'
+import {SiteHeader} from '@/components/site-header'
+import {SiteFooter} from '@/components/site-footer'
+import {HomeSearch} from '@/components/home-search'
+import {ScrollRow} from '@/components/scroll-row'
+import {initialsOf} from '@/components/avatar'
+import {photos,photoUrl} from '@/lib/images'
+import {searchDoctors,type DoctorRow} from '@/lib/db/sql'
+import {openDays} from '@/lib/db/slots'
+import {dayTiles} from '@/lib/availability'
+import {currentUser} from '@/lib/auth'
+import {nextHomeAppointment} from '@/lib/db/home'
+import {istDateKey,slotDay,slotTime} from '@/lib/slot-format'
+import {glossary,services,trustPoints} from '@/lib/content'
+export const dynamic='force-dynamic'
 
-export const dynamic = 'force-dynamic'
+/* Photographs stand for a kind of service, never for a named person. */
+const servicePhoto:Record<string,(typeof photos)[keyof typeof photos]>={doctors:photos.reception,video:photos.teleconsult,labs:photos.lab,surgeries:photos.theatre,'home-care':photos.heroConsult,pets:photos.petDog}
+const homeCareLinks=[
+ {href:'/home-care/request?service=nursing',label:'Nurses at home'},
+ {href:'/home-care#services',label:'Home visits and care homes'},
+ {href:'/home-care?for=pet',label:'Home care for pets'},
+]
+/* Search by reason, for someone who knows the symptom but not which kind of
+   doctor treats it. Spellings differ between listings, so each reason names
+   every spelling it may be filed under. */
+const reasons=[
+ {label:'Fever, cold or cough',specialities:['General Physician']},
+ {label:'Skin, hair or acne',specialities:['Dermatologist']},
+ {label:'Child not feeling well',specialities:['Paediatrician','Pediatrician']},
+ {label:'Women’s health',specialities:['Gynaecologist','Gynecologist']},
+ {label:'Bone or joint pain',specialities:['Orthopaedic','Orthopedist','Orthopaedist']},
+ {label:'Stress or low mood',specialities:['Psychiatrist']},
+]
 
-export default async function HomePage() {
-  const [doctors, user] = await Promise.all([
-    searchDoctors({ kind: 'human', sort: 'rating', limit: 6 }),
-    currentUser(),
-  ])
-  const next = user ? await nextHomeAppointment(user.id) : undefined
-  const firstName = user?.name?.trim().split(/\s+/)[0]
+export default async function HomePage(){
+ const doctors=searchDoctors({kind:'human',sort:'rating',limit:1000})
+ doctors.catch(()=>{}) // Reported where it is awaited, below.
+ const user=await currentUser(),next=user?await nextHomeAppointment(user.id):undefined
+ const paying=next?.status==='requested'&&next.payment_required
+ return <main className="min-h-screen bg-background"><SiteHeader/>
+  {next&&<section className="home-next" aria-label="Your next appointment"><div className="care-container">
+   <div><h2>{next.doctor_name}, {slotDay(next.starts_at)} at {slotTime(next.starts_at)} IST</h2><p className="text-sm text-muted-foreground">{next.status==='requested'?(next.payment_required?'Waiting for your payment':'Waiting for the clinic to confirm'):'Confirmed'}</p></div>
+   <Link href={paying?`/account/checkout/${encodeURIComponent(next.id)}`:'/account'} className={paying?'care-button':'care-secondary'}>{paying?'Continue to payment':'View visit'}</Link>
+  </div></section>}
 
-  return (
-    <main className="min-h-screen bg-background">
-      <SiteHeader />
-      <section className="discovery-hero">
-        <div className="care-container grid items-center gap-10 py-4 sm:py-7 lg:grid-cols-[1.2fr_0.8fr] lg:py-14">
-          <div>
-            <div className="mb-4 flex items-center gap-3 sm:mb-5">
-              <span className="flex size-11 items-center justify-center rounded-2xl border border-primary/15 bg-card text-primary"><Heart className="size-5" /></span>
-              <div><p className="text-xs text-muted-foreground">A little care goes a long way</p><p className="text-sm font-semibold">{firstName ? `Welcome back, ${firstName}` : 'Welcome to CareNest'}</p></div>
-            </div>
-            <p className="hidden text-xs font-semibold uppercase tracking-[0.18em] text-primary lg:block">Your family. Your pets. Your care.</p>
-            <h1 className="sr-only max-w-xl leading-[1.2] sm:not-sr-only sm:text-5xl lg:mt-4 lg:text-[3.8rem]">Feeling better starts<br className="hidden sm:block" /> with the <span className="text-primary">right care.</span></h1>
-            <p className="mt-4 hidden max-w-lg text-sm leading-7 text-muted-foreground sm:block sm:text-base">Find a doctor, compare consultation fees, and choose a time that works for you.</p>
-            <div className="sm:mt-6"><DiscoverySearch /></div>
-            <div className="mt-5 hidden flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground sm:flex"><span className="flex items-center gap-1.5"><ShieldCheck className="size-4 text-primary" /> Fees shown upfront</span><span className="flex items-center gap-1.5"><CalendarDays className="size-4 text-primary" /> Choose your appointment</span></div>
-          </div>
-          <div className="relative hidden pl-8 lg:block">
-            <Photo photo={photos.heroConsult} ratio={1.15} width={640} priority className="rounded-[2rem]" scrim="none" />
-            <div className="absolute -bottom-5 left-0 flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-lg shadow-primary/5"><span className="flex size-11 items-center justify-center rounded-xl bg-soft text-primary"><Stethoscope className="size-5" /></span><div><p className="text-sm font-semibold">Care that fits your life</p><p className="text-xs text-muted-foreground">At the clinic or over a video call</p></div></div>
-          </div>
-        </div>
-      </section>
+  <section className="home-hero"><div className="care-container">
+   {user?.name&&<p className="mb-3">Welcome back, {user.name.trim().split(/\s+/)[0]}</p>}
+   <h1>Find a doctor and book a time</h1>
+   <p>Search by speciality, reason or name. You see the consultation fee before you ask for an appointment.</p>
+   <HomeSearch/>
+   <nav aria-label="Other ways to get care" className="home-shortcuts"><Link href="/search">All doctors</Link><Link href="/search?video=1">Video consultation</Link><Link href="/home-care">Home care</Link><Link href="/labs">Lab tests</Link><Link href="/pets">Pet care</Link></nav>
+  </div></section>
 
-      <div className="care-container space-y-6 pb-12 pt-4 sm:space-y-8 sm:pt-6 lg:space-y-12 lg:pt-10">
-        <section className="grid gap-4 lg:grid-cols-[1.35fr_1fr]" aria-label="Your next steps">
-          <div className="appointment-banner">
-            <div className="flex items-center justify-between gap-3"><p className="text-xs font-medium text-white/85">{next ? (next.status === 'requested' ? 'Appointment request' : 'Upcoming appointment') : 'Your next appointment'}</p><CalendarDays className="size-5 text-white/80" /></div>
-            <h2 className="mt-2 text-lg sm:mt-3 sm:text-2xl">{next ? next.doctor_name : 'Make room for your wellbeing.'}</h2>
-            <p className={`mt-2 max-w-md text-xs leading-6 text-white/85 sm:text-sm ${next ? '' : 'hidden sm:block'}`}>{next ? `${next.speciality} · ${next.status === 'requested' ? 'Awaiting clinic confirmation' : 'Confirmed'}` : 'Browse doctors and take the first step. Your upcoming visits will appear here.'}</p>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 sm:mt-5">
-              {next ? <span className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-3 py-2 text-xs"><Clock3 className="size-4" />{slotDay(next.starts_at)}, {slotTime(next.starts_at)} · IST</span> : <span className="hidden text-xs text-white/85 sm:inline">For you and the people you care about</span>}
-              <Link className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-[#075ac9]" href={next ? '/account' : '/search'}>{next ? 'View appointment' : 'Find a doctor'}<ArrowRight className="size-4" /></Link>
-            </div>
-          </div>
-          <Link href="/pets" className="pet-discovery group hidden items-center gap-5 rounded-[1.5rem] border border-border p-6 sm:flex">
-            <span className="flex size-16 shrink-0 items-center justify-center rounded-[1.3rem] bg-[#ffede5] text-[#b55a2f]"><PawPrint className="size-8" /></span>
-            <div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">Because they’re family, too</p><h2 className="mt-2 text-xl">A little care for your pet</h2><p className="mt-2 text-sm text-muted-foreground">Explore veterinary care <ArrowRight className="ml-1 inline size-4 transition-transform group-hover:translate-x-1" /></p></div>
-          </Link>
-        </section>
+  <Suspense fallback={<SpecialitiesLoading/>}><Specialities doctors={doctors}/></Suspense>
+  <section className="band band-grey" aria-labelledby="soon-title"><div className="care-container"><Suspense fallback={<SoonLoading/>}><AvailableSoon doctors={doctors}/></Suspense></div></section>
 
-        <section><SectionHeading title="Medical specialties" href="/search" /><SpecialtyChips /></section>
-        <section><SectionHeading title="Doctors to explore" subtitle="Compare experience, reviews and fees before you choose." href="/search?sort=rating" />
-          {doctors.length ? <div className="provider-strip">{doctors.slice(0, 4).map(doctor => <ProviderCard key={doctor.id} doctor={doctor} variant="compact" />)}</div> : <EmptyProviders />}
-        </section>
+  <section className="band" aria-labelledby="services-title"><div className="care-container">
+   <h2 id="services-title" className="mb-5">What you can arrange on Mend</h2>
+   <div className="service-rows">{services.map(s=><article key={s.slug}>
+    <img src={photoUrl(servicePhoto[s.slug],160,1)} srcSet={`${photoUrl(servicePhoto[s.slug],160,1)} 1x, ${photoUrl(servicePhoto[s.slug],320,1)} 2x`} alt="" width={160} height={160} loading="lazy" decoding="async" style={{objectPosition:servicePhoto[s.slug].focus}}/>
+    <div><h3><Link href={s.href}>{s.name}</Link></h3><p>{s.oneLine}</p>
+     {s.slug==='home-care'&&<ul>{homeCareLinks.map(l=><li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul>}</div>
+   </article>)}</div>
+  </div></section>
 
-        <section className="grid gap-7 lg:grid-cols-[1.65fr_1fr]">
-          <div className="min-w-0"><SectionHeading title="Find your doctor" subtitle="Add an area or PIN code to narrow your search." href="/search" /><div className="space-y-4">{doctors.slice(0, 3).map(doctor => <ProviderCard key={doctor.id} doctor={doctor} />)}{!doctors.length && <EmptyProviders />}</div></div>
-          <aside className="space-y-5 lg:pt-1">
-            <div className="rounded-[1.5rem] border border-border bg-soft/50 p-6"><span className="flex size-12 items-center justify-center rounded-2xl bg-card text-primary"><Video className="size-6" /></span><h2 className="mt-5 text-2xl">Care, wherever you are.</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">Explore doctors who offer scheduled video consultations. Check their profile to find the right fit.</p><Link href="/search?video=1" className="care-button mt-5 w-full">Explore video consultations<ArrowRight className="size-4" /></Link></div>
-            <div className="rounded-[1.5rem] border border-border bg-card p-6"><h2 className="text-lg">A simpler way to find care</h2><ol className="mt-4 space-y-5">{[['01', 'Find your doctor', 'Search by specialty, name or location.'], ['02', 'Choose a time', 'Review the fee and available appointments.'], ['03', 'Track your visit', 'Check your request and confirmation in your account.']].map(([n,title,body]) => <li key={n} className="flex gap-3"><span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-soft text-xs font-bold text-primary">{n}</span><div><p className="text-sm font-semibold">{title}</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{body}</p></div></li>)}</ol></div>
-            <Link href="/join" className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4 text-sm font-semibold">Are you a doctor or clinic?<ArrowRight className="size-4 text-primary" /></Link>
-          </aside>
-        </section>
-      </div>
-      <SiteFooter />
-    </main>
-  )
+  <section className="band band-grey"><div className="care-container split">
+   <div><h2 className="mb-4">What Mend checks, and what it does not claim</h2>
+    <dl className="defs">{trustPoints.map(t=><div key={t.title}><dt>{t.title}</dt><dd>{t.body}</dd></div>)}</dl></div>
+   <div><h2 className="mb-4">What the words on your appointment mean</h2>
+    <dl className="defs">{glossary.map(g=><div key={g.term}><dt>{g.term}</dt><dd>{g.plain}</dd></div>)}</dl>
+    <Link href="/help" className="care-text-link mt-2">Visit the help centre</Link></div>
+  </div></section>
+
+  <section className="band"><div className="care-container split">
+   <div><h2>For doctors and clinics</h2><p className="mt-3 max-w-md text-muted-foreground">Publish your hours, accept appointment requests and keep records of each visit. Your registration is checked before your profile is listed.</p>
+    <div className="mt-5 flex flex-wrap gap-3"><Link href="/for-providers" className="care-secondary">Mend for clinics</Link><Link href="/join" className="care-secondary">Register your practice</Link></div></div>
+   <div><h2>Use Mend in your phone’s browser</h2><p className="mt-3 max-w-md text-muted-foreground">Book visits, join video consultations and read your prescriptions from the same account. There is no app to install.</p>
+    {!user&&<Link href="/sign-up" className="care-secondary mt-5">Create an account</Link>}</div>
+  </div></section>
+  <SiteFooter/>
+ </main>
 }
 
-function SectionHeading({ title, subtitle, href }: { title: string; subtitle?: string; href: string }) {
-  return <div className="mb-3 flex items-center justify-between gap-4 sm:mb-4"><div><h2 className="text-base sm:text-2xl">{title}</h2>{subtitle && <p className="mt-1.5 hidden text-xs leading-6 text-muted-foreground sm:block sm:text-sm">{subtitle}</p>}</div><Link href={href} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-semibold text-primary sm:text-sm">View all<ArrowRight className="size-3.5" /></Link></div>
+async function Specialities({doctors}:{doctors:Promise<DoctorRow[]>}){
+ const counts=new Map<string,number>()
+ for(const d of await doctors)counts.set(d.speciality,(counts.get(d.speciality)??0)+1)
+ const list=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
+ return <section className="band"><div className="care-container">
+  {list.length>0&&<div className="mb-10"><div className="band-head"><h2>Doctors by speciality</h2><Link href="/search" className="care-text-link">See all doctors</Link></div>
+   <nav aria-label="Doctors by speciality" className="link-grid">{list.map(([name,count])=><Link key={name} href={`/search?speciality=${encodeURIComponent(name)}`}><span>{name}</span><span>{count} {count===1?'doctor':'doctors'}</span></Link>)}</nav></div>}
+  <h2 className="mb-2">Common reasons to book</h2>
+  <p className="mb-5 text-muted-foreground">Start here if you are not sure which doctor to see.</p>
+  <nav aria-label="Common reasons to book" className="link-grid">{reasons.map(r=>{const speciality=r.specialities.find(s=>counts.has(s));return <Link key={r.label} href={speciality?`/search?speciality=${encodeURIComponent(speciality)}`:`/search?q=${encodeURIComponent(r.specialities[0])}`}><span>{r.label}</span><span>{speciality??r.specialities[0]}</span></Link>})}</nav>
+ </div></section>
 }
-function EmptyProviders() { return <div className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">No doctors are listed yet. Please check back soon.</div> }
+
+const TILES=4
+async function AvailableSoon({doctors}:{doctors:Promise<DoctorRow[]>}){
+ const all=(await doctors).filter(d=>!d.catalogue_only),open=await openDays(all.map(d=>d.id)),today=istDateKey(new Date())
+ const soon=all.map(doctor=>{const tiles=dayTiles(open[doctor.id]??{},today);return {doctor,tiles,first:tiles.findIndex(t=>t.open>0)}})
+  .filter(d=>d.first>=0).sort((a,b)=>a.first-b.first).slice(0,9)
+ if(!soon.length)return <><h2 id="soon-title">Doctors with times this week</h2><p className="mt-3 max-w-xl text-muted-foreground">No doctor has published an open time for the next seven days. You can still read profiles and fees.</p><div className="mt-5 flex flex-wrap gap-3"><Link href="/search" className="care-secondary">See all doctors</Link><Link href="/help" className="care-secondary">Get help</Link></div></>
+ return <ScrollRow heading={<h2 id="soon-title">Doctors with times this week</h2>} label="Doctors with times this week">{soon.map(({doctor,tiles,first})=>{
+  const from=first<TILES?0:tiles.length-TILES,profile=`/doctor/${doctor.slug}`
+  return <article key={doctor.id} className="soon">
+   <div className="soon-who"><span className="soon-face" aria-hidden="true">{initialsOf(doctor.name)}</span><div className="min-w-0"><h3><Link href={profile}>{doctor.name}</Link></h3><p>{doctor.speciality}</p></div></div>
+   <p className="soon-facts">{doctor.clinic||'Clinic details on profile'}{doctor.locality&&`, ${doctor.locality}`}<br/><strong>₹{doctor.fee.toLocaleString('en-IN')}</strong> consultation fee{doctor.is_demo&&<><br/>Sample profile</>}</p>
+   <div className="soon-days">{tiles.slice(from,from+TILES).map(t=>t.open
+     ?<Link key={t.day} href={`${profile}?date=${t.day}#book`} aria-label={`${t.weekday} ${t.date}, open times with ${doctor.name}`}><strong>{t.weekday}</strong><span>{t.date}</span><span>Open</span></Link>
+     :<div key={t.day}><span>{t.weekday}</span><span>{t.date}</span><span>No times</span></div>)}
+    <Link href={profile} className="soon-more" aria-label={`More times with ${doctor.name}`}><span>More</span></Link></div>
+  </article>})}</ScrollRow>
+}
+
+function SpecialitiesLoading(){return <section className="band" role="status" aria-label="Loading specialities"><div className="care-container"><div className="bone h-8 w-64"/><div className="link-grid mt-7" aria-hidden="true">{Array.from({length:8},(_,i)=><div key={i} className="flex h-[3.3rem] items-center border-b border-border"><span className="bone h-4 w-40"/></div>)}</div><div className="bone mt-10 h-8 w-64"/><div className="mt-5 h-48"/></div></section>}
+function SoonLoading(){return <div role="status" aria-label="Loading doctors with open times"><h2 id="soon-title" className="mb-6">Doctors with times this week</h2><div className="scroll-row" aria-hidden="true">{[0,1,2].map(i=><div key={i} className="soon h-[20.5rem]"><div className="soon-who"><span className="soon-face"/><span className="bone h-5 w-40"/></div><div className="soon-days">{[0,1,2,3,4].map(n=><div key={n}/>)}</div></div>)}</div></div>}

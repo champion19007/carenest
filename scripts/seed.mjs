@@ -5,7 +5,7 @@
  *
  * Defaults to the local PGlite instance under .data/pg, with the app stopped.
  * Hosted execution requires --postgres --demo, a verified destination hostname
- * and already applied CareNest migrations. Re-running upserts does not duplicate.
+ * and already applied Mend migrations. Re-running upserts does not duplicate.
  *
  * The adjacency graph is built here, offline, from locality centroids — a
  * k-nearest-neighbour pass over 14 points. The request path only ever reads
@@ -17,14 +17,14 @@ import { applyMigrations,migrations } from '../lib/db/migrations.ts'
 import { materializeSlots } from '../lib/db/schedule-materializer.ts'
 import { assertLocalStopped } from './local-lock.mjs'
 import {consolidateDemoCatalogue} from '../lib/db/demo-catalogue.ts'
-import {databaseTarget,inspectCareNestDatabase} from './database-target.mjs'
+import {databaseTarget,inspectMendDatabase} from './database-target.mjs'
 const target=databaseTarget(process.argv.slice(2),process.env)
 if(!target.local&&!process.argv.includes('--demo'))throw new Error('Remote demo seed requires --postgres --demo')
 process.env.CARENEST_LOCAL_MODE = target.local?'1':'0'
 if(target.local)await assertLocalStopped()
 const seedDb = await createDatabase(target.url)
 if(target.local)await applyMigrations(seedDb)
-else{try{await inspectCareNestDatabase(seedDb,migrations,{seed:true})}catch(error){await seedDb.close();throw error}}
+else{try{await inspectMendDatabase(seedDb,migrations,{seed:true})}catch(error){await seedDb.close();throw error}}
 const query = (sql, params = []) => seedDb.query(sql, params)
 const close = () => seedDb.close()
 /* areas */

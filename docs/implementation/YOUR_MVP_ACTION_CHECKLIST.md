@@ -1,4 +1,4 @@
-# CareNest: tasks for you as the owner
+# Mend: tasks for you as the owner
 
 Updated 10 October 2026. Your main responsibilities are provider-account activation, real clinician onboarding, operating decisions and acceptance testing. Software implementation and deployment engineering remain development work.
 
@@ -31,23 +31,23 @@ The supplied Meta token authenticated to your test phone number and WhatsApp Bus
 
 | Template | Purpose | Body variables |
 | --- | --- | --- |
-| `carenest_appointment_update_v1` | Appointment update | Doctor, date, IST start/end, status and visit type, CareNest link |
+| `carenest_appointment_update_v1` | Appointment update | Doctor, date, IST start/end, status and visit type, Mend link |
 | `carenest_appointment_reminder_v1` | Ten-minute reminder | Same five |
 | `carenest_transaction_receipt_v1` | Payment/refund/payout receipt | Status, amount and currency, reference, billing link |
 
 - [ ] Inspect approval in WhatsApp Manager → Message templates → Manage templates.
 - [ ] Wait for APPROVED or resolve Meta's stated rejection. Names, language and phone/account IDs are already saved locally.
-- [ ] Enable WhatsApp updates and reminders in CareNest's Your updates page, then save.
+- [ ] Enable WhatsApp updates and reminders in Mend's Your updates page, then save.
 - [ ] After Utility approval, complete a Cashfree sandbox payment and check receipt, appointment update and ten-minute reminder on the phone.
 - [ ] Replace the Meta access token privately when it expires. Do not paste another token into chat.
 
-The app checks approval before sending. The optional generic account test was reclassified as Marketing by Meta and is blocked from this Utility-only integration. Grocery and `hello_world` samples cannot replace CareNest transaction templates.
+The app checks approval before sending. The optional generic account test was reclassified as Marketing by Meta and is blocked from this Utility-only integration. Grocery and `hello_world` samples cannot replace Mend transaction templates.
 
 Detailed current instructions: [TWILIO_VERIFY_META_WHATSAPP_GMAIL_DEMO.md](TWILIO_VERIFY_META_WHATSAPP_GMAIL_DEMO.md). The older Fast2SMS guide remains for an explicitly selected alternative.
 
 ### 3. Complete Google and Gmail acceptance checks
 
-- [ ] Click Continue with Google on CareNest and complete Google's account-selection/consent screen.
+- [ ] Click Continue with Google on Mend and complete Google's account-selection/consent screen.
 - [ ] Check the configured OAuth application's audience/test users if Google blocks your intended test account.
 - [ ] Confirm the web client's callback matches `http://localhost:3000/api/auth/google/callback` exactly. [Google callback setup](https://developers.google.com/identity/openid-connect/openid-connect)
 - [ ] If you already signed up through SMS, sign into that account and use Your updates → Connect Google to this account so your appointment history stays together.
@@ -101,7 +101,7 @@ No company details are currently configured. Do not fill the form with an invent
 - [ ] Decide cancellation deadlines, no-show treatment, refundable components, refund timing policy, dispute handling and payout release conditions.
 - [ ] Have your accountant review the invoice/tax/processor-fee treatment and settlement breakdown.
 
-The **₹50 CareNest fee before applicable tax**, and **waiving it for subscribed clinics' own bookings**, are already your accepted directions. You do not need to approve those again. The fee calculation, eligible booking-source checks, clinic subscription entitlement and settlement implementation remain development work.
+The **₹50 Mend fee before applicable tax**, and **waiving it for subscribed clinics' own bookings**, are already your accepted directions. You do not need to approve those again. The fee calculation, eligible booking-source checks, clinic subscription entitlement and settlement implementation remain development work.
 
 Current policy approvals are absent. Filling a form or checking an approval box is not a substitute for a real qualified review.
 
@@ -116,7 +116,7 @@ Current policy approvals are absent. Filling a form or checking an approval box 
 - [ ] Have the clinician complete the visit, then check patient history and the reconciled sandbox payout.
 - [ ] Report confusing screens, missing messages and exact failure steps; I can fix those.
 
-Localhost works on the computer running CareNest. For phone-plus-computer testing, tell me which devices/networks you will use so I can arrange an intentional secure reachable test origin. Do not assume the phone can open the computer's localhost link.
+Localhost works on the computer running Mend. For phone-plus-computer testing, tell me which devices/networks you will use so I can arrange an intentional secure reachable test origin. Do not assume the phone can open the computer's localhost link.
 
 ## Before public launch, not necessary to buy immediately for the local demo
 

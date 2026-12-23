@@ -13,7 +13,7 @@ Implemented 9 October 2026. This change runs locally. It does not deploy cloud i
 
 Zero-fee appointments are confirmed with a WAIVED invoice and no payment order. Older requests retain their original clinic-acceptance workflow; doctors cannot manually accept a new unpaid checkout hold.
 
-The native mobile booking API now creates the same prepaid hold and returns an owned checkout path. The native app shows “Awaiting payment” and opens checkout in the system browser. Sign in there with the same CareNest account, complete payment, then refresh the mobile app. A paired-device access token is never embedded in a URL. Offline intents reserve nothing until synced and never schedule an appointment without verified payment. Existing saved legacy intents retain their original result.
+The native mobile booking API now creates the same prepaid hold and returns an owned checkout path. The native app shows “Awaiting payment” and opens checkout in the system browser. Sign in there with the same Mend account, complete payment, then refresh the mobile app. A paired-device access token is never embedded in a URL. Offline intents reserve nothing until synced and never schedule an appointment without verified payment. Existing saved legacy intents retain their original result.
 
 ## Doctor payment journey
 
@@ -67,7 +67,7 @@ The local worker verifies one due appointment payment per run, expires holds, pr
 
 ## Fees and rollout limits
 
-This booking change preserves the **existing consultation invoice amount**. It does not silently add a CareNest fee, tax, commission or processor surcharge. The previously agreed ₹50 marketplace fee and waiver for subscribed clinics' own booking links remain a separate pricing/subscription implementation. Payout transfers here use the doctor fee snapshot; this does not establish a profitable production pricing model.
+This booking change preserves the **existing consultation invoice amount**. It does not silently add a Mend fee, tax, commission or processor surcharge. The previously agreed ₹50 marketplace fee and waiver for subscribed clinics' own booking links remain a separate pricing/subscription implementation. Payout transfers here use the doctor fee snapshot; this does not establish a profitable production pricing model.
 
 Easy Split is not used for these completion-triggered transfers. Cashfree's default order split delay is one day; for later appointments the full order can settle to the merchant before completion. A production marketplace must agree its settlement/funding arrangements with Cashfree. Subscriptions and clinical-company tax decisions are not enabled by this change.
 
@@ -75,9 +75,9 @@ Easy Split is not used for these completion-triggered transfers. Cashfree's defa
 
 With the local app stopped, `npx tsx scripts/qa-booking-fixture.mjs` creates clearly labelled synthetic accounts and slots. Sign in with the local demo code as `9000000901` for the test patient or `9000000902` for the test doctor. These are test identities, not real phone verification.
 
-For the synthetic doctor's payout, after fixing API access and setting up a local administrator with two-factor authentication, stop CareNest and run `npx tsx scripts/qa-cashfree-beneficiary.mjs`. It verifies/creates **only** the published Cashfree success-test bank beneficiary, checks the test account details, and links it only to the synthetic QA doctor. Restart the app; its completed paid consultation will enter the payout worker. The helper refuses real/other account details. Regular doctors must use their own individually verified beneficiary mapping in admin.
+For the synthetic doctor's payout, after fixing API access and setting up a local administrator with two-factor authentication, stop Mend and run `npx tsx scripts/qa-cashfree-beneficiary.mjs`. It verifies/creates **only** the published Cashfree success-test bank beneficiary, checks the test account details, and links it only to the synthetic QA doctor. Restart the app; its completed paid consultation will enter the payout worker. The helper refuses real/other account details. Regular doctors must use their own individually verified beneficiary mapping in admin.
 
-Payment test data: Cashfree sandbox card `4706131211212123`, expiry `03/2028`, CVV `123`, name `Test`, simulator OTP `111000`. Choose SUCCESS or FAILED in the sandbox simulator. These payment OTPs are separate from CareNest's local login code.
+Payment test data: Cashfree sandbox card `4706131211212123`, expiry `03/2028`, CVV `123`, name `Test`, simulator OTP `111000`. Choose SUCCESS or FAILED in the sandbox simulator. These payment OTPs are separate from Mend's local login code.
 
 See the accompanying QA report for completed checks, screenshots and outstanding provider/user validation. Do not publish local QA accounts as real clinicians.
 

@@ -1,325 +1,265 @@
 'use client'
 
-import { EmptyArt } from '@/components/empty-art'
+import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useState, useTransition } from 'react'
-import {
-  SlidersHorizontal,
-  X,
-} from 'lucide-react'
-import type { DoctorRow } from '@/lib/db/sql'
-import { ProviderCard } from '@/components/provider-card'
+import { Fragment, useEffect, useOptimistic, useState, useTransition, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, List, Map as MapIcon } from 'lucide-react'
+import AreaList from '@/components/area-list'
+import { WindowArrows } from '@/components/day-tiles'
+import { DiscoverySearch } from '@/components/discovery-search'
+import { DoctorResultRow, type ResultDoctor } from '@/components/doctor-row'
+import { FilterMenu, FilterOption } from '@/components/filter-menu'
+import { dayLabel, dayTiles, WINDOW_DAYS, windowCount } from '@/lib/availability'
+import { addDays } from '@/lib/visit-calendar'
+import type { AreaPin } from '@/lib/db/sql'
+
+const AreaMap = dynamic(() => import('@/components/area-map').catch(() => ({ default: AreaList })), { ssr: false })
 
 const feeBands = ['Under ₹500', '₹500 - ₹800', '₹800 - ₹1200', '₹1200+']
 const experienceBands = ['0-5 years', '5-10 years', '10+ years', '15+ years']
 const sorts = [
-  { id: 'relevance', label: 'Relevance' },
-  { id: 'rating', label: 'Top rated' },
-  { id: 'fee-low', label: 'Fee: low to high' },
+  { id: 'relevance', label: 'Best match' },
+  { id: 'rating', label: 'Highest rated' },
+  { id: 'fee-low', label: 'Lowest fee' },
   { id: 'experience', label: 'Most experienced' },
 ]
-
-export type InitialFilters = {
-  specialities: string[]
-  languages: string[]
-  fees: string
-  experience: string
-  video: boolean
-  cashless: boolean
-  femaleOnly: boolean
-  sort: string
-}
+const filterKeys = ['date', 'speciality', 'video', 'home', 'fees', 'language', 'experience', 'female', 'cashless']
 
 /**
- * Filters are held in the URL, not component state, so a filtered result set
- * is linkable, shareable and indexable. Each change pushes a new query string
- * and the server re-runs the SQL.
+ * The results page body. Filters live in the URL, so a result set can be
+ * linked and shared; each change navigates and the server runs the query. The
+ * controls answer at once and the old rows stay, dimmed, until the new ones
+ * arrive.
  */
 export function DoctorResults({
   doctors,
+  total,
+  heading,
+  pages,
+  areas,
+  selectedArea,
   specialities,
   languages,
-  initial,
+  today,
+  sponsored,
+  notice,
+  empty,
 }: {
-  doctors: DoctorRow[]
+  doctors: ResultDoctor[]
+  total: number
+  /** Follows the count: "in Kharghar". */
+  heading: string
+  pages: number
+  areas: AreaPin[]
+  selectedArea?: string
   specialities: string[]
   languages: string[]
-  initial: InitialFilters
+  today: string
+  sponsored?: ReactNode
+  /** Shown above the rows, such as urgent-care advice. */
+  notice?: ReactNode
+  /** Shown in place of the rows when there are none. */
+  empty?: ReactNode
 }) {
   const router = useRouter()
-  const params = useSearchParams()
+  const url = useSearchParams().toString()
   const [pending, startTransition] = useTransition()
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [query, setQuery] = useOptimistic(url)
+  const params = new URLSearchParams(query)
+  const [week, setWeek] = useState(0)
+  const [view, setView] = useState<'both' | 'map' | 'list'>('both')
+  const [pointed, setPointed] = useState<string>()
+  const wide = useWide()
 
-  function apply(mutate: (next: URLSearchParams) => void) {
-    const next = new URLSearchParams(params.toString())
+  function go(next: URLSearchParams) {
     next.delete('page')
-    mutate(next)
-    startTransition(() => router.push(`/search?${next.toString()}`, { scroll: false }))
-  }
-
-  function toggleMulti(key: string, value: string) {
-    apply((next) => {
-      const current = next.get(key)?.split(',').filter(Boolean) ?? []
-      const updated = current.includes(value)
-        ? current.filter((item) => item !== value)
-        : [...current, value]
-      if (updated.length) next.set(key, updated.join(','))
-      else next.delete(key)
+    const value = next.toString()
+    startTransition(() => {
+      setQuery(value)
+      router.push(value ? `/search?${value}` : '/search', { scroll: false })
     })
   }
-
-  function toggleFlag(key: string, on: boolean) {
-    apply((next) => (on ? next.set(key, '1') : next.delete(key)))
+  function set(key: string, value?: string) {
+    const next = new URLSearchParams(query)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    go(next)
   }
-
-  function setBand(key: string, value: string, active: boolean) {
-    apply((next) => (active ? next.delete(key) : next.set(key, value)))
+  function clear(...keys: string[]) {
+    const next = new URLSearchParams(query)
+    for (const key of keys) next.delete(key)
+    go(next)
   }
+  const many = (key: string) => params.get(key)?.split(',').filter(Boolean) ?? []
+  const toggle = (key: string, value: string) => {
+    const now = many(key)
+    set(key, (now.includes(value) ? now.filter((item) => item !== value) : [...now, value]).join(','))
+  }
+  const summary = (items: string[], noun: string) => (items.length > 1 ? `${items.length} ${noun}` : items[0])
 
-  const activeCount =
-    initial.specialities.length +
-    initial.languages.length +
-    (initial.fees ? 1 : 0) +
-    (initial.experience ? 1 : 0) +
-    (initial.video ? 1 : 0) +
-    (initial.cashless ? 1 : 0) +
-    (initial.femaleOnly ? 1 : 0)
+  const weeks = windowCount(doctors.map((doctor) => doctor.days), today)
+  const shownWeek = Math.min(week, weeks - 1)
+  const range = dayTiles({}, today, shownWeek)
+  const days = Array.from({ length: WINDOW_DAYS * weeks }, (_, i) => addDays(today, i))
 
-  const panel = (
-    <div className="rounded-[1.5rem] border border-border bg-card">
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
-        <h2 className="font-bold">Filters</h2>
-        {activeCount > 0 && (
-          <button
-            type="button"
-            onClick={() => startTransition(() => router.push('/search', { scroll: false }))}
-            className="text-sm font-semibold text-primary hover:underline"
-          >
-            Clear all
-          </button>
-        )}
+  const date = params.get('date') ?? ''
+  const speciality = many('speciality')
+  const language = many('language')
+  const video = params.get('video') === '1'
+  const home = params.get('home') === '1'
+  const fees = params.get('fees') ?? ''
+  const experience = params.get('experience') ?? ''
+  const female = params.get('female') === '1'
+  const cashless = params.get('cashless') === '1'
+  const sort = params.get('sort') ?? 'relevance'
+  const more = [experience && `${experience} experience`, female && 'Female doctors', cashless && 'Cashless'].filter(Boolean) as string[]
+  const filtered = filterKeys.some((key) => params.has(key))
+  const page = Math.max(1, Number(params.get('page')) || 1)
+  const pageHref = (number: number) => {
+    const next = new URLSearchParams(url)
+    if (number > 1) next.set('page', String(number))
+    else next.delete('page')
+    return `/search${next.size ? `?${next}` : ''}`
+  }
+  const showMap = wide ? view !== 'list' : view === 'map'
+
+  return (
+    <div className="results" data-view={view}>
+      <div className="results-top">
+        <DiscoverySearch
+          key={`${params.get('q') ?? ''}|${params.get('area') ?? ''}`}
+          defaultQuery={params.get('q') ?? ''}
+          defaultArea={params.get('area') ?? ''}
+          preserved={query}
+          onSearch={go}
+        />
       </div>
 
-      <div className="max-h-[calc(100vh-12rem)] overflow-y-auto px-5 py-2">
-        <Group title="Quick filters" hint="Narrow to the format of appointment you want.">
-          <Toggle
-            label="Offers video consultation"
-            checked={initial.video}
-            onChange={() => toggleFlag('video', !initial.video)}
-          />
-          <Toggle
-            label="Cashless insurance accepted"
-            checked={initial.cashless}
-            onChange={() => toggleFlag('cashless', !initial.cashless)}
-          />
-          <Toggle
-            label="Female doctors only"
-            checked={initial.femaleOnly}
-            onChange={() => toggleFlag('female', !initial.femaleOnly)}
-          />
-        </Group>
-
-        <Group title="Speciality" hint="Not sure? A General Physician can refer you on.">
+      <div className="results-filters" role="group" aria-label="Filters">
+        <FilterMenu label="Date" value={date && days.includes(date) ? dayLabel(date, today) : ''} onClear={() => clear('date')}>
+          <FilterOption type="radio" name="date" label="Any day" checked={!date} onChange={() => clear('date')} />
+          {days.map((day) => (
+            <FilterOption key={day} type="radio" name="date" label={dayLabel(day, today)} checked={date === day} onChange={() => set('date', day)} />
+          ))}
+        </FilterMenu>
+        <FilterMenu label="Speciality" value={summary(speciality, 'specialities')} onClear={() => clear('speciality')}>
           {specialities.map((item) => (
-            <Toggle
-              key={item}
-              label={item}
-              checked={initial.specialities.includes(item)}
-              onChange={() => toggleMulti('speciality', item)}
-            />
+            <FilterOption key={item} type="checkbox" label={item} checked={speciality.includes(item)} onChange={() => toggle('speciality', item)} />
           ))}
-        </Group>
-
-        <Group title="Consultation fee" hint="What the doctor charges to see you. Tests are extra.">
+        </FilterMenu>
+        <FilterMenu label="Clinic, video or home" value={[video && 'Video', home && 'Home visit'].filter(Boolean).join(' and ')} onClear={() => clear('video', 'home')}>
+          <p>Every doctor here sees patients at a clinic. Narrow to those who also offer:</p>
+          <FilterOption type="checkbox" label="Video consultation" checked={video} onChange={() => set('video', video ? '' : '1')} />
+          <FilterOption type="checkbox" label="Home visit" checked={home} onChange={() => set('home', home ? '' : '1')} />
+        </FilterMenu>
+        <FilterMenu label="Fee" value={fees} onClear={() => clear('fees')}>
+          <p>What the doctor charges to see you. Tests cost extra.</p>
+          <FilterOption type="radio" name="fees" label="Any fee" checked={!fees} onChange={() => clear('fees')} />
           {feeBands.map((item) => (
-            <Toggle
-              key={item}
-              type="radio"
-              label={item}
-              checked={initial.fees === item}
-              onChange={() => setBand('fees', item, initial.fees === item)}
-            />
+            <FilterOption key={item} type="radio" name="fees" label={item} checked={fees === item} onChange={() => set('fees', item)} />
           ))}
-        </Group>
-
-        <Group title="Experience">
-          {experienceBands.map((item) => (
-            <Toggle
-              key={item}
-              type="radio"
-              label={item}
-              checked={initial.experience === item}
-              onChange={() => setBand('experience', item, initial.experience === item)}
-            />
-          ))}
-        </Group>
-
-        <Group title="Speaks" hint="Being able to describe symptoms in your own language matters." last>
+        </FilterMenu>
+        <FilterMenu label="Language" value={summary(language, 'languages')} onClear={() => clear('language')}>
           {languages.map((item) => (
-            <Toggle
-              key={item}
-              label={item}
-              checked={initial.languages.includes(item)}
-              onChange={() => toggleMulti('language', item)}
-            />
+            <FilterOption key={item} type="checkbox" label={item} checked={language.includes(item)} onChange={() => toggle('language', item)} />
           ))}
-        </Group>
-      </div>
-    </div>
-  )
-
-  return (
-    <div className="mx-auto max-w-[1320px] px-5 py-8 lg:px-8">
-      <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
-        <aside className="hidden lg:block">
-          <div className="sticky top-6">{panel}</div>
-        </aside>
-
-        <section className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-2xl">
-              {doctors.length} {doctors.length === 1 ? 'doctor' : 'doctors'}
-              {pending && <span className="ml-2 text-sm text-muted-foreground">updating…</span>}
-            </h2>
-
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 font-semibold lg:hidden"
-              >
-                <SlidersHorizontal className="size-4" />
-                Filters
-                {activeCount > 0 && (
-                  <span className="rounded-full bg-cta px-2 py-0.5 text-xs text-cta-foreground">
-                    {activeCount}
-                  </span>
-                )}
-              </button>
-
-              <label className="inline-flex items-center gap-2 text-sm">
-                <span className="text-muted-foreground">Sort by</span>
-                <select
-                  value={initial.sort}
-                  onChange={(event) =>
-                    apply((next) =>
-                      event.target.value === 'relevance'
-                        ? next.delete('sort')
-                        : next.set('sort', event.target.value),
-                    )
-                  }
-                  className="min-h-11 rounded-lg border border-border bg-card px-3 font-semibold outline-none focus:ring-2 focus:ring-ring"
-                >
-                  {sorts.map(({ id, label }) => (
-                    <option key={id} value={id}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-4 xl:grid-cols-2">
-            {doctors.map((doctor) => (
-              <ProviderCard key={doctor.id} doctor={doctor} />
-            ))}
-
-            {doctors.length === 0 && (
-              <div className="rounded-xl border border-dashed border-border p-12 text-center">
-                <EmptyArt />
-                <p className="mt-6 text-lg font-semibold">No doctors match these filters</p>
-                <p className="mt-2 text-muted-foreground">
-                  Try widening the fee range or removing a speciality.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => startTransition(() => router.push('/search', { scroll: false }))}
-                  className="mt-6 inline-flex min-h-12 items-center rounded-lg bg-cta px-6 font-semibold text-cta-foreground"
-                >
-                  Clear all filters
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
+        </FilterMenu>
+        <FilterMenu label="More filters" value={summary(more, 'more filters')} onClear={() => clear('experience', 'female', 'cashless')}>
+          <h3>Doctor</h3>
+          <FilterOption type="checkbox" label="Female doctors only" checked={female} onChange={() => set('female', female ? '' : '1')} />
+          <FilterOption type="checkbox" label="Cashless insurance accepted" checked={cashless} onChange={() => set('cashless', cashless ? '' : '1')} />
+          <h3>Experience</h3>
+          <FilterOption type="radio" name="experience" label="Any experience" checked={!experience} onChange={() => clear('experience')} />
+          {experienceBands.map((item) => (
+            <FilterOption key={item} type="radio" name="experience" label={item} checked={experience === item} onChange={() => set('experience', item)} />
+          ))}
+        </FilterMenu>
+        <FilterMenu label="Sort" value={sort === 'relevance' ? '' : sorts.find(({ id }) => id === sort)?.label} onClear={() => clear('sort')}>
+          {sorts.map(({ id, label }) => (
+            <FilterOption key={id} type="radio" name="sort" label={label} checked={sort === id} onChange={() => set('sort', id === 'relevance' ? '' : id)} />
+          ))}
+        </FilterMenu>
+        {filtered && <button type="button" className="clear-all" onClick={() => clear(...filterKeys)}>Clear all</button>}
       </div>
 
-      {drawerOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() => setDrawerOpen(false)}
-            aria-hidden="true"
-          />
-          <div className="absolute inset-y-0 left-0 w-[min(22rem,88vw)] overflow-y-auto bg-background p-5">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-xl">Filters</h2>
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                aria-label="Close filters"
-                className="inline-flex size-10 items-center justify-center rounded-lg border border-border"
-              >
-                <X className="size-5" />
-              </button>
+      <div className="results-body">
+        <div className="results-head">
+          <h1>{total.toLocaleString('en-IN')} {total === 1 ? 'doctor' : 'doctors'} {heading}</h1>
+          {doctors.length > 0 && (
+            <div className="results-window">
+              <p>{dayLabel(range[0].day, today)} – {dayLabel(range[6].day, today)}</p>
+              <WindowArrows page={shownWeek} pages={weeks} onPage={setWeek} />
             </div>
-            {panel}
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(false)}
-              className="mt-6 min-h-12 w-full rounded-lg bg-cta font-semibold text-cta-foreground"
-            >
-              Show {doctors.length} doctors
-            </button>
-          </div>
+          )}
+          <button type="button" className="view-toggle" onClick={() => setView(view === 'map' ? 'both' : 'map')}>
+            {view === 'map' ? <><List className="size-4" />List</> : <><MapIcon className="size-4" />Map</>}
+          </button>
+          {view === 'list' && <button type="button" className="show-map" onClick={() => setView('both')}><ChevronLeft className="size-4" />Show map</button>}
+          <span className="sr-only" role="status">{pending ? 'Updating results' : `${total} doctors found`}</span>
         </div>
-      )}
+
+        <div className="results-list" aria-busy={pending}>
+          {notice && <div className="results-notice">{notice}</div>}
+          {doctors.length > 0 ? (
+            <ul>
+              {doctors.map((doctor, index) => (
+                <Fragment key={doctor.id}>
+                  <DoctorResultRow
+                    doctor={doctor}
+                    today={today}
+                    page={shownWeek}
+                    visit={video && !home ? 'video' : home && !video ? 'home_visit' : undefined}
+                    onPoint={setPointed}
+                  />
+                  {sponsored && index === Math.min(2, doctors.length - 1) && <li className="results-sponsored">{sponsored}</li>}
+                </Fragment>
+              ))}
+            </ul>
+          ) : empty}
+          {pages > 1 && doctors.length > 0 && (
+            <nav aria-label="Result pages" className="results-pages">
+              {page > 1 && <Link className="care-secondary" href={pageHref(page - 1)}>Previous page</Link>}
+              <p>Page {page} of {pages}</p>
+              {page < pages && <Link className="care-secondary" href={pageHref(page + 1)}>Next page</Link>}
+            </nav>
+          )}
+        </div>
+
+        <aside className="results-map" aria-label="Areas on a map">
+          {showMap && (
+            <AreaMap
+              areas={areas}
+              selected={selectedArea}
+              highlighted={pointed}
+              onSelect={(pinCode) => { set('area', pinCode === selectedArea ? '' : pinCode); if (!wide) setView('both') }}
+            />
+          )}
+          <div className="map-actions">
+            {view === 'map'
+              ? <button type="button" onClick={() => setView('both')}>Show list<ChevronRight className="size-4" /></button>
+              : <button type="button" onClick={() => setView('map')}><ChevronLeft className="size-4" />Expand map</button>}
+            <button type="button" onClick={() => setView('list')}>Hide map</button>
+          </div>
+          <p className="map-note">
+            Pins show areas, not exact clinic addresses. Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors.
+            {selectedArea && <> <button type="button" onClick={() => clear('area')}>Show all areas</button></>}
+          </p>
+        </aside>
+      </div>
     </div>
   )
 }
 
-function Group({
-  title,
-  hint,
-  children,
-  last = false,
-}: {
-  title: string
-  hint?: string
-  children: React.ReactNode
-  last?: boolean
-}) {
-  return (
-    <div className={last ? 'py-4' : 'border-b border-border py-4'}>
-      <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">{title}</h3>
-      {hint && <p className="mt-1 text-xs leading-5 text-muted-foreground">{hint}</p>}
-      <div className="mt-2">{children}</div>
-    </div>
-  )
-}
-
-function Toggle({
-  label,
-  checked,
-  onChange,
-  type = 'checkbox',
-}: {
-  label: string
-  checked: boolean
-  onChange: () => void
-  type?: 'checkbox' | 'radio'
-}) {
-  return (
-    <label className="flex cursor-pointer items-center gap-3 py-1.5">
-      <input
-        type={type}
-        checked={checked}
-        onChange={onChange}
-        className="size-4 shrink-0 accent-[var(--primary)]"
-      />
-      <span className="text-[0.95rem]">{label}</span>
-    </label>
-  )
+/** True beside-the-list width. False on the server, so no map loads there or on a phone until asked. */
+function useWide() {
+  const [wide, setWide] = useState(false)
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)')
+    const update = () => setWide(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  return wide
 }

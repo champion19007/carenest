@@ -1,54 +1,19 @@
 import Link from 'next/link'
-import { HelpFooter, HelpHero } from '@/components/help-chrome'
-import { helpCollections } from '@/lib/data'
+import {HelpPageShell,findArticles} from '@/components/help-chrome'
+import {helpCollections} from '@/lib/data'
+import {faqs} from '@/lib/content'
 
-export default function HelpPage() {
-  return (
-    <main className="min-h-screen bg-background">
-      <HelpHero heading="How can we help?" />
+export const metadata={title:'Help centre · Mend'}
 
-      <section className="mx-auto max-w-[1100px] px-5 py-10 lg:px-8">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {helpCollections.map(({ slug, title, emoji, articles }) => (
-            <Link
-              key={slug}
-              href={`/help/${slug}`}
-              className="rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary"
-            >
-              <span className="flex size-12 items-center justify-center rounded-xl bg-soft text-2xl" aria-hidden="true">
-                {emoji}
-              </span>
-              <h2 className="mt-5 text-lg font-bold">{title}</h2>
-              <p className="mt-1.5 text-sm text-muted-foreground">{articles.length} articles</p>
-            </Link>
-          ))}
-        </div>
-
-        <div className="mt-12 grid gap-5 rounded-xl border border-border bg-surface p-8 sm:grid-cols-2">
-          <div>
-            <h2 className="text-xl font-bold">Still need help?</h2>
-            <p className="mt-2 leading-7 text-muted-foreground">
-              Submit a support request and check its recorded status from your account.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-            <a
-              href="/contact"
-              className="inline-flex min-h-12 items-center rounded-lg bg-cta px-6 font-semibold text-cta-foreground"
-            >
-              Contact support
-            </a>
-            <a
-              href="/policies/privacy"
-              className="inline-flex min-h-12 items-center rounded-lg border border-primary px-6 font-semibold text-primary"
-            >
-              Privacy details
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <HelpFooter />
-    </main>
-  )
+export default async function HelpPage({searchParams}:{searchParams:Promise<{q?:string|string[]}>}){
+ const raw=(await searchParams).q,query=typeof raw==='string'?raw.trim().slice(0,100):'',found=findArticles(query)
+ return <HelpPageShell title="How can we help?" query={query}>
+  {query?<section><div className="band-head"><h2 className="text-2xl">{found.length} {found.length===1?'article':'articles'} for “{query}”</h2><Link href="/help" className="care-text-link">All topics</Link></div>
+   {found.length?<div className="rows">{found.map(a=><Link key={a.href} href={a.href} className="row-link"><span><span className="row-title block font-medium">{a.title}</span><span className="block text-sm text-muted-foreground">{a.collection}. {a.blurb}</span></span></Link>)}</div>:<p>Try a shorter word, or <Link href="/contact" className="underline">contact support</Link>.</p>}
+  </section>:<>
+   <div className="grid gap-x-14 gap-y-10 md:grid-cols-2">{helpCollections.map(({slug,title,articles})=><section key={slug}><h2 className="mb-3 text-xl"><Link href={`/help/${slug}`} className="hover:underline">{title}</Link></h2><div className="rows">{articles.map(a=><Link key={a.slug} href={`/help/${slug}/${a.slug}`} className="row-link"><span className="row-title">{a.title}</span></Link>)}</div></section>)}</div>
+   <section className="mt-12 max-w-4xl"><h2 className="mb-4 text-2xl">Quick answers</h2><div className="rows faq">{faqs.map(f=><details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div></section>
+  </>}
+  <section className="mt-12"><h2 className="text-2xl">Still need help?</h2><p className="mt-2 max-w-xl text-muted-foreground">Send a support request and check its status from your account.</p><div className="mt-4 flex flex-wrap gap-3"><Link href="/contact" className="care-button">Contact support</Link><Link href="/policies/privacy" className="care-secondary">Privacy details</Link></div></section>
+ </HelpPageShell>
 }

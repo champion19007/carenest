@@ -1,4 +1,4 @@
-# CareNest redesign and cloud engineering plan — validation
+# Mend redesign and cloud engineering plan — validation
 
 Date: 6 October 2026. Main deliverable: [detailed engineering and migration plan](AWS_GCP_DETAILED_ENGINEERING_AND_MIGRATION_PLAN.md).
 

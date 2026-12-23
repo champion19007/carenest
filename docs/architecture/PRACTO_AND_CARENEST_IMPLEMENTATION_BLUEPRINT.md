@@ -1,6 +1,6 @@
 > 8 October 2026 update: LiveKit replaces Zoom API/Meeting SDK for local in-app calls. Google Meet remains optional. See [the LiveKit implementation and updated architecture](../implementation/LIVEKIT_LOCAL_VIDEO_IMPLEMENTATION.md). Earlier Zoom setup instructions below are historical and superseded.
 
-# Practo architecture evidence and the CareNest implementation blueprint
+# Practo architecture evidence and the Mend implementation blueprint
 
 **Date:** 6 October 2026\
 **Status:** Proposed architecture and implementation plan; application changes are not implemented by this document.\
@@ -9,11 +9,11 @@
 
 ## 1. The decision you should make
 
-Build CareNest as **one modular TypeScript application with a transactional Postgres database, private document storage and a durable worker**. Share infrastructure across human and veterinary care, but separate clinical records, permissions and treatment rules.
+Build Mend as **one modular TypeScript application with a transactional Postgres database, private document storage and a durable worker**. Share infrastructure across human and veterinary care, but separate clinical records, permissions and treatment rules.
 
 Your first objective is a reliable completed appointment: discovery → authorized booking → actual confirmation → consultation → correct record → follow-up. The current project has enough technology to start this; it does not yet enforce the necessary guarantees.
 
-The proposed design is stronger than the current CareNest implementation and suited to your goals. It is not evidence that it is universally superior to Practo's private production architecture. Do not spend months copying enterprise infrastructure while your booking state and prescription permissions are still unsafe.
+The proposed design is stronger than the current Mend implementation and suited to your goals. It is not evidence that it is universally superior to Practo's private production architecture. Do not spend months copying enterprise infrastructure while your booking state and prescription permissions are still unsafe.
 
 Use this document as the implementation backlog. Unchecked items are outstanding. The detailed evidence for F01–F40 remains in the [original audit](../audit/CARE_NEST_REVIEW_2026-10-06.md), with [validation results](../audit/validation-results.md) and the [reproduction script](../audit/reproduce.mjs).
 
@@ -34,7 +34,7 @@ Practo's [verified GitHub organization](https://github.com/practo) owns the engi
 | Data transformation | [Masking documentation](https://github.com/practo/tipoca-stream/blob/master/MASKING.md) describes field transformation controls | Published masking functionality | That masking alone guarantees anonymous or unrestricted data |
 | Background workers | [Worker Pod Autoscaler](https://github.com/practo/k8s-worker-pod-autoscaler) scales Kubernetes workers using queue metrics and supports SQS/Beanstalkd | A published worker-scaling approach | That every background task currently uses either queue |
 | Security controls | [Ray product page](https://www.practo.com/providers/clinics/ray) advertises MFA, IP allowlisting and backup controls | Features claimed by the vendor | Exact cryptographic architecture or operational effectiveness |
-| Interoperability | [Practo's May 2023 ABDM announcement](https://blog.practo.com/practo-joins-abdm-ecosystem-with-ray-press-release-practo/) | A dated first-party announcement about Ray | CareNest certification or present support for every ABDM workflow |
+| Interoperability | [Practo's May 2023 ABDM announcement](https://blog.practo.com/practo-joins-abdm-ecosystem-with-ray-press-release-practo/) | A dated first-party announcement about Ray | Mend certification or present support for every ABDM workflow |
 
 The public sources support a design with distinct clinic workflows, background processing and analytical infrastructure. They do **not** establish that Practo's booking service uses Kafka, that its entire backend is microservices, or that its search uses Elasticsearch. Its complete primary-database layout, cache design, API gateway, deployment topology and video provider remain unverified here.
 
@@ -76,7 +76,7 @@ flowchart LR
   O -. manages .-> L
 ```
 
-This is an analytical data path. Do not copy it into the appointment confirmation path. CareNest should initially produce minimal operational metrics from its database or a read projection; add CDC/warehouse infrastructure only when analytics workload, history or organizational access makes it necessary.
+This is an analytical data path. Do not copy it into the appointment confirmation path. Mend should initially produce minimal operational metrics from its database or a read projection; add CDC/warehouse infrastructure only when analytics workload, history or organizational access makes it necessary.
 
 ### 2.4 Lessons to adopt
 
@@ -86,15 +86,15 @@ This is an analytical data path. Do not copy it into the appointment confirmatio
 - Minimize and transform data before giving analytical users access.
 - Treat clinic software, onboarding and support as part of the product.
 
-The Kubernetes autoscaler repository demonstrates queue-driven worker scaling; it is not a reason CareNest needs Kubernetes during the pilot. [Worker Pod Autoscaler](https://github.com/practo/k8s-worker-pod-autoscaler).
+The Kubernetes autoscaler repository demonstrates queue-driven worker scaling; it is not a reason Mend needs Kubernetes during the pilot. [Worker Pod Autoscaler](https://github.com/practo/k8s-worker-pod-autoscaler).
 
-## 3. How CareNest should compete
+## 3. How Mend should compete
 
 Start in one serviced area, initially Navi Mumbai based on the existing locality data. Verify and maintain real participating clinics and vets. Build a receptionist-friendly workflow that combines online appointments and walk-ins, with accurate prices, actual confirmation and useful follow-up.
 
 Pets are a worthwhile product direction, but not a unique category: Practo announced veterinary teleconsultations in March 2021. Differentiation must come from depth, local availability and execution. [Practo's veterinary announcement](https://blog.practo.com/practo-launches-online-veterinary-consultations/).
 
-| Outcome to improve | Proposed CareNest feature | Evidence to collect |
+| Outcome to improve | Proposed Mend feature | Evidence to collect |
 | --- | --- | --- |
 | Appointment certainty | Actual inventory, clear pending/confirmed states, response deadline | Conflicting active bookings, unfulfilled confirmed visits, clinic response time |
 | Clinic adoption | Receptionist roles, walk-ins, absences, one daily queue | Weekly staff use and visits managed without developer help |
@@ -109,7 +109,7 @@ Do not promise faster waits, better privacy or cheaper consultations until measu
 
 **ADR-CN-002: Modular monolith with transactional scheduling and separate workers**\
 **Status:** Proposed\
-**Decision owner:** CareNest project owner; technical implementation owner to be assigned.
+**Decision owner:** Mend project owner; technical implementation owner to be assigned.
 
 ### Context
 
@@ -359,11 +359,11 @@ Use clinician user authorization and encrypted refresh-token storage with the mi
 - Calendar scheduling: create an event with a new `conferenceData.createRequest` and `conferenceDataVersion=1`, then handle pending/success/failure before announcing readiness.
 - Direct Meet room provisioning: call `spaces.create` with appropriate authorization and the `meetings.space.created` scope; use a separate Calendar workflow if calendar invitations are needed.
 
-Create a fresh encounter room, retain external identifiers and coordinate rescheduling/cancellation. Confirm the organizer's account policies and supported conferencing. An add-on that runs inside Meet is different from embedding Meet inside CareNest. [Calendar conferencing](https://developers.google.com/workspace/calendar/api/guides/create-events), [Meet space creation](https://developers.google.com/workspace/meet/api/reference/rest/v2/spaces/create).
+Create a fresh encounter room, retain external identifiers and coordinate rescheduling/cancellation. Confirm the organizer's account policies and supported conferencing. An add-on that runs inside Meet is different from embedding Meet inside Mend. [Calendar conferencing](https://developers.google.com/workspace/calendar/api/guides/create-events), [Meet space creation](https://developers.google.com/workspace/meet/api/reference/rest/v2/spaces/create).
 
 ### 10.3 Zoom
 
-For independently owned clinician accounts, implement user/account OAuth and the required app-review/permission process. Server-to-server OAuth is for the platform's own authorized Zoom account, not arbitrary doctors' accounts. If CareNest supplies hosts, plan sufficient licensed/concurrent capacity and host assignment.
+For independently owned clinician accounts, implement user/account OAuth and the required app-review/permission process. Server-to-server OAuth is for the platform's own authorized Zoom account, not arbitrary doctors' accounts. If Mend supplies hosts, plan sufficient licensed/concurrent capacity and host assignment.
 
 Create meetings server-side through the Meetings API. Keep participant join access separate from host start capabilities. For later embedding, add backend-generated Meeting SDK authorization and the appropriate host authorization. The frontend must never receive the SDK secret or refresh token. [Zoom internal apps](https://developers.zoom.us/docs/internal-apps/), [Meetings API](https://developers.zoom.us/docs/api/meetings/), [Meeting SDK authorization](https://developers.zoom.us/docs/meeting-sdk/auth/).
 
@@ -382,7 +382,7 @@ This is a proposed boundary, not executable code. Keep provider-specific access 
 ```mermaid
 sequenceDiagram
   participant P as Patient or guardian
-  participant App as CareNest service
+  participant App as Mend service
   participant DB as Postgres
   participant W as Worker
   participant V as Meeting provider
@@ -678,6 +678,6 @@ Run a supervised local pilot, measure completion quality and fix recurring opera
 
 This blueprint defines proposed architecture, fixes and acceptance gates. It does not mark any bug fixed, activate an integration or certify compliance. The earlier checks were 131 passing existing tests, a passing build/type check, and 13 successful audit reproductions of problematic behavior or its cause. No new application tests were needed merely to write this document.
 
-Public Practo architecture conclusions are deliberately limited to the source evidence in Section 2. Kafka/CDC/Redshift and worker autoscaling are documented engineering projects; the full live Practo backend remains private/unverified. CareNest's design choices are recommendations, not alleged details of that backend.
+Public Practo architecture conclusions are deliberately limited to the source evidence in Section 2. Kafka/CDC/Redshift and worker autoscaling are documented engineering projects; the full live Practo backend remains private/unverified. Mend's design choices are recommendations, not alleged details of that backend.
 
 The practical next step is to complete **production authentication safety, the transaction adapter, appointment-owned reservations and current encounter authorization** before integrating live video or exposing real clinical records.

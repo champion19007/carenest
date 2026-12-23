@@ -16,7 +16,7 @@ export function visitWindow(rawStart:string,duration:number){
 async function validateVisitWindow(tx:Db,d:WorkspaceDoctor,start:string,end:string,exclude:string|null=null){
  const time=await tx.one<{valid:boolean}>('SELECT $1::timestamptz>clock_timestamp() AND $2::timestamptz<=clock_timestamp()+interval \'90 days\' valid',[start,end]);if(!time?.valid)reject('TIME','Schedule a future appointment within the next 90 days.',400)
  const day=istDate(start),weekday=new Date(day+'T00:00:00Z').getUTCDay(),minute=istMinutes(start),duration=(Date.parse(end)-Date.parse(start))/60000
- if(!await tx.one('SELECT id FROM provider.schedule_rules WHERE doctor_id=$1 AND weekday=$2 AND enabled AND start_minute<=$3 AND end_minute>=$4',[d.id,weekday,minute,minute+duration]))reject('HOURS','This time is outside your published clinic hours. Update clinic hours first.',409)
+ if(!await tx.one('SELECT doctor_id FROM provider.open_windows WHERE doctor_id=$1 AND weekday=$2 AND start_minute<=$3 AND end_minute>=$4 AND (day IS NULL OR day=$5::date) LIMIT 1',[d.id,weekday,minute,minute+duration,day]))reject('HOURS','This time is outside your published clinic hours. Update clinic hours first.',409)
  if(await tx.one('SELECT day FROM provider.schedule_exceptions WHERE doctor_id=$1 AND day=$2::date AND closed=true',[d.id,day]))reject('CLOSED','The clinic is closed on this date.',409)
  await workspaceWindowFree(tx,d.id,start,end,exclude);await onlineWindowFree(tx,d.id,start,end)
 }

@@ -1,4 +1,4 @@
-# CareNest Vercel setup and server-error fix
+# Mend Vercel setup and server-error fix
 
 ## What caused the screenshot error
 
@@ -11,11 +11,11 @@ Vercel's production environment-variable listing was empty. The local database a
 ## Fix included in PR #3
 
 - Hosted configuration is checked before database-backed pages, Google login, payment APIs or server actions run.
-- An incomplete deployment displays a mobile-friendly CareNest setup page. It provides a help link and accurately states that signup, appointments and payments are unavailable.
+- An incomplete deployment displays a mobile-friendly Mend setup page. It provides a help link and accurately states that signup, appointments and payments are unavailable.
 - API and mutation requests receive HTTP 503 with `SETUP_REQUIRED`, rather than opening local storage or charging a messaging provider.
 - `/api/health` returns 503 until hosted configuration and schema readiness pass. It exposes no connection string or internal exception message.
 - Robots disallow indexing incomplete deployments, and their sitemap contains no provider entries. Static help and icons remain accessible.
-- Unexpected page errors have a CareNest error boundary with retry/help controls.
+- Unexpected page errors have a Mend error boundary with retry/help controls.
 - The Vercel build uses `npm run build:vercel`; local build/start commands retain their embedded database and worker behavior.
 - Embedded PGlite is explicitly refused on Vercel, including when someone accidentally copies `CARENEST_LOCAL_MODE=1`.
 
@@ -26,7 +26,7 @@ The setup page fixes the blank crash; it does **not** create a database or make 
 1. Open Vercel → your **carenest** project → **Storage** → **Create Database**.
 2. Choose **Neon** PostgreSQL. If the dashboard presents the Free plan, use it for this demo and review its current allowance/billing screen before confirming. No database or paid plan has been purchased by this repair.
 3. Create the database and connect it to this Vercel project. Choose a suitable available region for the demo; this step does not choose the later AWS/Google Cloud production architecture.
-4. Check **Settings → Environment Variables**. The exact variable CareNest reads is **DATABASE_URL**. If the integration supplies another prefixed connection variable, add `DATABASE_URL` with that same private PostgreSQL connection value. Use the provider's pooled connection for the serverless web runtime, with TLS as supplied by the provider.
+4. Check **Settings → Environment Variables**. The exact variable Mend reads is **DATABASE_URL**. If the integration supplies another prefixed connection variable, add `DATABASE_URL` with that same private PostgreSQL connection value. Use the provider's pooled connection for the serverless web runtime, with TLS as supplied by the provider.
 5. Configure the intended Production and Preview targets. Preview databases should be separate from production data; apply migrations to each database that will run this code.
 
 [Vercel Marketplace storage setup](https://vercel.com/docs/marketplace-storage), [Neon on Vercel](https://neon.com/docs/guides/vercel), [current Neon plans](https://neon.com/pricing).
@@ -65,7 +65,7 @@ These settings load the database-backed application. Google, SMS, Gmail, Meta an
 
 ## 3. Apply the schema to the new hosted database
 
-After the PR #3 files are available in your local checkout and the private variables are saved in Vercel, run these commands from the CareNest folder. The Vercel CLI is already signed in on this computer.
+After the PR #3 files are available in your local checkout and the private variables are saved in Vercel, run these commands from the Mend folder. The Vercel CLI is already signed in on this computer.
 
 ```powershell
 vercel env pull .env.vercel.production.local --environment production --project carenest --scope champion19007s-projects

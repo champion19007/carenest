@@ -1,4 +1,4 @@
-# Deploying CareNest
+# Deploying Mend
 
 ## What runs where
 

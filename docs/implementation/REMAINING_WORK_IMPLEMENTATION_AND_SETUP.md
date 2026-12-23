@@ -1,6 +1,6 @@
 > 8 October 2026 update: LiveKit replaces Zoom API/Meeting SDK for local in-app calls. Google Meet remains optional. See [the LiveKit implementation and updated architecture](../implementation/LIVEKIT_LOCAL_VIDEO_IMPLEMENTATION.md). Earlier Zoom setup instructions below are historical and superseded.
 
-# CareNest: remaining-work implementation and setup
+# Mend: remaining-work implementation and setup
 
 Updated 8 October 2026. This document describes the actual local expansion, its evidence and its limits. The earlier audit, architecture blueprints and implementation ledger remain useful historical records; their old “remaining work” list is superseded by the status table here.
 
@@ -179,7 +179,7 @@ Visual browser verification of this expansion was blocked by automatic browser r
 
 ## Native dependency issues that must not be hidden
 
-The initial native audit reported 22 entries. Updating the UUID dependency through a pinned CommonJS-compatible override removed the seven moderate entries, and the bundle still exports. Fifteen high entries remain in dependency chains rooted in currently unpatched `braces` recursive-pattern handling and `node-forge` RSA signature verification. These are fifteen dependency entries, not fifteen independent new CareNest vulnerabilities.
+The initial native audit reported 22 entries. Updating the UUID dependency through a pinned CommonJS-compatible override removed the seven moderate entries, and the bundle still exports. Fifteen high entries remain in dependency chains rooted in currently unpatched `braces` recursive-pattern handling and `node-forge` RSA signature verification. These are fifteen dependency entries, not fifteen independent new Mend vulnerabilities.
 
 The development server is localhost-only and OTA updates/signing are disabled in this prototype. These reduce exposed usage; they do not constitute an upstream fix. Do not run a blind forced downgrade to obsolete Expo/React Native releases merely because the audit proposes it. Treat native production release as blocked until a reviewed patched dependency set or separately tested mitigation is available.
 
@@ -198,4 +198,4 @@ Primary references: [braces advisory](https://github.com/advisories/GHSA-vfj7-8c
 
 These are explicit remaining requirements. A setup page, mock API response, successful build or manual checkbox is not evidence that the real-world requirement has been completed.
 
-Account setup update: the authenticated Zoom profile matched the supplied owner email. Its Marketplace agreement was accepted with explicit owner authorization; the separate API license was not accepted. No Zoom developer credentials or CareNest Zoom call were configured. The user then chose LiveKit, so Zoom API setup was retired. Local LiveKit is running and two synthetic participants connected successfully; see the superseding LiveKit document above. Google account credentials and other partner registrations remain outstanding. The owner email remains in private local storage and the MFA administrator setup interface; the supplied full birth date has not been persisted or published.
+Account setup update: the authenticated Zoom profile matched the supplied owner email. Its Marketplace agreement was accepted with explicit owner authorization; the separate API license was not accepted. No Zoom developer credentials or Mend Zoom call were configured. The user then chose LiveKit, so Zoom API setup was retired. Local LiveKit is running and two synthetic participants connected successfully; see the superseding LiveKit document above. Google account credentials and other partner registrations remain outstanding. The owner email remains in private local storage and the MFA administrator setup interface; the supplied full birth date has not been persisted or published.

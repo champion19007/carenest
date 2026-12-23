@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-9 October 2026. CareNest was exercised locally using synthetic patient/doctor accounts and Cashfree sandbox. The browser walkthrough used the actual Next.js production build, local database, server actions, payment endpoints and Cashfree hosted checkout. No browser payment success response was forged. The Cashfree simulator, explicitly labelled as making no actual debit, completed a ₹100 test-card payment.
+9 October 2026. Mend was exercised locally using synthetic patient/doctor accounts and Cashfree sandbox. The browser walkthrough used the actual Next.js production build, local database, server actions, payment endpoints and Cashfree hosted checkout. No browser payment success response was forged. The Cashfree simulator, explicitly labelled as making no actual debit, completed a ₹100 test-card payment.
 
 This is an agent-led walkthrough and automated QA, **not a study with real patients or doctors**. Native app type checking and backend tests were run; Android/iOS device execution and hardware/camera/network behavior were not tested in this session.
 
@@ -35,7 +35,7 @@ Money scenarios include failed/pending payments, duplicate checkout/webhook reco
 | Admin and doctor routes from patient session | Redirected to their required authentication/access gates. |
 | Browser application errors | None recorded in the completed patient/doctor flows. |
 
-Cashfree exposes a separate sandbox bank-simulator popup. Both the successful and failed-payment flows were completed against its actual sandbox. An earlier interrupted failed-payment attempt was not counted; the later completed test selected FAILED and the insufficient-funds reason, submitted the simulator, and verified the provider outcome through CareNest's owned payment-status action. The interrupted/expired browser flow was also separately observed.
+Cashfree exposes a separate sandbox bank-simulator popup. Both the successful and failed-payment flows were completed against its actual sandbox. An earlier interrupted failed-payment attempt was not counted; the later completed test selected FAILED and the insufficient-funds reason, submitted the simulator, and verified the provider outcome through Mend's owned payment-status action. The interrupted/expired browser flow was also separately observed.
 
 The synthetic doctor was started within the existing permitted consultation-start window and marked attended solely to test completion behavior. This is a simulated clinical visit, not a claim that medical care occurred.
 
@@ -67,7 +67,7 @@ Required next steps:
 5. Run the native app on Android/iOS hardware, testing browser handoff, same-account sign-in, backgrounding, network interruption and returning to refresh payment status. The native device token must never appear in a checkout URL.
 6. Validate actual WhatsApp/SMS delivery separately with the configured provider and opted-in test phone; the login used here was explicitly a local demo code.
 
-The previously agreed CareNest marketplace fee/clinic waiver and recurring clinic subscriptions remain separate commercial work. This change preserves consultation invoice amounts and does not claim a profitable pricing model or production readiness.
+The previously agreed Mend marketplace fee/clinic waiver and recurring clinic subscriptions remain separate commercial work. This change preserves consultation invoice amounts and does not claim a profitable pricing model or production readiness.
 
 ## Saved browser evidence
 

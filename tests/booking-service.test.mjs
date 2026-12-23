@@ -71,3 +71,25 @@ test('actual booking service enforces ownership, atomicity, stale reservations a
     })
   } finally { await db.close() }
 })
+
+test('booking the soonest opening works at once, and an overlapping start is refused', async () => {
+  process.env.AUTH_SECRET = 'local-service-test-secret-'.repeat(3)
+  const db = await freshDb(), load = loadServices(db), service = load('lib/domain/bookings.ts'), slots = load('lib/db/slots.ts')
+  try {
+    await addUser(db,'one','9000000001'); await addUser(db,'two','9000000002'); await addUser(db,'clinician','9000000003','doctor')
+    await db.query("UPDATE patient.users SET kyc_level='verified' WHERE id='clinician'")
+    await addDoctor(db,'doctor')
+    await db.query("UPDATE provider.doctors SET user_id='clinician',verified_at=now() WHERE id='doctor'")
+    for (let day=0;day<7;day++) await db.query("INSERT INTO provider.schedule_rules(id,doctor_id,weekday,start_minute,end_minute,duration_minutes) VALUES($1,'doctor',$2,0,1440,20)",['r'+day,day])
+    await slots.ensureSlots('doctor')
+    const [first,next] = await slots.openSlots('doctor',14)
+    const request = (actorId,slotId) => service.requestAppointment({actorId,doctorId:'doctor',slotId,mode:'clinic',idempotencyKey:'instant-request-'+actorId,consent:true})
+    /* Midnight splits two visits, so allow for a run just before it. */
+    assert.ok(Date.parse(first.slot_start)-Date.now() < 31*60_000)
+    const booked = await request('one',first.slot_id)
+    await assert.rejects(request('two',next.slot_id),e=>e.code==='OVERLAP')
+    assert.equal((await service.respondAppointment({actorId:'clinician',bookingId:booked.id,decision:'confirmed'})).status,'confirmed')
+    const after = (await slots.openSlots('doctor',14))[0]
+    assert.ok(Date.parse(after.slot_start) >= Date.parse(first.slot_end))
+  } finally { await db.close() }
+})

@@ -1,4 +1,4 @@
-# CareNest local native patient app
+# Mend local native patient app
 
 This is a native Expo implementation, not a published mobile product. The website remains the full clinic/partner interface. This patient app pairs with a signed-in website account, reads real appointments/pets/records and submits encrypted appointment/cancellation intents. A pending intent is never shown as a confirmed booking.
 
@@ -13,4 +13,4 @@ Revoke a device from `/account/mobile`. Server access expires after seven days. 
 Official references: [Expo SQLCipher configuration](https://docs.expo.dev/versions/v57.0.0/sdk/sqlite/), [SecureStore](https://docs.expo.dev/versions/v57.0.0/sdk/securestore/), [local native builds](https://docs.expo.dev/guides/local-app-development/).
 # Appointment checkout
 
-New synced bookings hold a published time for up to ten minutes and require Cashfree sandbox payment. Home shows an awaiting-payment visit with **Pay and schedule in browser**. The browser must be signed in to the same CareNest account; after payment, refresh the native app. Device tokens are never passed through checkout URLs. No real money moves in this MVP. Offline requests do not reserve a time until synced.
+New synced bookings hold a published time for up to ten minutes and require Cashfree sandbox payment. Home shows an awaiting-payment visit with **Pay and schedule in browser**. The browser must be signed in to the same Mend account; after payment, refresh the native app. Device tokens are never passed through checkout URLs. No real money moves in this MVP. Offline requests do not reserve a time until synced.

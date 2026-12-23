@@ -1,0 +1,21 @@
+/* /home-care: three services as rows, then how a request works and questions. */
+.hc-service { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem 1.25rem; padding-block: 1.5rem; }
+.hc-service > img { width: 100%; aspect-ratio: 1; border-radius: var(--radius-lg); background: var(--unavailable); object-fit: cover; }
+.hc-service h3 { font-size: 1.25rem; }
+.hc-service p { max-width: 52ch; margin-top: .35rem; }
+.hc-actions { display: flex; flex-wrap: wrap; gap: .6rem; grid-column: 1 / -1; }
+.hc-actions > * { flex: 1 1 auto; }
+@media (min-width: 900px) {
+  .hc-service { grid-template-columns: 11rem minmax(0, 1fr) 13rem; gap: 1.75rem; align-items: center; }
+  .hc-service > img { aspect-ratio: 4 / 3; }
+  .hc-actions { flex-direction: column; grid-column: auto; }
+}
+
+/* Questions that open in place. Shared with the help centre. */
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding-block: .75rem; font-weight: 500; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; flex: none; font-size: 1.5rem; font-weight: 400; line-height: 1; }
+.faq details[open] > summary::after { content: '\2212'; }
+.faq summary:hover { text-decoration: underline; }
+.faq summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.faq details > p { max-width: 68ch; padding-bottom: 1.25rem; color: var(--muted-foreground); }

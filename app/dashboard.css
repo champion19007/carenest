@@ -1,0 +1,91 @@
+/* ===========================================================================
+   Clinic overview dashboard: what needs doing now, the figures, the week, the
+   calendar, then recent visits. Flat and ruled rather than carded; --open marks
+   the days with visits.
+   ========================================================================= */
+
+.dash { display: flex; flex-direction: column; gap: 2.5rem; font-size: 1rem; }
+.dash h2 { margin: 0; font-size: 1.25rem; }
+.dash-date { color: var(--muted-foreground); font-size: 1rem; }
+
+/* --- header -------------------------------------------------------------- */
+.dash-hello { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; }
+.dash-hello > div { flex: 1 1 20rem; min-width: 0; }
+.dash-hello h1 { margin: .25rem 0 0; font-size: clamp(1.75rem, 4vw, 2.25rem); line-height: 1.2; overflow-wrap: anywhere; }
+.dash-next { max-width: 42rem; margin-top: .5rem; font-size: 1.125rem; line-height: 1.5; overflow-wrap: anywhere; }
+@media (max-width: 639px) { .dash-hello .care-button { width: 100%; } }
+
+/* --- the week beside the counts ------------------------------------------ */
+.dash-now { display: grid; gap: 2rem 3rem; }
+@media (min-width: 72rem) { .dash-now { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } }
+.dash-now > section { min-width: 0; }
+.dash-counts { margin-top: 1rem; border-top: 1px solid var(--border); }
+.dash-counts a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding: .5rem .25rem; border-bottom: 1px solid var(--border); transition: background-color var(--t-control) var(--ease); }
+.dash-counts a:hover { background: var(--soft); }
+.dash-counts a:hover > span { text-decoration: underline; }
+.dash-counts span { min-width: 0; overflow-wrap: anywhere; }
+.dash-counts small { margin-left: .5rem; color: var(--muted-foreground); font-size: .875rem; }
+.dash-counts strong { font-size: 1.125rem; font-weight: 600; }
+
+/* --- next seven days ----------------------------------------------------- */
+.week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; margin-top: 1rem; }
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 6rem;
+  padding: .75rem .25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--unavailable);
+  color: var(--unavailable-foreground);
+  font-size: .875rem;
+  line-height: 1.4;
+  text-align: center;
+  transition: border-color var(--t-control) var(--ease);
+}
+.week-day strong { margin-top: auto; font-size: 1rem; font-weight: 400; }
+.week-day[data-busy='true'] { background: var(--open); color: var(--open-foreground); }
+.week-day[data-busy='true'] strong { font-weight: 600; }
+.week-day:hover { border-color: var(--foreground); }
+.week-day[aria-pressed='true'] { border-color: var(--foreground); box-shadow: inset 0 0 0 1px var(--foreground); }
+/* On the highlight the outline takes the highlight's own ink, which stays dark
+   when the page ink turns light. */
+.week-day[data-busy='true'][aria-pressed='true'] { border-color: var(--open-foreground); box-shadow: inset 0 0 0 1px var(--open-foreground); }
+@media (max-width: 639px) {
+  .week-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .week-day { min-height: 5.25rem; padding-block: .5rem; }
+  .week-day strong { font-size: .875rem; }
+}
+.week-detail { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-top: .75rem; }
+
+/* --- recent visits ------------------------------------------------------- */
+.dash-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: 1rem; }
+.dash-bar h2 { margin-right: auto; }
+.dash-table-wrap { overflow-x: auto; border-block: 1px solid var(--border); }
+.dash-table-wrap:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.dash-table { width: 100%; border-collapse: collapse; }
+.dash-table th { padding: .75rem; color: var(--muted-foreground); font-size: .875rem; font-weight: 400; text-align: left; white-space: nowrap; }
+.dash-table td { padding: .5rem .75rem; border-top: 1px solid var(--border); }
+.dash-person { display: flex; align-items: center; min-width: 9rem; min-height: 2.75rem; font-weight: 600; overflow-wrap: anywhere; }
+.dash-person:hover { text-decoration: underline; }
+.dash-lost { color: var(--warning); }
+
+/* --- clinic setup --- */
+.setup { padding: 1.25rem 1.5rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
+.setup-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
+.setup-head p { color: var(--muted-foreground); }
+.setup progress { display: block; width: 100%; height: .5rem; margin: .85rem 0 .5rem; border: 0; border-radius: 99px; overflow: hidden; background: var(--unavailable); accent-color: var(--primary); appearance: none; }
+.setup progress::-webkit-progress-bar { background: var(--unavailable); }
+.setup progress::-webkit-progress-value { background: var(--primary); }
+.setup progress::-moz-progress-bar { background: var(--primary); }
+.setup ul { display: grid; gap: 0 2.5rem; }
+.setup li > * { display: flex; align-items: center; gap: .85rem; min-height: 3.75rem; padding: .5rem 0; }
+.setup li svg, .setup li i { flex: none; width: 1.25rem; height: 1.25rem; }
+.setup li svg { color: var(--primary); }
+.setup li i { border: 2px solid var(--input); border-radius: 50%; }
+.setup li strong { display: block; font-weight: 500; }
+.setup li small { display: block; color: var(--muted-foreground); font-size: .875rem; }
+.setup li a:hover strong { text-decoration: underline; }
+.setup-done { color: var(--muted-foreground); }
+@media (min-width: 48rem) { .setup ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

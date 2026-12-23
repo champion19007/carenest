@@ -26,7 +26,7 @@ import {
 import { listLeadsWithEstimateFlag } from '@/lib/db/leads'
 import { LeadQueue } from '@/components/lead-queue'
 
-export const metadata = { title: 'Admin console · CareNest' }
+export const metadata = { title: 'Admin console · Mend' }
 export const dynamic = 'force-dynamic'
 
 export default async function AdminPage() {
@@ -62,7 +62,7 @@ export default async function AdminPage() {
   ]
 
   return (
-    <main className="min-h-screen bg-surface"><nav aria-label="Admin operations" className="care-container flex flex-wrap gap-4 py-4 text-sm">{[["/admin/workspace","Clinic workspace reviews"],["/admin/providers","Provider verification"],["/admin/partners","Partners & staff"],["/admin/operations","Worker & support"],["/admin/refunds","Refund operations"],["/admin/payouts","Doctor payouts"],["/admin/governance","Privacy & company"],["/admin/clinical","Clinical & pharmacy"],["/admin/setup","Integration setup"],["/admin/reconciliation","Legacy review"]].map(([href,label])=><Link key={href} href={href} className="min-h-11 text-primary">{label}</Link>)}</nav>
+    <main className="min-h-screen bg-surface"><nav aria-label="Admin operations" className="care-container flex flex-wrap gap-4 py-4 text-sm">{[["/admin/workspace","Clinic workspace reviews"],["/admin/providers","Provider verification"],["/admin/partners","Partners & staff"],["/admin/operations","Worker & support"],["/admin/home-care","Home-care requests"],["/admin/refunds","Refund operations"],["/admin/payouts","Doctor payouts"],["/admin/governance","Privacy & company"],["/admin/clinical","Clinical & pharmacy"],["/admin/setup","Integration setup"],["/admin/reconciliation","Legacy review"]].map(([href,label])=><Link key={href} href={href} className="min-h-11 text-primary">{label}</Link>)}</nav>
       <header className="border-b border-border bg-banner text-banner-foreground">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4 px-5 py-4 lg:px-8">
           <div className="flex items-center gap-4">
@@ -70,7 +70,7 @@ export default async function AdminPage() {
             <span className="text-sm font-semibold text-banner-muted">Admin · {admin.username}</span>
           </div>
           <div className="flex items-center gap-3">
-            <ThemeToggle compact />
+            <ThemeToggle />
             <form action={adminLogout}>
               <button
                 type="submit"
@@ -113,7 +113,7 @@ export default async function AdminPage() {
             {stats.map(({ Icon, label, value, source }) => (
               <div key={label} className="rounded-xl border border-border bg-background p-5">
                 <div className="flex items-center justify-between">
-                  <Icon className="size-5 text-accent" />
+                  <Icon className="size-5 text-primary" />
                   <span className="rounded bg-muted px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-muted-foreground">
                     {source}
                   </span>

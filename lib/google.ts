@@ -21,8 +21,8 @@ const ISSUERS = ['https://accounts.google.com', 'accounts.google.com']
 /* Fetched once and cached; jose refreshes it when Google rotates keys. */
 const jwks = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'))
 
-export const STATE_COOKIE = 'carenest_oauth_state'
-export const PKCE_COOKIE = 'carenest_oauth_verifier'
+export const STATE_COOKIE = 'mend_oauth_state'
+export const PKCE_COOKIE = 'mend_oauth_verifier'
 
 export function googleIsConfigured() {
   return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)
@@ -30,8 +30,14 @@ export function googleIsConfigured() {
 
 export function redirectUri(origin: string) {
   /* An explicit APP_URL wins: behind a proxy the request's own origin can be
-     the internal one, and Google matches this string exactly. */
-  const base = process.env.APP_URL?.replace(/\/$/, '') || origin
+     the internal one, and Google matches this string exactly.
+     Render sets RENDER_EXTERNAL_URL to the public https origin, so prefer it
+     over the request origin: without it a proxied request can yield
+     http://… and Google rejects the mismatch. Unset off Render, so local
+     development still uses the request origin. */
+  const base = process.env.APP_URL?.replace(/\/$/, '')
+    || process.env.RENDER_EXTERNAL_URL?.replace(/\/$/, '')
+    || origin
   return `${base}/api/auth/google/callback`
 }
 

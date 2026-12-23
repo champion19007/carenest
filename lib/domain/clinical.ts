@@ -100,8 +100,8 @@ export async function patientRecords(actorId:string,options:{recordId?:string;al
   await ensureSchema()
   return getDb().transaction(async tx=>{
     await requireActor(tx,actorId)
-    const rows=await tx.query<{id:string;collection:string;body:Record<string,unknown>;created_at:string;encounter_id:string}>(
-      `SELECT d.id,d.collection,d.body,d.created_at,d.encounter_id FROM documents d JOIN clinic.encounters e ON e.id=d.encounter_id
+    const rows=await tx.query<{id:string;collection:string;body:Record<string,unknown>;created_at:string;encounter_id:string;supersedes:string|null}>(
+      `SELECT d.id,d.collection,d.body,d.created_at,d.encounter_id,d.supersedes FROM documents d JOIN clinic.encounters e ON e.id=d.encounter_id
        WHERE (d.owner_id=$1 OR (d.owner_id IS NULL AND e.clinic_person_id IS NOT NULL)) AND e.patient_user_id=$1 AND d.collection IN ('prescriptions','chart_notes') AND ($2::text IS NULL OR d.id=$2) ORDER BY d.created_at DESC ${options.all?'':'LIMIT 200'}`,[actorId,options.recordId??null])
     await audit(tx,actorId,actorId,'clinical:read-own-records')
     return rows.map(r=>({...r,body:decodeRecord(r.id,r.body)}))

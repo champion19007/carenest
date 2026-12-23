@@ -15,7 +15,7 @@ test('Sentry export is an allowlist even for nested clinical, request or SDK pay
  const event={event_id:'a'.repeat(32),timestamp:1234,user:{email:'private@example.test',ip_address:'127.0.0.1'},request:{url:'https://host/consult/patient?token=secret',data:{diagnosis:'Private symptom'}},breadcrumbs:[{message:'private'}],contexts:{clinical:{notes:'private'}},extra:{password:'private'},transaction:'/doctor/private-name',message:'Private symptom',exception:{values:[{type:'TypeError',value:'Private symptom',stacktrace:{frames:[{filename:'/private/patient-name/report.js',function:'Private patient',context_line:'private-secret',lineno:12,colno:5,in_app:true}]}}]}}
  const safe=safeMonitoringEvent(event),text=JSON.stringify(safe)
  for(const value of ['private','patient-name','Private symptom','secret','127.0.0.1'])assert.equal(text.includes(value),false)
- assert.equal(safe.exception.values[0].type,'TypeError');assert.equal(safe.exception.values[0].stacktrace.frames[0].lineno,12);assert.equal(safe.message,'CareNest runtime error');assert.equal(safe.user,undefined);assert.equal(safe.request,undefined)
+ assert.equal(safe.exception.values[0].type,'TypeError');assert.equal(safe.exception.values[0].stacktrace.frames[0].lineno,12);assert.equal(safe.message,'Mend runtime error');assert.equal(safe.user,undefined);assert.equal(safe.request,undefined)
  const evil={get exception(){throw new Error('Private')}};assert.doesNotThrow(()=>safeMonitoringEvent(evil))
 })
 test('monitoring cannot redirect telemetry to an arbitrary endpoint or query-bearing DSN',()=>{

@@ -8,24 +8,24 @@ Updated 9 October 2026. This replaces the active Razorpay integration. Earlier R
 
 Click **Switch to Test**, then **Payment Gateway → Try Test Environment**. Start with consultation checkout. Do not select Payouts as a substitute for Payment Gateway or Easy Split.
 
-| Product | CareNest purpose | MVP decision |
+| Product | Mend purpose | MVP decision |
 | --- | --- | --- |
 | Payment Gateway | One payment for a confirmed consultation, lab or pharmacy invoice | Implemented for sandbox; requires your test credentials |
-| Easy Split | Assign the clinic's consultation share and CareNest's service share to separate settlement recipients | Next phase after checkout/refund validation; not activated or implemented yet |
+| Easy Split | Assign the clinic's consultation share and Mend's service share to separate settlement recipients | Next phase after checkout/refund validation; not activated or implemented yet |
 | Subscriptions | Recurring monthly clinic software charges | Next phase once clinic plans and cancellation rules are ready; not activated or implemented yet |
 | Payouts | Separate outbound transfer product | Not needed for the first checkout test |
 
 Cashfree requires contacting your account manager to enable Easy Split. It supports vendor onboarding, order-level splits and refund adjustments. Obtain the actual account-specific pricing and settlement terms before choosing it; this integration does not assert that split transactions are cheaper. [Cashfree Easy Split](https://www.cashfree.com/docs/payments/split/overview).
 
-Subscriptions collect recurring charges through a customer-authorized mandate. Use monthly subscriptions for clinics purchasing CareNest software. Keep ordinary patient consultations as individual purchases. [Cashfree Subscriptions](https://www.cashfree.com/docs/payments/subscription/introduction).
+Subscriptions collect recurring charges through a customer-authorized mandate. Use monthly subscriptions for clinics purchasing Mend software. Keep ordinary patient consultations as individual purchases. [Cashfree Subscriptions](https://www.cashfree.com/docs/payments/subscription/introduction).
 
 ## Your fee policy to carry into the next phase
 
-- A subscribed clinic's own bookings waive the ₹50 CareNest service fee.
-- CareNest marketplace bookings retain the ₹50 service fee before applicable tax.
+- A subscribed clinic's own bookings waive the ₹50 Mend service fee.
+- Mend marketplace bookings retain the ₹50 service fee before applicable tax.
 - The clinic's monthly software invoice is separate from the patient's consultation invoice.
 - A split payment allocates the collected total; it does not increase that total or establish the tax treatment.
-- Store doctor fee, CareNest fee, tax and booking attribution as immutable server-calculated invoice lines. Do not accept a client-supplied `source=clinic` as proof for a fee waiver.
+- Store doctor fee, Mend fee, tax and booking attribution as immutable server-calculated invoice lines. Do not accept a client-supplied `source=clinic` as proof for a fee waiver.
 - Map each clinic to a verified Cashfree vendor; record settlement status separately from payment success. Apply refunds to the original allocation and reconcile deductions against provider statements.
 
 These fee-waiver and commercial-plan rules are approved product requirements; they are **not yet active in booking prices**. This change switches the payment provider for existing invoice totals without inventing a new fee or enabling transfers to doctors.

@@ -44,7 +44,7 @@ For the first local demo, use the active sandbox conversation window. After send
 
 Record the real window timing; running this command does not itself message the sandbox or extend Meta's window. If the window expires, message the sandbox again and update the expiry. The app permits free-form OTP/update messages only while this local declared window is valid, for the single configured test phone. Provider acceptance still depends on actual sandbox membership/window rules.
 
-5. Restart CareNest. **WhatsApp** becomes available on the sign-in form when the sandbox is configured. Choose it and enter the same joined number. The real OTP is sent to WhatsApp and never echoed to the browser. The OTP is single-use, expires in five minutes and permits at most five wrong guesses. Resend has a sixty-second cooldown and the existing abuse budgets.
+5. Restart Mend. **WhatsApp** becomes available on the sign-in form when the sandbox is configured. Choose it and enter the same joined number. The real OTP is sent to WhatsApp and never echoed to the browser. The OTP is single-use, expires in five minutes and permits at most five wrong guesses. Resend has a sixty-second cooldown and the existing abuse budgets.
 6. Sign in, open **Your updates**, enable **WhatsApp updates on my joined test phone**, and save. Press **Send WhatsApp test update**. The worker sends the generic account message. Appointment changes, payment capture/refund and pet reminders also use this opt-in path. Message text omits diagnoses, prescriptions and other clinical detail.
 7. Press **Check phone delivery** to fetch the real Twilio receipt. Accepted/sent is not the same as delivered/read. A failed or unknown outcome remains visible and is not blindly resent.
 
@@ -53,9 +53,9 @@ Record the real window timing; running this command does not itself message the 
 [Twilio's template documentation](https://www.twilio.com/docs/whatsapp/tutorial/send-whatsapp-notification-messages-templates) requires approved content for relevant business-initiated messaging. Sandbox accounts have specific preapproved/testing templates; arbitrary templates are not automatically available. Save an actual approved `HX...` template ID only after checking its variable contract:
 
 ```dotenv
-# OTP template variable 1 = CareNest; variable 2 = six-digit code
+# OTP template variable 1 = Mend; variable 2 = six-digit code
 WHATSAPP_OTP_CONTENT_SID=approved_otp_content_sid
-# Update template variable 1 = CareNest; variable 2 = generic account-update text
+# Update template variable 1 = Mend; variable 2 = generic account-update text
 WHATSAPP_UPDATE_CONTENT_SID=approved_update_content_sid
 ```
 

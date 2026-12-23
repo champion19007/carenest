@@ -1,4 +1,4 @@
-# CareNest: Twilio OTP, Meta WhatsApp and Gmail demo
+# Mend: Twilio OTP, Meta WhatsApp and Gmail demo
 
 Updated 10 October 2026. This supersedes the Fast2SMS transport selection for the current local demo. Fast2SMS remains available as an explicitly selected alternative.
 
@@ -13,7 +13,7 @@ All credentials are stored in ignored `.env.local`, never in source, browser cod
 
 ## Templates actually submitted
 
-CareNest templates were submitted through the API to the user's test WABA. The latest inspection found:
+Mend templates were submitted through the API to the user's test WABA. The latest inspection found:
 
 | Purpose | Template | Language | Category | Status at inspection |
 | --- | --- | --- | --- | --- |
@@ -22,28 +22,28 @@ CareNest templates were submitted through the API to the user's test WABA. The l
 | Payment, refund and doctor payout receipt | `carenest_transaction_receipt_v1` | `en` | UTILITY | PENDING |
 | Optional account test update | `carenest_account_update_v1` | `en` | MARKETING, assigned by Meta | PENDING |
 
-The optional generic account test was reclassified by Meta. CareNest deliberately accepts **approved Utility templates only** for these updates, so that test button cannot send this Marketing template. Use an actual sandbox payment after the transaction template is approved to test the receipt flow. Approval cannot be invented or bypassed with `hello_world` or the grocery sample templates. Existing Avyora templates were left unchanged.
+The optional generic account test was reclassified by Meta. Mend deliberately accepts **approved Utility templates only** for these updates, so that test button cannot send this Marketing template. Use an actual sandbox payment after the transaction template is approved to test the receipt flow. Approval cannot be invented or bypassed with `hello_world` or the grocery sample templates. Existing Avyora templates were left unchanged.
 
-Appointment templates contain five body variables in this order: doctor, full date, start/end time in IST, current appointment status plus visit type, authenticated CareNest link. The transaction template contains four: verified transaction status, exact amount with currency, transaction reference, billing link. Messages contain no diagnosis, prescription, bank account or card details.
+Appointment templates contain five body variables in this order: doctor, full date, start/end time in IST, current appointment status plus visit type, authenticated Mend link. The transaction template contains four: verified transaction status, exact amount with currency, transaction reference, billing link. Messages contain no diagnosis, prescription, bank account or card details.
 
 The app checks the template's name, language, APPROVED status, UTILITY category and variable count with Meta **before sending or spending the local message allowance**. Changing a configured name does not establish approval. Templates are checked again at send time; no restart is required solely because Meta approves an existing configured template.
 
 ## What you need to do now
 
-1. In WhatsApp Manager → Message templates → Manage templates, inspect the three CareNest Utility templates. Wait for APPROVED, or address Meta's stated rejection. Their exact names are already saved locally.
+1. In WhatsApp Manager → Message templates → Manage templates, inspect the three Mend Utility templates. Wait for APPROVED, or address Meta's stated rejection. Their exact names are already saved locally.
 2. Keep the test recipient added to Meta's API setup. You confirmed this was done. Local WhatsApp updates are restricted to that recipient, while OTP requests use the phone entered at sign-up/sign-in.
 3. In Twilio, keep the trial recipient verified and allow India in Verify Geo Permissions. Successful credential authentication does not prove SMS delivery or available trial credit. Trial restrictions still apply.
-4. Sign into the local CareNest account with SMS. Request once and enter the received code on the site. Do not send the OTP in chat. The demo allows **two provider send attempts per rolling 24 hours across this app**, with a 60-second resend cooldown plus per-phone/network limits. Failed or uncertain sends count as attempts.
+4. Sign into the local Mend account with SMS. Request once and enter the received code on the site. Do not send the OTP in chat. The demo allows **two provider send attempts per rolling 24 hours across this app**, with a 60-second resend cooldown plus per-phone/network limits. Failed or uncertain sends count as attempts.
 5. From Your updates, connect Google to that same phone account. Enable Email booking updates, WhatsApp updates and reminders, then save. Google sign-in on a separate account does not automatically merge it with an existing phone account.
 6. Once Meta approves the transaction and appointment templates, choose an available appointment date/time and complete Cashfree **sandbox** checkout. Confirm the visit is scheduled only after payment verification, then check the linked Gmail inbox and test WhatsApp phone. Check Spam as well.
-7. Keep CareNest and its worker running through the reminder time. The reminder is due ten minutes before the appointment, and skips cancelled, started, past or rescheduled visits. A sleeping or stopped laptop cannot deliver reminders on time.
+7. Keep Mend and its worker running through the reminder time. The reminder is due ten minutes before the appointment, and skips cancelled, started, past or rescheduled visits. A sleeping or stopped laptop cannot deliver reminders on time.
 8. Test a sandbox refund and a completed consultation's payout separately. Payouts still require a verified doctor's test beneficiary and working Cashfree Payouts authorization. This messaging change does not create a beneficiary or resolve an IP whitelist problem.
 
 Local links include `localhost:3000`, which refers to the device opening the link. On a separate phone, the local laptop app needs a properly configured HTTPS/LAN test address; a localhost link cannot reach it. Phone OTP and message receipt themselves do not require exposing the app publicly.
 
 ## Delivery and failure behavior
 
-- Provider OTPs are not stored or displayed by CareNest. A durable intent binds the verification SID to the phone, account, service and five-minute local expiry. Five wrong guesses exhaust it. Only Twilio's matching approved and valid response permits login, once. Concurrent checks and old in-flight responses cannot consume a newer request.
+- Provider OTPs are not stored or displayed by Mend. A durable intent binds the verification SID to the phone, account, service and five-minute local expiry. Five wrong guesses exhaust it. Only Twilio's matching approved and valid response permits login, once. Concurrent checks and old in-flight responses cannot consume a newer request.
 - Transaction amounts and references come from server-owned payment, refund or payout records. Excess/late captures are labelled as received with refund review required, rather than appointment confirmation. A partial refund displays the refund amount, not the original invoice total.
 - Email and WhatsApp run independently. A Meta setup/approval failure does not prevent the Gmail attempt, and a Gmail failure does not suppress WhatsApp.
 - Accepted messages are deduplicated per event and channel. Uncertain sends are retained for review instead of being automatically sent and charged again. A provider switch cannot blindly resend a recorded older WhatsApp attempt.

@@ -1,10 +1,10 @@
-# CareNest messaging QA — 10 October 2026
+# Mend messaging QA — 10 October 2026
 
 ## Result
 
 Twilio Verify SMS OTP is selected and a real signup request was accepted by Twilio. The user confirmed that the SMS arrived on the configured test phone. The actual OTP is excluded from source, reports and screenshots. Physical receipt is verified; entering that OTP to complete a live login was not automated.
 
-Direct Meta WhatsApp and Gmail transaction/appointment delivery are implemented independently. Gmail SMTP authenticated successfully without sending a test email. The three submitted CareNest Utility templates remain **PENDING** at the final API inspection. No CareNest payment or appointment WhatsApp delivery is claimed while approval is pending.
+Direct Meta WhatsApp and Gmail transaction/appointment delivery are implemented independently. Gmail SMTP authenticated successfully without sending a test email. The three submitted Mend Utility templates remain **PENDING** at the final API inspection. No Mend payment or appointment WhatsApp delivery is claimed while approval is pending.
 
 ## Completed checks
 
@@ -40,12 +40,12 @@ The complete test log is retained privately at `.data/twilio-meta-full-tests.log
 ## Remaining live acceptance work
 
 1. Wait for Meta approval of `carenest_appointment_update_v1`, `carenest_appointment_reminder_v1` and `carenest_transaction_receipt_v1` in `en`.
-2. Connect Google to the same CareNest phone account, enable email and WhatsApp updates plus reminders, and save preferences.
+2. Connect Google to the same Mend phone account, enable email and WhatsApp updates plus reminders, and save preferences.
 3. Complete a Cashfree sandbox appointment payment and check the receiving Gmail inbox and test WhatsApp phone. Verify the payment receipt, scheduled appointment and ten-minute reminder. Keep the app/worker awake.
 4. Test a sandbox refund and completed-consultation doctor payout with a verified test beneficiary and working Payouts authorization. This change does not resolve the earlier Cashfree payout account/IP setup issue or prove a real doctor credit.
 
 Meta classified the optional `carenest_account_update_v1` as Marketing. It remains blocked by the Utility-only contract, and its generic test button is hidden. A real sandbox receipt is the appropriate transaction test once Utility approval is available.
 
-The earlier direct email test was rejected by automatic approval review and was not retried through another route. Actual inbox receipt remains unverified; the owner can use CareNest's email-test button. SMTP authentication alone is not email delivery evidence.
+The earlier direct email test was rejected by automatic approval review and was not retried through another route. Actual inbox receipt remains unverified; the owner can use Mend's email-test button. SMTP authentication alone is not email delivery evidence.
 
 See [current demo setup](TWILIO_VERIFY_META_WHATSAPP_GMAIL_DEMO.md) and [owner MVP checklist](YOUR_MVP_ACTION_CHECKLIST.md) for the remaining account and launch tasks.

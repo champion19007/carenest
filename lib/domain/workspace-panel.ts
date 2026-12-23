@@ -1,6 +1,7 @@
 import 'server-only'
 import {clinicEncounters,readEncounter} from './clinical'
 import {clinicContacts} from './workspace-patients'
+import {latestHistory} from '@/lib/practice-setup'
 import {istDate} from '@/lib/practice-calendar'
 import {workspaceTransaction,workspaceAudit} from './workspace-access'
 type Scheduled={id:string;person_id:string;starts_at:string;ends_at:string;state:string;revision:number}
@@ -16,5 +17,7 @@ export async function workspacePatients(actorId:string,raw:{view?:string;q?:stri
  if(view==='today')for(const p of patients){const visit=p.visits.find(e=>istDate(e.starts_at)===today);p.latestState=visit?(visit.status.toLowerCase()==='attended'?'ATTENDED':visit.started?'IN_PROGRESS':visit.checked_in_at?'ARRIVED':visit.status.toUpperCase()):'SCHEDULED'}
  const selected=matched??null,active=selected?.visits.find(e=>e.id===raw.encounter)??selected?.visits[0]??null
  const chart=active?await readEncounter(actorId,active.id):null
- return {view,q,patients,selected,active,chart,counts:{today:all.filter(todayPatient).length,recent:Math.min(100,all.length),all:all.length}}
+ /* ponytail: reads the last 10 visits one by one, so each read keeps its access check and audit entry. */
+ const past=[];for(const v of selected?.visits.slice(0,10)??[])past.push(...(v.id===active?.id?chart!:await readEncounter(actorId,v.id)).records)
+ return {history:latestHistory(past),view,q,patients,selected,active,chart,counts:{today:all.filter(todayPatient).length,recent:Math.min(100,all.length),all:all.length}}
 }

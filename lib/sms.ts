@@ -225,7 +225,7 @@ async function sendViaTwilio(phone: string, code: string): Promise<SmsResult> {
         body: new URLSearchParams({
           To: `+91${phone}`,
           From: from,
-          Body: `${code} is your CareNest verification code. It expires in 5 minutes. Do not share it with anyone.`,
+          Body: `${code} is your Mend verification code. It expires in 5 minutes. Do not share it with anyone.`,
         }),
       },
     )

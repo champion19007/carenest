@@ -19,7 +19,7 @@ export async function requestEmailTest(_s:MessageState):Promise<MessageState>{
   if(!emailConfigured())return {error:'The email sender is not configured yet.'}
   const limit=await consumeLimits([{bucket:'email-test',key:user.id,limit:2,seconds:3600}]);if(!limit.allowed)return {error:'Please wait before sending another email test.'}
   await emit({kind:'account.email_test_requested',subjectId:user.id,payload:{userId:user.id},eventKey:'email-test:'+randomUUID()})
-  revalidatePath('/account/notifications');return {notice:'Test email queued. Keep CareNest running and check your inbox.'}
+  revalidatePath('/account/notifications');return {notice:'Test email queued. Keep Mend running and check your inbox.'}
  }catch(error){if(error instanceof DomainError)return {error:error.message};throw error}
 }
 export async function setNotificationPreferences(_s:MessageState,f:FormData):Promise<MessageState>{const u=await requireUser('/account/notifications');try{await saveNotificationPreferences(u.id,f.get('email')==='on',f.get('sms')==='on',f.get('reminders')==='on',f.get('whatsapp')==='on');revalidatePath('/account/notifications');return {notice:'Preferences saved. SMS and WhatsApp updates need configured delivery and your opt-in.'}}catch(e){if(e instanceof DomainError)return {error:e.message};throw e}}

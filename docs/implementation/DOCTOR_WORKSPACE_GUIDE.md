@@ -1,10 +1,10 @@
 # Doctor workspace implementation and pilot checklist
 
-The supplied patient-view and calendar videos and all 80 screenshots informed this workspace. CareNest uses its own branding, copy and components. No screenshot assets, private reference contacts or third-party logos were copied into the application.
+The supplied patient-view and calendar videos and all 80 screenshots informed this workspace. Mend uses its own branding, copy and components. No screenshot assets, private reference contacts or third-party logos were copied into the application.
 
 ## Open the workspace locally
 
-1. Run `npm run start:local` from the CareNest directory after the build has completed. The local launcher applies pending migrations and starts the app and worker together on `http://localhost:3000`.
+1. Run `npm run start:local` from the Mend directory after the build has completed. The local launcher applies pending migrations and starts the app and worker together on `http://localhost:3000`.
 2. Sign in with an existing clinician account. Access requires an active user with the doctor role, verified professional status, an active provider profile and an active clinician/administrator membership in the linked clinic. Sample providers remain restricted to local demonstration workflows; publication controls from migration 14 are preserved.
 3. Open `/practice/calendar`. The left navigation opens the full workspace. An ordinary patient account cannot access patient charts or clinic administration.
 4. Publish clinic hours under Settings → Calendar & hours before reserving a future visit. Calendar display hours are separate from bookable hours.
@@ -46,7 +46,7 @@ Views are bounded for a pilot: up to 500 clinic contacts/catalogue/stock items/i
 2. Choose a budget and dates of at most 90 days. Use Cashfree Payment Gateway sandbox credentials on the server only.
 3. Fund the saved draft. A pending or ambiguous order must be checked/resumed rather than duplicated. The server verifies amount, currency and receipt evidence.
 4. Submit the funded campaign. An MFA-enrolled administrator checks clinician eligibility, public copy and matching funding evidence.
-5. Approved active campaigns can appear in the matching CareNest doctor/vet discovery page, clearly labelled as a sponsored sandbox pilot. Impressions/clicks are hashed and deduplicated by campaign, network and hourly bucket; they are approximate observations, not unique-person counts or paid-ad performance guarantees.
+5. Approved active campaigns can appear in the matching Mend doctor/vet discovery page, clearly labelled as a sponsored sandbox pilot. Impressions/clicks are hashed and deduplicated by campaign, network and hourly bucket; they are approximate observations, not unique-person counts or paid-ad performance guarantees.
 6. Pause removes publication. No external advertising is created. For a real commercial launch, decide fulfillment, charging/refund terms and provider activation before taking real marketing payments.
 
 ## Your remaining owner steps

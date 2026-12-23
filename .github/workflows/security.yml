@@ -9,7 +9,7 @@ permissions:
   security-events: write
 
 concurrency:
-  group: carenest-security-${{ github.ref }}
+  group: mend-security-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

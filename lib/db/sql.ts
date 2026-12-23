@@ -1,5 +1,6 @@
 import 'server-only'
 import { getDb, ensureSchema } from './client'
+import { OPEN_SLOT } from './open-slot'
 import { tokenHash,localMode } from '@/lib/secrets'
 import {hostedDemoBookingEnabled,hostedDemoVideoHostId} from '@/lib/demo-booking'
 import {livekitConfigured} from '@/lib/domain/livekit'
@@ -350,6 +351,7 @@ function normaliseDoctor(row: DoctorRow): DoctorRow {
     ...row,
     catalogue_only: row.is_demo&&!localMode()&&!hostedDemoBookingEnabled(),
     video:row.video&&(!row.is_demo||localMode()||Boolean(hostedDemoVideoHostId()&&livekitConfigured())),
+    home_visit:row.home_visit&&(!row.is_demo||localMode()),
     rating: Number(row.rating),
     reviews_count: Number(row.reviews_count),
     fee: Number(row.fee),
@@ -379,10 +381,12 @@ export type DoctorQuery = {
   limit?: number
   offset?: number
   species?: string
+  /** An IST calendar day (YYYY-MM-DD) with at least one bookable time. */
+  openOn?: string
 }
 
-export async function searchDoctors(query: DoctorQuery = {}): Promise<DoctorRow[]> {
-  const d = await db()
+/** The one definition of who matches a search, shared by the list, the total and the map. */
+function doctorFilter(query: DoctorQuery) {
   const where: string[] = [`status = 'ACTIVE'`]
   const params: unknown[] = []
   const p = (value: unknown) => {
@@ -407,13 +411,13 @@ export async function searchDoctors(query: DoctorQuery = {}): Promise<DoctorRow[
   if (query.maxExperience !== undefined) where.push(`experience <= ${p(query.maxExperience)}`)
   if (query.video) where.push('video = true')
   if (query.cashless) where.push('cashless = true')
-  if (query.homeVisit) where.push('home_visit = true')
+  if (query.homeVisit) where.push(`home_visit = true AND (NOT is_demo OR ${p(localMode())})`)
   if (query.femaleOnly) where.push(`gender = 'Female'`)
   if (query.species) where.push(`${p(query.species)} = ANY(supported_species)`)
 
   /* Languages are a comma-separated list; match any requested one. */
   if (query.languages?.length) {
-    where.push(`regexp_split_to_array(trim(languages), '\s*,\s*') && ${p(query.languages)}`)
+    where.push(`regexp_split_to_array(trim(languages), '\\s*,\\s*') && ${p(query.languages)}`)
   }
 
   /* Full-text, replacing the Elasticsearch index. */
@@ -423,6 +427,18 @@ export async function searchDoctors(query: DoctorQuery = {}): Promise<DoctorRow[
        @@ plainto_tsquery('english', ${p(query.text.trim())})`,
     )
   }
+
+  if (query.openOn) {
+    where.push(`EXISTS(SELECT 1 FROM provider.appointment_slots s WHERE s.doctor_id=provider.doctors.id AND ${OPEN_SLOT}
+      AND (s.slot_start AT TIME ZONE 'Asia/Kolkata')::date=${p(query.openOn)}::date)`)
+  }
+
+  return { where: where.join(' AND '), params, p }
+}
+
+export async function searchDoctors(query: DoctorQuery = {}): Promise<DoctorRow[]> {
+  const d = await db()
+  const { where, params, p } = doctorFilter(query)
 
   const order =
     query.sort === 'fee-low'
@@ -434,10 +450,38 @@ export async function searchDoctors(query: DoctorQuery = {}): Promise<DoctorRow[
           : 'rating DESC, experience DESC'
 
   const rows = await d.query<DoctorRow>(
-    `SELECT * FROM provider.doctors WHERE ${where.join(' AND ')} ORDER BY ${order}, id LIMIT ${p(Math.min(1000,Math.max(1,query.limit ?? 30)))} OFFSET ${p(Math.min(10000,Math.max(0,query.offset ?? 0)))}`,
+    `SELECT * FROM provider.doctors WHERE ${where} ORDER BY ${order}, id LIMIT ${p(Math.min(1000,Math.max(1,query.limit ?? 30)))} OFFSET ${p(Math.min(10000,Math.max(0,query.offset ?? 0)))}`,
     params,
   )
   return rows.map(normaliseDoctor)
+}
+
+/** How many doctors match in all, not only on the page being shown. */
+export async function countMatchingDoctors(query: DoctorQuery = {}): Promise<number> {
+  const d = await db()
+  const { where, params } = doctorFilter(query)
+  const row = await d.one<{ n: number }>(`SELECT count(*)::int AS n FROM provider.doctors WHERE ${where}`, params)
+  return Number(row?.n ?? 0)
+}
+
+export type AreaPin = { pin_code: string; name: string; city: string; lat: number; lng: number; doctor_count: number }
+
+/**
+ * Areas with matching doctors, for the results map. The area filter is left
+ * out so the other areas stay on the map to choose from. The coordinates are
+ * area centres; a clinic's own position is not stored.
+ */
+export async function doctorAreas(query: DoctorQuery = {}): Promise<AreaPin[]> {
+  const d = await db()
+  const { where, params } = doctorFilter({ ...query, pinCode: undefined })
+  const rows = await d.query<AreaPin>(
+    `SELECT l.pin_code, l.name, l.city, l.lat::float8 AS lat, l.lng::float8 AS lng, count(*)::int AS doctor_count
+     FROM (SELECT pin_code FROM provider.doctors WHERE ${where}) m JOIN localities l ON l.pin_code = m.pin_code
+     WHERE l.lat IS NOT NULL AND l.lng IS NOT NULL
+     GROUP BY l.locality_id ORDER BY doctor_count DESC, l.name`,
+    params,
+  )
+  return rows.map((row) => ({ ...row, lat: Number(row.lat), lng: Number(row.lng) }))
 }
 
 export async function findDoctorBySlug(slug: string): Promise<DoctorRow | undefined> {

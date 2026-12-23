@@ -1,10 +1,10 @@
-# CareNest website audit, Practo comparison and profitable Google Cloud strategy
+# Mend website audit, Practo comparison and profitable Google Cloud strategy
 
 **Audit date:** 9 October 2026, India time. **Reviewed source:** `3b26c49`, branch `codex/local-care-platform`. **Scope:** audit and recommendations only. No application fixes, cloud provisioning, provider-account changes, payments or deployments were performed for this audit.
 
 ## 1. The candid verdict
 
-CareNest has become a substantial local software implementation. It has a coherent visual style, real booking transactions, household and pet records, clinic workflows and a video implementation. Calling it a simple landing-page prototype would now be inaccurate.
+Mend has become a substantial local software implementation. It has a coherent visual style, real booking transactions, household and pet records, clinic workflows and a video implementation. Calling it a simple landing-page prototype would now be inaccurate.
 
 Calling it a Practo competitor ready for public clinical use would also be inaccurate. The website still runs on a local demonstration environment, advertises capabilities that depend on unvalidated external services, and has no demonstrated acquisition, retention or paying-clinic economics. Good code and 201 passing tests do not establish dependable care delivery.
 
@@ -96,11 +96,11 @@ There is no confirmed P0 exploit in this review. That is a scope statement, not 
 
 Detailed reproduction evidence is in [browser observations](browser-observations.md) and [HTTP checks](http-checks.json). Source findings include locations so a future implementation can create focused tests. This is not an exhaustive inventory of every bug.
 
-## 5. How CareNest differs from Practo today
+## 5. How Mend differs from Practo today
 
 The comparison distinguishes **implemented locally**, **operationally validated**, and **proposed**. A local feature is not automatically competitive parity with a service customers use successfully.
 
-| Capability | Practo public evidence | CareNest now | Competitive implication |
+| Capability | Practo public evidence | Mend now | Competitive implication |
 | --- | --- | --- | --- |
 | Doctor discovery | Public city/specialty listings, fees, stories and availability filters | Filtered local database; labelled sample providers | Supply quality and search intent handling matter more than card count |
 | Booking fulfilment | Prime advertises instant booking and waiting-time/service assurances at participating clinics | Atomic request/hold/acceptance, not universal instant confirmation | Match promises to the clinic's operating policy; prove fulfilment before guarantees |
@@ -111,7 +111,7 @@ The comparison distinguishes **implemented locally**, **operationally validated*
 | Reviews and trust | Public patient stories and professional verification claims | Attendance checks implemented; no fabricated reviews | Show genuine evidence, verification date and limitations; never conflate stars with outcomes |
 | Labs/pharmacy | Official FAQ describes authorized partner delivery/testing models | Local workflows; actual partner authority not established | Software integration cannot manufacture a supply network |
 | Monetization | Official FAQ describes software/visibility subscriptions and service/platform models | No proven paying-clinic cohorts | Compete with clear software ROI and fair terms rather than unsustainable discounts |
-| Privacy/security | Practo describes security controls/certification in official help | Access checks and contextual encryption; operational assurance still needed | No basis to claim CareNest is more secure without independent evidence |
+| Privacy/security | Practo describes security controls/certification in official help | Access checks and contextual encryption; operational assurance still needed | No basis to claim Mend is more secure without independent evidence |
 | Google Cloud | Current private Practo topology is not established by these sources | Future target only | Hosting vendor is infrastructure, not a consumer differentiator |
 
 Practo's [Prime patient FAQ](https://help.practo.com/practo-prime/faqs-for-practo-prime-patients/) describes assurances at participating clinics; these should not be generalized to every doctor listing. The reviewed [Mumbai veterinarian listing](https://www.practo.com/mumbai/veterinarian) itself cautions about confirmation/wait-time guarantees for listed providers.
@@ -185,7 +185,7 @@ The accompanying [model source](unit-economics.mjs), [assumptions/results](unit-
 
 **Subscription example:** INR2,999 recognized monthly revenue, INR600 variable clinic support/onboarding/communications allocation. Assuming 18% invoice tax, the charged amount is INR3,538.82. Assuming gateway cash cost of 2.36% on that amount, processing costs INR83.52. Contribution is approximately **INR2,315.48 per clinic per month** before central fixed costs. Tax classification and input credits require an accountant; the example assumes no recovery of gateway GST.
 
-**Transaction example:** INR700 collected, with INR49 assumed net technology revenue within the collection. The remaining provider funds are pass-through, not CareNest revenue. Gateway INR16.52, communication INR4, allocated video INR8, support INR12 and recovery reserve INR5 leave only **INR3.48 contribution per completed transaction**. Actual settlement/tax structure can make it worse. [Razorpay's public pricing](https://razorpay.com/pricing/) describes 2% plus GST; negotiated rates/payment methods can differ. The other allocations are modelling hypotheses.
+**Transaction example:** INR700 collected, with INR49 assumed net technology revenue within the collection. The remaining provider funds are pass-through, not Mend revenue. Gateway INR16.52, communication INR4, allocated video INR8, support INR12 and recovery reserve INR5 leave only **INR3.48 contribution per completed transaction**. Actual settlement/tax structure can make it worse. [Razorpay's public pricing](https://razorpay.com/pricing/) describes 2% plus GST; negotiated rates/payment methods can differ. The other allocations are modelling hypotheses.
 
 At an illustrative INR8,000 clinic CAC, subscription contribution gives about **3.46 months payback**. A simplified contribution/churn estimate at 3% monthly churn is about INR77,183 lifetime contribution before fixed costs, discounting and uncertainty. This becomes misleading if churn is unmeasured, onboarding costs are omitted or customers do not pay: use observed cohorts, not a spreadsheet multiplier, for decisions.
 
@@ -210,7 +210,7 @@ Sell and support a narrow region before national paid ads. Avoid maintaining sep
 
 ## 8. Measurement and go/no-go targets
 
-The following are **proposed targets**, not current CareNest or Practo results. Define numerator, denominator and cohort before reading the dashboard.
+The following are **proposed targets**, not current Mend or Practo results. Define numerator, denominator and cohort before reading the dashboard.
 
 | Measure | Definition / proposed pilot gate |
 | --- | --- |
@@ -257,7 +257,7 @@ flowchart TD
   Build[CI / Artifact Registry / migration job] --> App
 ```
 
-This is a recommendation derived from CareNest's requirements. It is not Practo's disclosed architecture, and none of these resources were created during this audit.
+This is a recommendation derived from Mend's requirements. It is not Practo's disclosed architecture, and none of these resources were created during this audit.
 
 ### Services and why
 
@@ -358,6 +358,6 @@ Start with the reproducible search crash and discovery/booking truthfulness: int
 
 ## 12. Decision
 
-CareNest can become a valuable business if it sells reliable workflows and builds repeat care around real supply. It cannot establish superiority or profit through a feature checklist. The strongest near-term proposition is: **a practice can handle its existing patients and pets more reliably, with transparent billing and less receptionist work, while patients get clear appointments and continuity**.
+Mend can become a valuable business if it sells reliable workflows and builds repeat care around real supply. It cannot establish superiority or profit through a feature checklist. The strongest near-term proposition is: **a practice can handle its existing patients and pets more reliably, with transparent billing and less receptionist work, while patients get clear appointments and continuity**.
 
 Measure that proposition, charge for the value, keep service promises honest, and grow from a narrow profitable cohort. The software work is substantial; the next decisive work is proving real service quality and paid retention.

@@ -1,13 +1,13 @@
-# CareNest
+# Mend
 
-[![CareNest demo — 20 seconds](docs/media/carenest-poster.jpg)](docs/media/carenest-demo.mp4)
+[![Mend demo — 20 seconds](docs/media/mend-poster.jpg)](docs/media/mend-demo.mp4)
 
-<sub>**▶ [Watch the 20-second demo](docs/media/carenest-demo.mp4)** — every frame is the running application, not a mockup.</sub>
+<sub>**▶ [Watch the 20-second demo](docs/media/mend-demo.mp4)** — every frame is the running application, not a mockup.</sub>
 
 Book a doctor in India and see the consultation fee before you commit. The same
 search that finds a dentist finds a cattle vet.
 
-CareNest is a local development platform for healthcare and veterinary appointments in India. It includes patient and family accounts, pets, clinician scheduling, clinic operations, clinical records, billing, partner workflows and video consultations. Provider licensing, clinical policies, external service activation and release readiness still require separate review.
+Mend is a local development platform for healthcare and veterinary appointments in India. It includes patient and family accounts, pets, clinician scheduling, clinic operations, clinical records, billing, partner workflows and video consultations. Provider licensing, clinical policies, external service activation and release readiness still require separate review.
 
 ## Run locally
 
@@ -28,7 +28,7 @@ For local video, with Docker Desktop running:
 npm run video:local
 ```
 
-This creates private development credentials and the loopback-bound LiveKit container. On subsequent runs, start the existing `carenest-local-livekit` container. See the [LiveKit setup and validation guide](docs/implementation/LIVEKIT_LOCAL_VIDEO_IMPLEMENTATION.md).
+This creates private development credentials and the loopback-bound LiveKit container. On subsequent runs, start the existing `mend-local-livekit` container. See the [LiveKit setup and validation guide](docs/implementation/LIVEKIT_LOCAL_VIDEO_IMPLEMENTATION.md).
 
 For production-mode testing on this computer, stop the running application first:
 
@@ -68,7 +68,7 @@ Read enrollment details privately under `.data/secrets`, enroll the authenticato
 - LiveKit is the default video provider, with short-lived room-scoped tokens, appointment join windows, cancellation cleanup and room reconciliation. `/consult/[bookingId]` hosts the call interface. Zoom integration is retired.
 - Optional Google sign-in and Google Calendar-created Meet links require private OAuth configuration and clinician consent. Neither is needed to run the local website or LiveKit.
 - Optional email-code sign-in serves existing active accounts whose email is already verified. Google sign-in can create a verified account; email sign-in does not create an account or merge identities. Gmail demo delivery requires a private app password and `EMAIL_OTP_ENABLED=1`.
-- Cashfree sandbox checkout confirms a held appointment after verified payment. Doctor completion creates a payout workflow that checks eligibility, beneficiary and payment state; an uncertain transfer requires reconciliation. Clinic-owned bookings can waive the CareNest fee while marketplace bookings retain it.
+- Cashfree sandbox checkout confirms a held appointment after verified payment. Doctor completion creates a payout workflow that checks eligibility, beneficiary and payment state; an uncertain transfer requires reconciliation. Clinic-owned bookings can waive the Mend fee while marketplace bookings retain it.
 - Patient booking/payment updates, ten-minute reminders and minimal clinic appointment alerts use a durable outbox. Email and WhatsApp need separate provider setup, verified destinations and approved templates. The background worker must stay running for scheduled delivery.
 - Doctor and veterinarian onboarding freezes the submitted evidence revision for manual review, consent, clean-document checks and approval. Fictional seed profiles remain clearly marked as demo providers.
 - The responsive website includes mobile navigation and patient workspaces. `apps/mobile` is a separate Expo prototype with device pairing and encrypted offline intents; it is not ready for release.
@@ -89,16 +89,16 @@ npm run verify:postgres
 
 The PostgreSQL verification command uses a separate synthetic local Docker environment. `check:env` reports setting names and configuration status, never secret values. Use `node scripts/check-env.mjs --production` against actual deployment environment variables; it deliberately does not import local secrets. It checks configuration shape, not provider activation, template approval or connectivity.
 
-`/api/health` performs a fresh read of the required migration and returns 503 for missing setup, missing migrations or an unavailable database. Sentry is optional and disabled until valid CareNest DSNs are configured. Error export discards request data, raw messages, patient identities, breadcrumbs and source text; replay and tracing remain disabled. Create a separate CareNest project and verify a synthetic event before relying on it.
+`/api/health` performs a fresh read of the required migration and returns 503 for missing setup, missing migrations or an unavailable database. Sentry is optional and disabled until valid Mend DSNs are configured. Error export discards request data, raw messages, patient identities, breadcrumbs and source text; replay and tracing remain disabled. Create a separate Mend project and verify a synthetic event before relying on it.
 
 ## Owner setup before the MVP pilot
 
-1. Configure persistent PostgreSQL, authentication and encryption settings in Vercel, apply the ordered migrations and verify `/api/health`. A local PGlite database is not a hosted database. `DATABASE_URL` is set by you in the hosting provider; migrations cannot create it, and running them locally only affects `.data/pg`. A deployment missing any of these serves the application and fails at the request that needs the missing piece, so `/api/health` and the server logs are how you find out which one. Review deployment changes in a pull request and verify the resulting live routes after release.
+1. Configure persistent PostgreSQL, authentication and encryption settings in Render, apply the ordered migrations and verify `/api/health`. A local PGlite database is not a hosted database. `DATABASE_URL` is set by you in the hosting provider; migrations cannot create it, and running them locally only affects `.data/pg`. A deployment missing any of these serves the application and fails at the request that needs the missing piece, so `/api/health` and the server logs are how you find out which one. Review deployment changes in a pull request and verify the resulting live routes after release.
 2. Activate and validate Twilio phone verification, Gmail sender, Google OAuth redirect URLs, Meta booking/payment/reminder templates and Cashfree test checkout/payout beneficiaries. Sandbox success does not authorize live payments or transfers.
-3. Keep a worker running for queued deliveries, reminders and reconciliation. Confirm actual email and WhatsApp receipt using the intended test accounts; provider acceptance alone is insufficient.
+3. Confirm queued deliveries, reminders and reconciliation are draining. The web service runs this in process on a long-lived host; `npm run dev`/`npm start` use `scripts/worker.ts` locally. Confirm actual email and WhatsApp receipt using the intended test accounts; provider acceptance alone is insufficient.
 4. Onboard real doctors/vets with license evidence, consent, a human reviewer and verified payout details. Complete business information, support/grievance contact and the applicable operating policies before accepting real patients.
 5. Test phone and desktop sign-in, failed/cancelled checkout, rescheduling, refunds, a completed consultation and a reconciled doctor payout. Complete a LiveKit call using two real devices with camera/microphone permissions and confirm private records remain scoped to their owners.
-6. Set up CareNest monitoring, encrypted backups and a restore exercise. The separate Expo prototype requires its own dependency and device validation before any mobile release.
+6. Set up Mend monitoring, encrypted backups and a restore exercise. The separate Expo prototype requires its own dependency and device validation before any mobile release.
 
 See the implementation reports for dated test results and outstanding provider checks; successful local checks are not production certification.
 
@@ -106,13 +106,14 @@ See the implementation reports for dated test results and outstanding provider c
 
 - [Local operation, architecture and data rules](docs/implementation/LOCAL_RUNBOOK.md)
 - [Avyora improvements, monitoring and remaining setup](docs/implementation/AVYORA_IMPROVEMENTS_APPLIED_TO_CARENEST.md)
-- [Vercel database setup and crash recovery](docs/implementation/VERCEL_DATABASE_SETUP_AND_CRASH_FIX.md)
+- [Render deployment](docs/implementation/RENDER_DEPLOYMENT.md)
+- [Vercel database setup and crash recovery (historical)](docs/implementation/VERCEL_DATABASE_SETUP_AND_CRASH_FIX.md)
 - [Hosted migration, demo catalogue and deployment acceptance](docs/implementation/HOSTED_DATABASE_EXECUTION.md)
 - [Implementation ledger](docs/implementation/LOCAL_IMPLEMENTATION_LEDGER.md)
 - [Remaining work and provider setup](docs/implementation/REMAINING_WORK_IMPLEMENTATION_AND_SETUP.md)
 - [LiveKit implementation and validation](docs/implementation/LIVEKIT_LOCAL_VIDEO_IMPLEMENTATION.md)
 - [Original project audit](docs/audit/CARE_NEST_REVIEW_2026-10-06.md)
-- [Practo research and CareNest implementation blueprint](docs/architecture/PRACTO_AND_CARENEST_IMPLEMENTATION_BLUEPRINT.md)
+- [Practo research and Mend implementation blueprint](docs/architecture/PRACTO_AND_CARENEST_IMPLEMENTATION_BLUEPRINT.md)
 - [Future AWS and Google Cloud engineering and migration plan](docs/architecture/AWS_GCP_DETAILED_ENGINEERING_AND_MIGRATION_PLAN.md)
 
 Private environment files, databases, uploaded records, native runtime files and account/clinical screenshots are excluded from Git. Back up local data together with its encryption keys. A fresh clone does not include the local database or private credentials.

@@ -98,7 +98,7 @@ export async function provisionVideo(id:string){
  await getDb().query('INSERT INTO video_sessions(id,booking_id,revision,provider,request_ref) VALUES($1,$2,$3,$4,$5) ON CONFLICT(booking_id,revision) DO NOTHING',['room_'+randomUUID(),id,b.revision,connection.provider,randomUUID()])
  const room=await getDb().one<Room>('SELECT * FROM video_sessions WHERE booking_id=$1 AND revision=$2',[id,b.revision])
  if(!room||room.state==='READY'||room.state==='CANCELLED')return
- const token=await accessToken(b.doctor_user,room.provider),headers={Authorization:'Bearer '+token,'Content-Type':'application/json'},topic='CareNest consultation '+room.request_ref
+ const token=await accessToken(b.doctor_user,room.provider),headers={Authorization:'Bearer '+token,'Content-Type':'application/json'},topic='Mend consultation '+room.request_ref
  let result:Record<string,unknown>={}
  if(room.provider==='google'){
   const external=room.external_id??'cn'+room.request_ref.replaceAll('-','')

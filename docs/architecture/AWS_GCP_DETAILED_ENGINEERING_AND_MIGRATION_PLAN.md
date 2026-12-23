@@ -1,12 +1,12 @@
 > 8 October 2026 update: LiveKit replaces Zoom API/Meeting SDK for local in-app calls. Google Meet remains optional. See [the LiveKit implementation and updated architecture](../implementation/LIVEKIT_LOCAL_VIDEO_IMPLEMENTATION.md). Earlier Zoom setup instructions below are historical and superseded.
 
-# CareNest: detailed engineering design, AWS and Google Cloud architectures, and migration plan
+# Mend: detailed engineering design, AWS and Google Cloud architectures, and migration plan
 
 **Prepared:** 6 October 2026. **Status:** Proposed infrastructure and backend design. **Audience:** founder, frontend developer, backend developer, and operations owner.
 
 This document extends [the Practo comparison and implementation blueprint](./PRACTO_AND_CARENEST_IMPLEMENTATION_BLUEPRINT.md) and [the project audit](../audit/CARE_NEST_REVIEW_2026-10-06.md). It specifies how to implement the design, including field types, data structures, concurrency, rate-limit windows, cloud services, deployment settings, costs, and migration acceptance criteria. The diagrams describe future deployments. No AWS or Google Cloud account was provisioned and no production migration was performed.
 
-The supplied mobile reference was used as visual inspiration. Its example names, ratings, patient counts, availability, and prices are not product requirements or evidence about CareNest. Public Practo material does not disclose its complete current production architecture; the previous document distinguishes documented components from inference.
+The supplied mobile reference was used as visual inspiration. Its example names, ratings, patient counts, availability, and prices are not product requirements or evidence about Mend. Public Practo material does not disclose its complete current production architecture; the previous document distinguishes documented components from inference.
 
 ## 1. Decisions you should make now
 
@@ -245,7 +245,7 @@ flowchart TD
 
 Use Direct VPC egress to reach private SQL. Route private ranges through the VPC and ordinary external provider traffic through supported default egress unless a fixed public IP or stricter routing requirement makes Cloud NAT necessary. Direct VPC egress avoids the idle connector instances required by the older connector architecture; it does not make every network path free. [Direct VPC egress comparison](https://docs.cloud.google.com/run/docs/configuring/connecting-vpc), [networking best practices](https://docs.cloud.google.com/run/docs/configuring/networking-best-practices).
 
-Restrict web ingress to the load-balancer path so a public default URL cannot bypass Cloud Armor. Public end users authenticate with CareNest sessions; they do not each need a Google Cloud IAM account. Separately, worker and dispatcher endpoints require cloud invoker authorization from their specific service accounts. Verify task/scheduler OIDC audience and effective permissions. Do not expose a worker endpoint protected only by an obscure URL.
+Restrict web ingress to the load-balancer path so a public default URL cannot bypass Cloud Armor. Public end users authenticate with Mend sessions; they do not each need a Google Cloud IAM account. Separately, worker and dispatcher endpoints require cloud invoker authorization from their specific service accounts. Verify task/scheduler OIDC audience and effective permissions. Do not expose a worker endpoint protected only by an obscure URL.
 
 Do not run a permanent polling loop inside a request-based Cloud Run web container. CPU allocation follows requests. Instead, await worker execution inside a task request; or choose instance-based billing for a genuinely continuous worker. Use a small HTTP dispatcher for every-minute scans rather than assuming every Cloud Run Job invocation is billed for only a one-second scan. [Cloud Run billing settings](https://docs.cloud.google.com/run/docs/configuring/billing-settings).
 
@@ -258,7 +258,7 @@ Every important entity needs a typed table. Keep JSONB for explicitly flexible, 
 | Information | PostgreSQL | TypeScript/API | Why; important limits |
 |---|---|---|---|
 | New entity identifier | `uuid` | Branded `string` | App-generated UUID v4 is portable; do not assume every deployed PG version has a v7 generator |
-| Existing CareNest identifier | Existing `text`, with mapping during migration | `string` | Preserve current prefixed IDs until references are migrated; no destructive blanket cast |
+| Existing Mend identifier | Existing `text`, with mapping during migration | `string` | Preserve current prefixed IDs until references are migrated; no destructive blanket cast |
 | Money | `bigint` paise + currency | Decimal integer string | No floating point arithmetic; `bigint` from `pg` is usually a string and JSON cannot serialize JS BigInt directly |
 | Percentage/measurement | `numeric(p,s)` chosen per field | Decimal string at API boundary | Preserve exact meaningful precision; validate the range and unit |
 | Appointment start/end | `timestamptz` | ISO 8601 UTC string | Store an instant, render using the clinic IANA timezone |
@@ -876,7 +876,7 @@ Do later: insurer integrations, ABDM production participation, lab/pharmacy comm
 
 ## 27. Design specification based on your supplied reference
 
-Reference: attached screenshot of Muhammad Farhan's Dribbble doctor-consultation mobile design. Use the layout/color hierarchy as inspiration; its doctor faces, dates, fees and claimed outcome statistics are not CareNest data. The redesign uses local provider records, real account appointment lookup and honest empty states.
+Reference: attached screenshot of Muhammad Farhan's Dribbble doctor-consultation mobile design. Use the layout/color hierarchy as inspiration; its doctor faces, dates, fees and claimed outcome statistics are not Mend data. The redesign uses local provider records, real account appointment lookup and honest empty states.
 
 ### Visual tokens and responsive behavior
 
@@ -950,9 +950,9 @@ Existing tests and the new UI do not establish these unimplemented guarantees. K
 
 ## 29. Practo comparison and final architectural decision record
 
-The [Practo/CareNest blueprint](PRACTO_AND_CARENEST_IMPLEMENTATION_BLUEPRINT.md) separates public evidence from proposed reconstruction: first-party Ray hosting/product statements and public Tipoca/worker-scaling repositories support specific claims, not a complete current private Practo topology. This document does not invent Practo's patient database schemas, rate limits, production regions or current costs.
+The [Practo/Mend blueprint](PRACTO_AND_CARENEST_IMPLEMENTATION_BLUEPRINT.md) separates public evidence from proposed reconstruction: first-party Ray hosting/product statements and public Tipoca/worker-scaling repositories support specific claims, not a complete current private Practo topology. This document does not invent Practo's patient database schemas, rate limits, production regions or current costs.
 
-CareNest's recommended improvement is measurable correctness: real availability, verified supply, correct guardian/clinic permissions, durable effects, usable mobile booking, integrated follow-up and a carefully separated veterinary offering. A larger microservice diagram does not prove a better healthcare product.
+Mend's recommended improvement is measurable correctness: real availability, verified supply, correct guardian/clinic permissions, durable effects, usable mobile booking, integrated follow-up and a carefully separated veterinary offering. A larger microservice diagram does not prove a better healthcare product.
 
 **ADR-CN-003 — proposed decision:** keep a modular TypeScript/Next application, transactional PostgreSQL and separately operated durable worker; select one Indian-region cloud after staging benchmarks. Prefer Cloud Run for low operational burden/intermittent managed workloads; consider the AWS budget design where a competent VM operator and lower pilot cash cost matter. Use dedicated HA database configurations for stronger production availability, then extract a service only when independent scale/team/availability needs justify its network and operational costs.
 

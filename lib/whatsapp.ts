@@ -50,8 +50,8 @@ async function send(phone:string,purpose:Purpose,effectKey:string,userId:string|
  if(!claimed){const previous=await getDb().one<Delivery>('SELECT * FROM whatsapp_messages WHERE effect_key=$1',[effectKey]);if(previous?.provider_ref&&['ACCEPTED','SENT','DELIVERED','READ'].includes(previous.state))return previous.id;reject('DELIVERY_UNKNOWN','The earlier WhatsApp attempt requires reconciliation before resending.',503)}
  try{
   const form=new URLSearchParams({From:c.from,To:'whatsapp:'+c.to})
-  if(content){form.set('ContentSid',content);form.set('ContentVariables',JSON.stringify(purpose==='OTP'?{'1':'CareNest','2':code}:{'1':'CareNest','2':'An account update is available. Sign in to review it.'}))}
-  else form.set('Body',purpose==='OTP'?`${code} is your CareNest sign-in code. It expires in 5 minutes. Do not share it.`:'CareNest: an account update is available. Sign in to review your appointments or payments. No clinical details are included in this message.')
+  if(content){form.set('ContentSid',content);form.set('ContentVariables',JSON.stringify(purpose==='OTP'?{'1':'Mend','2':code}:{'1':'Mend','2':'An account update is available. Sign in to review it.'}))}
+  else form.set('Body',purpose==='OTP'?`${code} is your Mend sign-in code. It expires in 5 minutes. Do not share it.`:'Mend: an account update is available. Sign in to review your appointments or payments. No clinical details are included in this message.')
   const callback=callbackUrl();if(callback)form.set('StatusCallback',callback)
   const result=await providerRequest('Messages.json',form)
   if(!result.sid||!/^SM[a-f0-9]{32}$/i.test(result.sid)||result.to!=='whatsapp:'+c.to||result.from!==c.from||result.account_sid!==c.sid)throw new DomainError('DELIVERY_UNKNOWN','The WhatsApp receipt needs provider reconciliation.',503)

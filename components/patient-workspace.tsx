@@ -1,6 +1,36 @@
-import Link from 'next/link'
 import { SiteHeader } from './site-header'
 import { SiteFooter } from './site-footer'
-export function PatientWorkspace({title,description,children}:{title:string;description?:string;children:React.ReactNode}) {
-  return <main className="min-h-screen bg-background"><SiteHeader/><div className="care-container py-8"><nav aria-label="Your care" className="no-scrollbar mb-7 flex gap-2 overflow-x-auto">{[['/account','Appointments'],['/account/history','Consultation history'],['/dashboard/patient','Overview'],['/account/profile','Family & profile'],['/account/pets','Pets'],['/account/records','Records'],['/account/labs','Lab orders'],['/account/notifications','Updates'],['/account/billing','Invoices'],['/account/enquiries','Enquiries'],['/account/addresses','Addresses'],['/account/claim','Claim visit'],['/account/privacy','Privacy & consent'],['/account/pharmacy','Medicine orders'],['/account/mobile','Mobile devices'],['/account/integrations','Coverage & health ID'],['/staff','Staff workspace']].map(([href,label])=><Link key={href} href={href} className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-border bg-card px-4 text-sm">{label}</Link>)}</nav><h1 className="text-3xl">{title}</h1>{description&&<p className="mt-3 text-sm leading-7 text-muted-foreground">{description}</p>}<div className="mt-7">{children}</div></div><SiteFooter/></main>
+import { PatientShell } from './patient-shell'
+
+/**
+ * Wrapper for the patient portal.
+ *
+ * `chrome` exists because two public pages (/contact, /join) were rendering
+ * this component and therefore showing signed-out visitors the patient account
+ * navigation — links to appointments, records and invoices they have no
+ * session for. Public pages keep the marketing header and footer; the portal
+ * gets a real application shell with a persistent rail, matching the clinic
+ * portal rather than sitting inside a marketing page.
+ */
+export function PatientWorkspace({ title, description, children, chrome = 'portal' }: {
+  title: string
+  description?: string
+  children: React.ReactNode
+  chrome?: 'portal' | 'public'
+}) {
+  if (chrome === 'public') {
+    return <>
+      <SiteHeader />
+      <main className="care-container py-6 sm:py-8">
+        <header className="patient-page-heading">
+          <h1 className="care-title">{title}</h1>
+          {description && <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>}
+        </header>
+        <div className="mt-6">{children}</div>
+      </main>
+      <SiteFooter />
+    </>
+  }
+
+  return <PatientShell title={title} description={description}>{children}</PatientShell>
 }

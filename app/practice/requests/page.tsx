@@ -1,16 +1,18 @@
+import {appointmentStatusLabel} from '@/lib/appointment-labels'
+import {WorkspaceTitle} from '@/components/workspace/ui'
 import {workspaceTransaction} from '@/lib/domain/workspace-access'
 import Link from 'next/link'
 import { CalendarClock, IndianRupee, Inbox, Phone, Stethoscope, Users, Video } from 'lucide-react'
 import { AttendedAction } from '@/components/attended-action'
 import { RequestActions } from '@/components/request-actions'
-import { Avatar } from '@/components/avatar'
+import { Initials } from '@/components/initials'
 import { EmptyArt } from '@/components/empty-art'
 import { requireRole } from '@/lib/auth'
 import { findDoctorByUserId, requestsForDoctor,writeAudit } from '@/lib/db/sql'
 import { referralsForDoctor } from '@/lib/db/leads'
 import {slotDay,slotTime} from '@/lib/slot-format'
 
-export const metadata = { title: 'Requests · CareNest for clinics' }
+export const metadata = { title: 'Requests · Mend for clinics' }
 
 function ageFrom(dob: string | null) {
   if (!dob) return null
@@ -55,7 +57,8 @@ export default async function RequestsPage() {
 
   return (
     <>
-      <div className="space-y-8">
+      <WorkspaceTitle title="Visit requests" description="Review new requests and follow up on visits you have already answered." />
+      <div className="workspace-page space-y-8">
         <section>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold">
@@ -84,11 +87,7 @@ export default async function RequestsPage() {
               {pending.map((request) => (
                 <li key={request.id} className="rounded-xl border border-border bg-card p-5">
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                    <Avatar
-                      name={request.seen_for ?? request.patient_name}
-                      speciality={request.seen_for_relation ?? 'Self'}
-                      size={52}
-                    />
+                    <Initials name={request.seen_for ?? request.patient_name} className="size-13 text-lg" />
 
                     <div className="min-w-0 flex-1">
                       <p className="font-bold">
@@ -194,15 +193,11 @@ export default async function RequestsPage() {
                       request.status === 'attended'
                         ? 'bg-primary/10 text-primary'
                         : request.status === 'confirmed'
-                          ? 'bg-success/10 text-success'
+                          ? 'bg-soft text-primary'
                           : 'bg-warning/10 text-warning'
                     }`}
                   >
-                    {request.status === 'attended'
-                      ? 'Seen'
-                      : request.status === 'confirmed'
-                        ? 'Confirmed'
-                        : 'Declined'}
+                    {appointmentStatusLabel(request.status)}
                   </span>
 
                   {/* Only a confirmed appointment can become an attended one,

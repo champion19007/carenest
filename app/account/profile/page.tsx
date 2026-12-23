@@ -7,7 +7,7 @@ import { FamilyManager } from '@/components/family-manager'
 import { requireUser, newId } from '@/lib/auth'
 import { ensureSelfMember, listFamily } from '@/lib/db/family'
 
-export const metadata = { title: 'Your profile · CareNest' }
+export const metadata = { title: 'Your profile · Mend' }
 
 export default async function ProfilePage({
   searchParams,
@@ -46,7 +46,7 @@ export default async function ProfilePage({
             role="status"
             className="mt-6 rounded-xl border border-border bg-soft px-5 py-4 text-primary"
           >
-            Welcome to CareNest. Take a moment to check your details below before you book.
+            Welcome to Mend. Take a moment to check your details below before you book.
           </p>
         )}
 

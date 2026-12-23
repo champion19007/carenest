@@ -6,7 +6,7 @@ import {demoHostAppointments} from '@/lib/domain/demo-video'
 import {PatientWorkspace} from '@/components/patient-workspace'
 import {slotDay,slotTime} from '@/lib/slot-format'
 export const dynamic='force-dynamic'
-export const metadata={title:'Demo video host · CareNest',robots:{index:false}}
+export const metadata={title:'Demo video host · Mend',robots:{index:false}}
 export default async function DemoVideoHost(){
  const user=await requireUser('/account/demo-video')
  if(hostedDemoVideoHostId()!==user.id)notFound()

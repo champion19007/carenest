@@ -19,7 +19,7 @@ import { applicationSecret } from './secrets'
  * No `server-only` import here: middleware needs this on the edge.
  */
 
-export const CLAIMS_COOKIE = 'carenest_claims'
+export const CLAIMS_COOKIE = 'mend_claims'
 
 export type DataScope =
   | 'phi:self' // a patient, their own records
@@ -58,8 +58,8 @@ export async function signClaims(claims: Claims, ttlSeconds = 60 * 60 * 24 * 30)
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(claims.sub)
     .setIssuedAt()
-    .setIssuer('carenest')
-    .setAudience('carenest-app')
+    .setIssuer('mend')
+    .setAudience('mend-app')
     .setExpirationTime(`${ttlSeconds}s`)
     .sign(secret())
 }
@@ -67,8 +67,8 @@ export async function signClaims(claims: Claims, ttlSeconds = 60 * 60 * 24 * 30)
 export async function verifyClaims(token: string): Promise<Claims | null> {
   try {
     const { payload } = await jwtVerify(token, secret(), {
-      issuer: 'carenest',
-      audience: 'carenest-app',
+      issuer: 'mend',
+      audience: 'mend-app',
     })
     if (!payload.sub || typeof payload.role !== 'string') return null
     return {

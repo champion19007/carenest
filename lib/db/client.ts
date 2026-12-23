@@ -1,24 +1,25 @@
 import 'server-only'
 import { createDatabase, type Db } from './adapters'
 import { LATEST_MIGRATION } from './migrations'
+import { hostedPlatform } from '../runtime-config'
 export type { Db, Row } from './adapters'
 declare global {
-  var __carenestDb: Db | undefined
-  var __carenestDbPromise: Promise<Db> | undefined
-  var __carenestDbReady: Promise<void> | undefined
+  var __mendDb: Db | undefined
+  var __mendDbPromise: Promise<Db> | undefined
+  var __mendDbReady: Promise<void> | undefined
 }
 export function getDb(): Db {
-  if (globalThis.__carenestDb) return globalThis.__carenestDb
+  if (globalThis.__mendDb) return globalThis.__mendDb
   const ready = () => {
-    if(process.env.VERCEL==='1'&&process.env.CARENEST_LOCAL_MODE==='1')throw new Error('Embedded local storage cannot run on Vercel. Configure persistent PostgreSQL and disable CARENEST_LOCAL_MODE.')
+    if(hostedPlatform()&&process.env.CARENEST_LOCAL_MODE==='1')throw new Error('Embedded local storage cannot run on a hosted platform. Configure persistent PostgreSQL and disable CARENEST_LOCAL_MODE.')
     if (process.env.NODE_ENV === 'production' && !process.env.DATABASE_URL && process.env.CARENEST_LOCAL_MODE !== '1') {
       throw new Error('Configure DATABASE_URL, or run npm run start:local for a single local embedded database.')
     }
-    globalThis.__carenestDbPromise ??= createDatabase(process.env.CARENEST_LOCAL_MODE === '1' ? undefined : process.env.DATABASE_URL).catch(error => {
-      globalThis.__carenestDbPromise = undefined
+    globalThis.__mendDbPromise ??= createDatabase(process.env.CARENEST_LOCAL_MODE === '1' ? undefined : process.env.DATABASE_URL).catch(error => {
+      globalThis.__mendDbPromise = undefined
       throw error
     })
-    return globalThis.__carenestDbPromise
+    return globalThis.__mendDbPromise
   }
   const facade: Db = {
     backend: process.env.DATABASE_URL && process.env.CARENEST_LOCAL_MODE !== '1' ? 'postgres' : 'pglite',
@@ -28,19 +29,19 @@ export function getDb(): Db {
     async transaction<T>(work: (tx: Db) => Promise<T>) { return (await ready()).transaction(work) },
     async close() { await (await ready()).close?.() },
   }
-  globalThis.__carenestDb = facade
+  globalThis.__mendDb = facade
   return facade
 }
 /** Schema readiness is a read. DDL runs in the explicit migration command. */
 export async function ensureSchema(): Promise<void> {
-  globalThis.__carenestDbReady ??= (async () => {
+  globalThis.__mendDbReady ??= (async () => {
     try {
       const row = await getDb().one('SELECT version FROM public.schema_migrations WHERE version = $1', [LATEST_MIGRATION])
-      if (!row) throw new Error('Database migrations are pending. Run npm run migrate before starting CareNest.')
+      if (!row) throw new Error('Database migrations are pending. Run npm run migrate before starting Mend.')
     } catch (error) {
-      globalThis.__carenestDbReady = undefined
+      globalThis.__mendDbReady = undefined
       throw error
     }
   })()
-  return globalThis.__carenestDbReady
+  return globalThis.__mendDbReady
 }

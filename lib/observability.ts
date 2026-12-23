@@ -25,11 +25,11 @@ export function validSentryDsn(value?:string){
 export function safeMonitoringEvent<T extends object>(event:T):T{
  try{
   const raw=event as Record<string,unknown>,exception=raw.exception as {values?:{type?:string;stacktrace?:{frames?:{lineno?:number;colno?:number;in_app?:boolean}[]}}[]}|undefined
-  const safe:Record<string,unknown>={level:'error',message:'CareNest runtime error'}
+  const safe:Record<string,unknown>={level:'error',message:'Mend runtime error'}
   if(typeof raw.event_id==='string'&&/^[a-f0-9]{32}$/i.test(raw.event_id))safe.event_id=raw.event_id
   if(typeof raw.timestamp==='number'&&Number.isFinite(raw.timestamp))safe.timestamp=raw.timestamp
-  const values=exception?.values?.slice(0,3).map(value=>({type:names.has(value.type??'')?value.type:'Error',value:'CareNest runtime error',stacktrace:{frames:(value.stacktrace?.frames??[]).filter(frame=>frame.in_app).slice(-40).map(frame=>({filename:'[application source]',in_app:true,...(Number.isInteger(frame.lineno)?{lineno:frame.lineno}:{}),...(Number.isInteger(frame.colno)?{colno:frame.colno}:{})}))}}))
+  const values=exception?.values?.slice(0,3).map(value=>({type:names.has(value.type??'')?value.type:'Error',value:'Mend runtime error',stacktrace:{frames:(value.stacktrace?.frames??[]).filter(frame=>frame.in_app).slice(-40).map(frame=>({filename:'[application source]',in_app:true,...(Number.isInteger(frame.lineno)?{lineno:frame.lineno}:{}),...(Number.isInteger(frame.colno)?{colno:frame.colno}:{})}))}}))
   if(values?.length)safe.exception={values}
   return safe as T
- }catch{return {level:'error',message:'CareNest runtime error'} as T}
+ }catch{return {level:'error',message:'Mend runtime error'} as T}
 }

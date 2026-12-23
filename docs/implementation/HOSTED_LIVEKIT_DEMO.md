@@ -14,4 +14,4 @@ Calls are labelled demonstrations and provide no medical care. Hosted sample cli
 
 For phone testing, add the patient’s second phone to the permitted Twilio trial recipients yourself. The current hosted OTP budget is two sends per day across users. Keep host and patient browser sessions separate; signing into the same account on two devices produces one participant identity.
 
-Automated service tests use synthetic accounts and mocked room operations against SQL. A synthetic LiveKit Cloud media check can prove transport connectivity separately. Neither proves physical camera/microphone permissions, mobile reconnect or a complete live signed-in payment/call workflow. Live browser QA previously required user approval for the public CareNest URL.
+Automated service tests use synthetic accounts and mocked room operations against SQL. A synthetic LiveKit Cloud media check can prove transport connectivity separately. Neither proves physical camera/microphone permissions, mobile reconnect or a complete live signed-in payment/call workflow. Live browser QA previously required user approval for the public Mend URL.

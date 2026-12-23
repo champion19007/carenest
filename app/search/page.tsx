@@ -1,22 +1,30 @@
-import {SponsoredClinics} from '@/components/sponsored-clinics'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { MapPin } from 'lucide-react'
+import '@/app/search.css'
+import { SponsoredClinics } from '@/components/sponsored-clinics'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { DiscoverySearch, SpecialtyChips } from '@/components/discovery-search'
 import { SymptomRouting } from '@/components/symptom-routing'
 import { routeSymptoms } from '@/lib/taxonomy'
 import { DoctorResults } from '@/components/doctor-results'
+import type { ResultDoctor } from '@/components/doctor-row'
 import { NearbySuggestions } from '@/components/nearby-suggestions'
+import { publicCampaigns } from '@/lib/domain/workspace-marketing'
+import { validDay } from '@/lib/availability'
+import { istDateKey } from '@/lib/slot-format'
+import { openDays } from '@/lib/db/slots'
 import {
+  countMatchingDoctors,
   distinctSpecialities,
+  doctorAreas,
   neighbouringAreas,
   resolveArea,
   searchDoctors,
   type DoctorQuery,
 } from '@/lib/db/sql'
 import { languages } from '@/lib/data'
+
+const PER_PAGE = 30
 
 export const dynamic = 'force-dynamic'
 
@@ -36,10 +44,10 @@ export async function generateMetadata({
     : 'Find doctors near you'
 
   return {
-    title: `${title} · CareNest`,
+    title: `${title} · Mend`,
     description: area
       ? `Doctors practising in ${area.name} (${area.pin_code}). Compare fees, experience and languages before you book.`
-      : 'Browse doctors by area, speciality, fee and language. Consultation fees shown upfront — no account needed to look.',
+      : 'Browse doctors by area, speciality, fee and language. Consultation fees shown before you book. You can look without an account.',
     alternates: { canonical: area ? `/search?area=${area.pin_code}` : '/search' },
   }
 }
@@ -69,9 +77,11 @@ export default async function SearchPage({
   searchParams: Promise<SearchParams>
 }) {
   const params = await searchParams
+  const today = istDateKey(new Date())
+  const page = Math.min(333, Math.max(1, Math.trunc(Number(params.page)) || 1))
 
   const rawArea = typeof params.area === 'string' ? params.area.trim() : ''
-  /* Step 1 — resolve whatever was typed to a known area, by indexed lookup. */
+  /* Step 1: resolve whatever was typed to a known area, by indexed lookup. */
   const area = rawArea ? await resolveArea(rawArea) : undefined
 
   /* What was typed, if it reads like a complaint rather than a place. Pure
@@ -99,93 +109,83 @@ export default async function SearchPage({
     minExperience,
     maxExperience,
     video: params.video === '1',
+    homeVisit: params.home === '1',
     cashless: params.cashless === '1',
     femaleOnly: params.female === '1',
     sort: (params.sort as DoctorQuery['sort']) ?? 'relevance',
-    limit:31,
-    offset:(Math.min(333,Math.max(1,Number(params.page)||1))-1)*30,
+    openOn: validDay(params.date, today),
+    limit: PER_PAGE,
+    offset: (page - 1) * PER_PAGE,
   }
 
-  /* Step 2 — the primary query. */
-  const matches = rawArea && !area ? [] : await searchDoctors(query)
-  const doctors=matches.slice(0,30)
+  /* Step 2: the rows, the total and the map, all from the same filter. */
+  const unknownArea = Boolean(rawArea) && !area
+  const [rows, total, areas, specialities, campaigns] = await Promise.all([
+    unknownArea ? [] : searchDoctors(query),
+    unknownArea ? 0 : countMatchingDoctors(query),
+    doctorAreas(query),
+    distinctSpecialities('human'),
+    publicCampaigns('human'),
+  ])
+  const days = await openDays(rows.map((doctor) => doctor.id))
+  const doctors: ResultDoctor[] = rows.map((doctor) => ({
+    id: doctor.id, slug: doctor.slug, name: doctor.name, speciality: doctor.speciality, experience: doctor.experience,
+    clinic: doctor.clinic, pin_code: doctor.pin_code, locality: doctor.locality, city: doctor.city, fee: doctor.fee,
+    rating: doctor.rating, reviews_count: doctor.reviews_count, video: doctor.video, cashless: doctor.cashless,
+    home_visit: doctor.home_visit, languages: doctor.languages, is_demo: doctor.is_demo, catalogue_only: doctor.catalogue_only,
+    days: days[doctor.id] ?? {},
+  }))
 
-  /* Step 3 — the fork. Only fall back when an area was actually asked for. */
-  const showFallback = Boolean(rawArea) && doctors.length === 0
-  const suggestions = showFallback && area ? await neighbouringAreas(area.locality_id, 'human',2,query) : []
+  /* Step 3: only fall back when an area was asked for and nobody matches there. */
+  const showFallback = Boolean(rawArea) && total === 0
+  const suggestions = !showFallback ? [] : area ? await neighbouringAreas(area.locality_id, 'human', 2, query) : areas.slice(0, 6)
 
-  /* Carry the other filters across so a suggestion chip doesn't reset them. */
+  /* Carry the other filters across so choosing a nearby area doesn't reset them. */
   const preserved = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
-    if (key === 'area' || typeof value !== 'string') continue
+    if (key === 'area' || key === 'page' || typeof value !== 'string') continue
     preserved.set(key, value)
   }
-  const preservedQuery = preserved.toString() ? `&${preserved.toString()}` : ''
-
-  const specialities = await distinctSpecialities('human')
 
   return (
     <main className="min-h-screen bg-background">
       <SiteHeader />
-
-      <div className="discovery-hero border-b border-border">
-        <div className="mx-auto max-w-[1320px] px-5 py-8 lg:px-8">
-          <p className="eyebrow">Find a doctor</p>
-          <h1 className="mt-3 text-3xl sm:text-4xl">
-            {area ? `Doctors in ${area.name}` : 'Doctors near you'}
-          </h1>
-
-          {area ? (
-            <p className="mt-2 flex flex-wrap items-center gap-2 text-muted-foreground">
-              <MapPin className="size-4 text-primary" />
-              {area.name}, {area.city} · PIN {area.pin_code}
-            </p>
-          ) : (
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">Find a doctor by name, specialty, area or PIN code. Compare consultation fees before you book.</p>
-          )}
-
-          <div className="mt-6 max-w-3xl">
-            <DiscoverySearch key={`${symptomText}|${rawArea}`} defaultQuery={symptomText} defaultArea={rawArea} />
-          </div>
-          <div className="mt-5"><SpecialtyChips /></div>
-        </div>
-      </div>
-
-      {routing && (
-        <div className="mx-auto max-w-[1320px] px-5 pt-8 lg:px-8">
-          <SymptomRouting routing={routing} query={symptomText} />
-        </div>
-      )}
-
-      {showFallback ? (
-        <div className="mx-auto max-w-[1320px] px-5 py-10 lg:px-8">
-          <NearbySuggestions
-            area={area}
-            rawInput={rawArea}
-            suggestions={suggestions}
-            preservedQuery={preservedQuery}
-          />
-        </div>
-      ) : (
-        <><div className="care-container"><SponsoredClinics kind="human"/></div><DoctorResults
-          doctors={doctors}
-          specialities={specialities}
-          languages={languages}
-          initial={{
-            specialities: query.specialities ?? [],
-            languages: query.languages ?? [],
-            fees,
-            experience,
-            video: Boolean(query.video),
-            cashless: Boolean(query.cashless),
-            femaleOnly: Boolean(query.femaleOnly),
-            sort: query.sort ?? 'relevance',
-          }}
-        /></>
-      )}
-
-      {(matches.length>30||Number(params.page)>1)&&<nav aria-label="Result pages" className="care-container flex gap-4 py-6">{Number(params.page)>1&&<Link className="care-button" href={`/search?${new URLSearchParams({...Object.fromEntries(preserved),page:String(Math.max(1,(Number(params.page)||1)-1)),...(rawArea?{area:rawArea}:{})})}`}>Previous page</Link>}{matches.length>30&&<Link className="care-button" href={`/search?${new URLSearchParams({...Object.fromEntries(preserved),page:String((Number(params.page)||1)+1),...(rawArea?{area:rawArea}:{})})}`}>Next page</Link>}</nav>}
+      <DoctorResults
+        doctors={doctors}
+        total={total}
+        heading={[query.homeVisit && 'for home visits', area && `in ${area.name}`].filter(Boolean).join(' ')}
+        pages={Math.ceil(total / PER_PAGE)}
+        areas={areas}
+        selectedArea={area?.pin_code}
+        specialities={specialities}
+        languages={languages}
+        today={today}
+        sponsored={campaigns.length > 0 && <SponsoredClinics kind="human" />}
+        notice={routing && <SymptomRouting routing={routing} query={symptomText} />}
+        empty={
+          showFallback
+            ? <NearbySuggestions area={area} rawInput={rawArea} suggestions={suggestions} preservedQuery={preserved.size ? `&${preserved}` : ''} />
+            : <NoMatches beyondLast={total > 0} homeVisit={Boolean(query.homeVisit)} />
+        }
+      />
       <SiteFooter />
     </main>
+  )
+}
+
+function NoMatches({ beyondLast, homeVisit }: { beyondLast: boolean; homeVisit: boolean }) {
+  return (
+    <section className="results-empty">
+      <h2>{beyondLast ? 'There are no more doctors in this list' : homeVisit ? 'No home-visit doctors match this search' : 'No doctors match these filters'}</h2>
+      <p>
+        {beyondLast ? 'Go back to the first page to see everyone who matches.'
+          : homeVisit ? 'You can send a care request for review, or change your search. Availability still needs confirmation.'
+            : 'Try another day, a wider fee range or fewer specialities.'}
+      </p>
+      <div className="flex flex-wrap gap-3">
+        {homeVisit && !beyondLast && <Link className="care-button" href="/home-care/request?service=doctor_visit">Request a home visit</Link>}
+        <Link className="care-secondary" href="/search">See all doctors</Link>
+      </div>
+    </section>
   )
 }
