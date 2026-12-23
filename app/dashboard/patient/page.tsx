@@ -1,59 +1,97 @@
 import Link from 'next/link'
-import { CalendarDays, ClipboardList, HeartHandshake, PawPrint, UsersRound } from 'lucide-react'
 import { requireUser } from '@/lib/auth'
-import { patientAppointments } from '@/lib/domain/patient'
+import { patientAppointments, type AppointmentView } from '@/lib/domain/patient'
+import { patientRecords } from '@/lib/domain/clinical'
 import { ownedPets } from '@/lib/domain/pets'
 import { listFamily } from '@/lib/db/family'
 import { PatientWorkspace } from '@/components/patient-workspace'
-import { slotDay, slotTime } from '@/lib/slot-format'
+import { VisitCalendar, type VisitItem } from '@/components/visit-calendar'
+import { VitalsCards } from '@/components/vitals-cards'
+import { callIsOpen, appointmentStatusLabel, visitModeLabel } from '@/lib/appointment-labels'
+import { istDateKey, slotDay, slotTime } from '@/lib/slot-format'
+import { latestVitals } from '@/lib/vitals'
 
 export const dynamic = 'force-dynamic'
 
+const payHref = (id: string) => `/account/checkout/${encodeURIComponent(id)}`
+const callHref = (id: string) => `/consult/${encodeURIComponent(id)}`
+const unpaid = (visit: AppointmentView) => visit.status === 'requested' && visit.payment_required
+
+/** The one thing to do about a visit. Everything else about it is on the appointments page. */
+function nextStep(visit: AppointmentView, now: number): NonNullable<VisitItem['actions']>[number] {
+  if (unpaid(visit)) return { href: payHref(visit.id), label: 'Continue to payment', primary: true }
+  if (visit.status === 'confirmed' && visit.kind === 'video') {
+    const open = callIsOpen(visit, now)
+    return { href: callHref(visit.id), label: open ? 'Join video call' : 'Open call page', primary: open, newTab: true }
+  }
+  if (visit.status === 'attended') return { href: '/account/records', label: 'See records' }
+  return { href: '/account', label: 'Manage visit' }
+}
+
 export default async function PatientDashboard() {
   const user = await requireUser('/dashboard/patient')
-  const [appointments, pets, family] = await Promise.all([
-    patientAppointments(user.id), ownedPets(user.id), listFamily(user.id),
+  const [appointments, pets, family, records] = await Promise.all([
+    patientAppointments(user.id), ownedPets(user.id), listFamily(user.id), patientRecords(user.id),
   ])
   const next = appointments.upcoming[0]
-  const awaitingPayment = next?.status === 'requested' && next.payment_required
-  const household = [
-    { href: '/account/profile', label: 'Family & profile', value: family.length, Icon: UsersRound },
-    { href: '/account/pets', label: 'Pets', value: pets.length, Icon: PawPrint },
+  const now = new Date()
+  const step = next && nextStep(next, +now)
+  const today = istDateKey(now)
+  const vitals = latestVitals(records)
+
+  /* An upcoming visit is also in the first page of history. */
+  const visits = [...new Map([...appointments.history, ...appointments.upcoming].map(visit => [visit.id, visit])).values()]
+  const items: VisitItem[] = visits.flatMap(visit => visit.starts_at ? [{
+    id: visit.id, at: new Date(visit.starts_at).toISOString(), name: visit.doctor_name,
+    detail: `${visit.speciality} · ${visitModeLabel(visit.kind)} for ${visit.subject_name}`,
+    place: visit.kind === 'clinic' ? visit.clinic : undefined, kind: visit.kind, status: visit.status,
+    statusLabel: appointmentStatusLabel(visit.status, visit.payment_required), actions: [nextStep(visit, +now)],
+  }] : [])
+
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+  const links = [
+    { href: '/account', label: 'Appointments', note: count(appointments.upcoming.length, 'upcoming', 'upcoming') },
+    { href: '/account/records', label: 'Notes and prescriptions', note: count(records.length, 'record', 'records') },
+    { href: '/account/profile', label: 'People you book for', note: String(family.length) },
+    { href: '/account/pets', label: 'Pets', note: pets.length ? String(pets.length) : 'Add a pet' },
+    { href: '/account/labs', label: 'Lab orders and results' },
+    { href: '/account/pharmacy', label: 'Medicine orders' },
+    { href: '/account/home-care', label: 'Home care requests' },
+    { href: '/account/notifications', label: 'Appointment updates' },
+    { href: '/surgeries', label: 'Surgery enquiries' },
   ]
 
-  return <PatientWorkspace title={`Welcome, ${user.name}`} description="Manage your visits and care for your household.">
-    <section className="care-next-visit">
-      <span className="care-service-icon"><CalendarDays size={22} aria-hidden="true" /></span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm text-muted-foreground">{next ? 'Next appointment' : 'Your appointments'}</p>
-        <h2 className="mt-1 text-xl">{next?.doctor_name ?? 'No upcoming visits'}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {next?.starts_at ? `${slotDay(next.starts_at)}, ${slotTime(next.starts_at)} IST` : 'Search for a doctor and compare visit options and fees.'}
-        </p>
-        {next && <p className="mt-1 text-sm font-medium">{awaitingPayment ? 'Awaiting payment' : next.status === 'requested' ? 'Awaiting clinic confirmation' : 'Confirmed'}</p>}
+  return <PatientWorkspace title={`Welcome, ${user.name?.trim().split(/\s+/)[0] || 'there'}`}>
+    <section className="pd-next" aria-labelledby="next-heading">
+      <div>
+        <p>{next ? 'Your next visit' : 'You have no visits booked'}</p>
+        <h2 id="next-heading">{next ? (next.starts_at ? `${slotDay(next.starts_at)}, ${slotTime(next.starts_at)}` : 'Time to be confirmed') : 'Book a doctor'}</h2>
+        <p>{next
+          ? `${next.doctor_name}, ${next.speciality}. ${visitModeLabel(next.kind)}. ${appointmentStatusLabel(next.status, next.payment_required)}.`
+          : 'See fees and free times before you book.'}</p>
       </div>
-      <Link href={awaitingPayment ? `/account/checkout/${encodeURIComponent(next.id)}` : next ? '/account' : '/search'} className="care-button">
-        {awaitingPayment ? 'Continue to payment' : next ? 'View appointments' : 'Find a doctor'}
-      </Link>
-    </section>
-    <section className="mt-8" aria-labelledby="household-heading">
-      <h2 id="household-heading" className="text-xl">Your household</h2>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {household.map(({ href, label, value, Icon }) => <Link key={href} href={href} className="care-panel flex items-center gap-3 p-4 hover:bg-soft">
-          <span className="care-service-icon"><Icon size={19} aria-hidden="true" /></span>
-          <span className="flex-1 font-medium">{label}</span>
-          <span className="font-semibold text-primary">{value}</span>
-        </Link>)}
+      <div className="vc-actions">
+        {step && step.href !== '/account' && <Link href="/account" className="care-secondary">Manage visit</Link>}
+        {step
+          ? <Link href={step.href} className={step.primary ? 'care-button' : 'care-secondary'} {...(step.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{step.label}</Link>
+          : <Link href="/search" className="care-button">Find a doctor</Link>}
       </div>
     </section>
-    <section className="mt-8" aria-labelledby="care-records-heading">
-      <h2 id="care-records-heading" className="text-xl">Records and requests</h2>
-      <div className="mt-3 flex flex-wrap gap-x-6">
-        <Link href="/account/records" className="care-text-link"><ClipboardList size={18} aria-hidden="true" />Notes and prescriptions</Link>
-        <Link href="/account/home-care" className="care-text-link"><HeartHandshake size={18} aria-hidden="true" />Home care requests</Link>
-        <Link href="/account/labs" className="care-text-link">Lab orders and results</Link>
-        <Link href="/account/notifications" className="care-text-link">Appointment updates</Link>
-        <Link href="/surgeries" className="care-text-link">Surgery enquiries</Link>
+
+    <div className="pd-section">
+      <VisitCalendar visits={items} today={today} listTitle="Next visits"
+        empty="You have no visits coming up." emptyAction={next ? { href: '/search', label: 'Find a doctor' } : undefined} />
+    </div>
+
+    {vitals.length > 0 && <section className="pd-section" aria-labelledby="vitals-heading">
+      <h2 id="vitals-heading">Your last readings</h2>
+      <VitalsCards people={vitals} />
+    </section>}
+
+    <section className="pd-section" aria-labelledby="links-heading">
+      <h2 id="links-heading">Records and requests</h2>
+      <div className="pd-links">
+        {links.map(({ href, label, note }) => <Link key={href} href={href}>{label}{note && <span>{note}</span>}</Link>)}
       </div>
     </section>
   </PatientWorkspace>

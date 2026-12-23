@@ -15,6 +15,6 @@ export function MobileNavigation() {
   if (['/practice', '/admin', '/sign-in', '/sign-up', '/welcome'].some(prefix => path.startsWith(prefix))) return null
   return <nav aria-label="Mobile navigation" className="mobile-care-nav">{links.map(({ href, label, Icon }) => {
     const active = href === '/' ? path === '/' : href === '/search' ? path.startsWith('/search') || path.startsWith('/doctor') || path.startsWith('/book') : href === '/account' ? path === '/account' || path === '/dashboard/patient' : path.startsWith(href)
-    return <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={`mobile-care-link ${href === '/search' ? 'mobile-care-search' : ''} ${active ? 'is-active' : ''}`}><Icon className="size-5" /><span>{label}</span></Link>
+    return <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={`mobile-care-link ${active ? 'is-active' : ''}`}><Icon className="size-5" /><span>{label}</span></Link>
   })}</nav>
 }

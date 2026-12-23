@@ -22,7 +22,7 @@ export default async function AppointmentCheckout({params}:{params:Promise<{book
  const payable=b.status==='requested'&&b.live&&b.invoice_state==='UNPAID'
  const orders=await getDb().query<{external_id:string;state:string}>("SELECT external_id,state FROM payment_orders WHERE invoice_id=$1 AND gateway='cashfree' AND external_id IS NOT NULL ORDER BY created_at DESC LIMIT 10",[b.invoice_id])
  return <PatientWorkspace title={confirmed?'Appointment scheduled':'Confirm your appointment'} description="Cashfree sandbox · test payments only. No real money is collected.">
-  <section className="mx-auto max-w-xl rounded-2xl border border-border bg-card p-6">
+  <section className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
    <h2 className="text-xl">{b.doctor_name}</h2><p className="mt-3">{slotDay(b.starts_at)} · {slotTime(b.starts_at)} IST</p>
    {b.is_demo&&<p className="mt-3 rounded-lg bg-soft p-3 text-sm">Demo appointment with a sample profile. Test payment only; no medical visit is arranged.</p>}
    <p className="mt-2 text-sm">{b.kind.replaceAll('_',' ')} · {Math.round((Date.parse(b.ends_at)-Date.parse(b.starts_at))/60000)} minutes</p>

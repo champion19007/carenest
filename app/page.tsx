@@ -1,107 +1,118 @@
 import Link from 'next/link'
-import {ArrowRight,Baby,Bone,Brain,CalendarDays,Clock3,FlaskConical,HeartHandshake,HeartPulse,House,PawPrint,Sparkles,Stethoscope,Thermometer,Video} from 'lucide-react'
+import {Suspense} from 'react'
 import {SiteHeader} from '@/components/site-header'
 import {SiteFooter} from '@/components/site-footer'
-import {DiscoverySearch,SpecialtyChips} from '@/components/discovery-search'
-import {ProviderCard} from '@/components/provider-card'
-import {Photo} from '@/components/photo'
-import {photos, photoUrl} from '@/lib/images'
-import {searchDoctors} from '@/lib/db/sql'
+import {HomeSearch} from '@/components/home-search'
+import {ScrollRow} from '@/components/scroll-row'
+import {initialsOf} from '@/components/avatar'
+import {photos,photoUrl} from '@/lib/images'
+import {searchDoctors,type DoctorRow} from '@/lib/db/sql'
+import {openDays} from '@/lib/db/slots'
+import {dayTiles} from '@/lib/availability'
 import {currentUser} from '@/lib/auth'
 import {nextHomeAppointment} from '@/lib/db/home'
-import {slotDay,slotTime} from '@/lib/slot-format'
-import {glossary,services as careServices,trustPoints} from '@/lib/content'
+import {istDateKey,slotDay,slotTime} from '@/lib/slot-format'
+import {glossary,services,trustPoints} from '@/lib/content'
 export const dynamic='force-dynamic'
-/* The four front doors, in the order the reference puts them. Each tint is a
-   flat wash rather than a photograph: Mend has no licensed clinical
-   photography, and a stock face standing in for an Indian clinician would be
-   the wrong promise on the first screen a patient sees. */
-const entryPoints=[
- {href:'/search?video=1',label:'Video consultation',note:'Speak to a clinician from home.',Icon:Video,photo:photos.teleconsult},
- {href:'/search',label:'Find doctors near you',note:'Compare fees, then request a time.',Icon:Stethoscope,photo:photos.heroConsult},
- {href:'/labs',label:'Lab tests',note:'Request a published lab package.',Icon:FlaskConical,photo:photos.lab},
- {href:'/surgeries',label:'Planned surgery',note:'Record an enquiry for review.',Icon:HeartPulse,photo:photos.theatre},
+
+/* Photographs stand for a kind of service, never for a named person. */
+const servicePhoto:Record<string,(typeof photos)[keyof typeof photos]>={doctors:photos.reception,video:photos.teleconsult,labs:photos.lab,surgeries:photos.theatre,'home-care':photos.heroConsult,pets:photos.petDog}
+const homeCareLinks=[
+ {href:'/home-care/request?service=nursing',label:'Nurses at home'},
+ {href:'/home-care#services',label:'Home visits and care homes'},
+ {href:'/home-care?for=pet',label:'Home care for pets'},
 ]
-/* Photography on the category cards only. A clinic photo attached to a named
-   clinic would be inventing what that building looks like, and the schema
-   holds no image a clinic actually supplied. */
-const serviceImage:Record<string,typeof photos.lab>={doctors:photos.reception,video:photos.clinicianPhone,labs:photos.lab,surgeries:photos.theatreTeam,pets:photos.petDog}
-/* Shortcuts into search by reason rather than by speciality, for the patient
-   who knows the symptom but not which kind of doctor treats it. */
-const concerns=[
- {q:'General Physician',label:'Fever, cold or cough',Icon:Thermometer},
- {q:'Dermatologist',label:'Skin, hair or acne',Icon:Sparkles},
- {q:'Paediatrician',label:'Child not feeling well',Icon:Baby},
- {q:'Gynecologist',label:'Women’s health',Icon:HeartPulse},
- {q:'Orthopedist',label:'Bone or joint pain',Icon:Bone},
- {q:'Psychiatrist',label:'Stress or low mood',Icon:Brain},
+/* Search by reason, for someone who knows the symptom but not which kind of
+   doctor treats it. Spellings differ between listings, so each reason names
+   every spelling it may be filed under. */
+const reasons=[
+ {label:'Fever, cold or cough',specialities:['General Physician']},
+ {label:'Skin, hair or acne',specialities:['Dermatologist']},
+ {label:'Child not feeling well',specialities:['Paediatrician','Pediatrician']},
+ {label:'Women’s health',specialities:['Gynaecologist','Gynecologist']},
+ {label:'Bone or joint pain',specialities:['Orthopaedic','Orthopedist','Orthopaedist']},
+ {label:'Stress or low mood',specialities:['Psychiatrist']},
 ]
-const serviceHref:Record<string,string>={doctors:'/search',video:'/search?video=1',labs:'/labs',surgeries:'/surgeries',pets:'/pets'}
-const serviceIcon:Record<string,typeof Stethoscope>={doctors:Stethoscope,video:Video,labs:FlaskConical,surgeries:HeartPulse,pets:PawPrint}
-const services=[{href:'/search',label:'Clinic visits',Icon:Stethoscope},{href:'/search?video=1',label:'Video consultations',Icon:Video},{href:'/home-care',label:'Home care',Icon:House},{href:'/pets',label:'Pet care',Icon:PawPrint}]
+
 export default async function HomePage(){
- const [doctors,user]=await Promise.all([searchDoctors({kind:'human',sort:'rating',limit:3}),currentUser()])
- const next=user?await nextHomeAppointment(user.id):undefined
+ const doctors=searchDoctors({kind:'human',sort:'rating',limit:1000})
+ doctors.catch(()=>{}) // Reported where it is awaited, below.
+ const user=await currentUser(),next=user?await nextHomeAppointment(user.id):undefined
+ const paying=next?.status==='requested'&&next.payment_required
  return <main className="min-h-screen bg-background"><SiteHeader/>
-  <section className="lp-hero">
-   <div className="lp-hero-copy">
-    {user?.name&&<p className="mb-5 text-sm font-medium text-muted-foreground">Welcome back, {user.name.trim().split(/\s+/)[0]}</p>}
-    <h1>Care that fits your family</h1>
-    <p className="lp-hero-lede">Find a doctor who feels right for you, see the consultation fee before you book, and choose a time that fits your week.</p>
-    <div className="lp-hero-actions">
-     <Link href="/search" className="care-button lp-hero-cta">Find a doctor</Link>
-     <Link href="/search?video=1" className="care-secondary lp-hero-cta">Talk to one today</Link>
-    </div>
-    <ol className="lp-hero-steps">
-     <li><b>1</b>Search</li><li><b>2</b>Compare fees</li><li><b>3</b>Pick a time</li><li><b>4</b>Confirm</li>
-    </ol>
-   </div>
-   <div className="lp-hero-art">
-    <img src={photoUrl(photos.heroConsult,900,5/4)} srcSet={`${photoUrl(photos.heroConsult,900,5/4)} 1x, ${photoUrl(photos.heroConsult,1800,5/4)} 2x`} alt={photos.heroConsult.alt} fetchPriority="high" decoding="async"/>
-   </div>
-  </section>
-  <section className="care-container lp-hero-tools">
-   <DiscoverySearch/>
-   <p className="mt-3 text-sm text-muted-foreground">Compare consultation fees before you choose.</p>
-   <nav aria-label="Choose your care" className="care-entry-row mt-5">{services.map(({href,label,Icon})=><Link href={href} key={href} className="care-entry"><Icon className="size-4" aria-hidden="true"/>{label}</Link>)}</nav>
-  </section>
-  <div className="care-container pb-16">
-   <section className="pt-10" aria-labelledby="lp-entry"><h2 id="lp-entry" className="sr-only">Ways to get care</h2>
-    <div className="lp-cards">{entryPoints.map(({href,label,note,Icon,photo})=><Link key={href} href={href} className="lp-card">
-     <span className="lp-card-art"><img src={photoUrl(photo,520,4/3)} srcSet={`${photoUrl(photo,520,4/3)} 1x, ${photoUrl(photo,1040,4/3)} 2x`} alt="" loading="lazy" decoding="async"/><span className="lp-card-icon"><Icon className="size-5" aria-hidden="true"/></span></span>
-     <span className="lp-card-body"><strong>{label}</strong><span>{note}</span></span></Link>)}</div></section>
-   <section className="mt-12 border-t border-border pt-9"><div className="care-section-heading"><div>
-    <h2 className="text-2xl">Consult a doctor for a common concern</h2>
-    <p className="mt-2 text-sm text-muted-foreground">Start from the reason for your visit when you are not sure which specialist to choose.</p></div>
-    <Link href="/search" className="care-text-link">All specialities<ArrowRight className="size-4"/></Link></div>
-    <div className="lp-concerns mt-7">{concerns.map(({q,label,Icon})=><Link key={label} href={'/search?q='+encodeURIComponent(q)} className="lp-concern">
-     <i aria-hidden="true"><Icon className="size-8"/></i><strong>{label}</strong><span>Consult now</span></Link>)}</div></section>
-   <section className="mt-12 border-t border-border pt-9"><div className="care-section-heading"><div>
-    <h2 className="text-2xl">Book an in-clinic appointment</h2>
-    <p className="mt-2 text-sm text-muted-foreground">What each kind of request actually covers, before you make one.</p></div></div>
-    <div className="lp-specialities mt-7">{careServices.map(s=>{const Icon=serviceIcon[s.slug]??Stethoscope;return <Link key={s.slug} href={serviceHref[s.slug]??'/search'} className="lp-speciality">
-     <span className="lp-speciality-art"><img src={photoUrl(serviceImage[s.slug]??photos.reception,460,16/11)} srcSet={`${photoUrl(serviceImage[s.slug]??photos.reception,460,16/11)} 1x, ${photoUrl(serviceImage[s.slug]??photos.reception,920,16/11)} 2x`} alt="" loading="lazy" decoding="async"/><span className="lp-card-icon"><Icon className="size-5" aria-hidden="true"/></span></span>
-     <strong>{s.name}</strong><p>{s.oneLine}</p></Link>})}</div></section>
-   {next&&<section className="care-next-visit mt-8" aria-label="Your next appointment"><CalendarDays className="size-6 shrink-0"/><div className="flex-1"><p className="text-sm text-muted-foreground">{next.status==='requested'?(next.payment_required?'Awaiting payment':'Awaiting clinic confirmation'):'Upcoming appointment'}</p><h2 className="mt-1 text-lg">{next.doctor_name}</h2><p className="mt-2 flex flex-wrap items-center gap-2 text-sm"><Clock3 className="size-4"/>{slotDay(next.starts_at)} · {slotTime(next.starts_at)} IST</p></div><Link href={next.status==='requested'&&next.payment_required?`/account/checkout/${encodeURIComponent(next.id)}`:'/account'} className="care-button">{next.status==='requested'&&next.payment_required?'Continue to payment':'View visit'}<ArrowRight className="size-4"/></Link></section>}
-   <section className="care-home-preview"><div><h2 className="mt-3 text-3xl">Nursing, home visits and supported stays</h2><p className="mt-4 max-w-sm text-sm leading-7 text-muted-foreground">Plan nursing support, a doctor’s visit at home, or a supported stay. For people and pets.</p><Link href="/home-care" className="care-text-link mt-5">Explore home care<ArrowRight className="size-4"/></Link><Link href="/home-care?for=pet" className="care-text-link mt-2"><PawPrint className="size-4"/>Home care for pets<ArrowRight className="size-4"/></Link></div><div className="care-home-choices">{[{Icon:HeartHandshake,title:'Nurses at home',body:'Recovery visits and ongoing support.',href:'/home-care/request?service=nursing'},{Icon:Stethoscope,title:'Doctor & vet home visits',body:'Explore clinicians who offer home visits.',href:'/home-care'},{Icon:House,title:'Care homes & pet stays',body:'Residential support, boarding and assisted stays.',href:'/home-care#home-care-services'}].map(({Icon,title,body,href})=><Link key={title} href={href}><span className="care-service-icon"><Icon className="size-5"/></span><div><h3 className="text-base">{title}</h3><p className="mt-1 text-sm text-muted-foreground">{body}</p></div><ArrowRight className="size-4 shrink-0"/></Link>)}</div></section>
-   <section className="border-t border-border py-9"><div className="care-section-heading"><div><h2 className="text-2xl">Find care by specialty</h2><p className="mt-2 text-sm text-muted-foreground">Start with a general physician if you’re unsure.</p></div><Link className="care-text-link" href="/search">All specialties<ArrowRight className="size-4"/></Link></div><SpecialtyChips/></section>
-   <section className="pt-4"><div className="care-section-heading"><div><h2 className="text-2xl">Doctors to explore</h2><p className="mt-2 text-sm text-muted-foreground">Review experience, consultation types and fees.</p></div><Link className="care-text-link" href="/search">All doctors<ArrowRight className="size-4"/></Link></div><div className="grid gap-4 lg:grid-cols-3">{doctors.map(doctor=><ProviderCard doctor={doctor} key={doctor.id}/>)}</div>{!doctors.length&&<div className="care-panel p-6"><h3 className="text-lg">No doctors listed yet</h3><p className="mt-2 text-sm text-muted-foreground">Please check back, or contact support for help finding your next step.</p><Link className="care-text-link mt-3" href="/help">Get help<ArrowRight className="size-4"/></Link></div>}</section>
-   <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6"><p className="text-sm text-muted-foreground">A doctor, nurse or care provider?</p><Link href="/for-providers" className="care-text-link">Explore Mend for providers<ArrowRight className="size-4"/></Link></div>
-   <section className="lp-reading mt-14 border-t border-border pt-9">
-    <div><h2 className="text-2xl">Understand the words on your appointment</h2>
-     <p className="mt-3 text-sm leading-6 text-muted-foreground">Plain explanations of the statuses Mend uses, so nothing about a booking is a surprise.</p>
-     <Link href="/help" className="care-button mt-6">Visit the help centre</Link></div>
-    <div className="lp-reading-list">{glossary.slice(0,4).map(g=><article className="lp-term" key={g.term}><strong>{g.term}</strong><p>{g.plain}</p></article>)}</div></section>
-   <section className="mt-14 border-t border-border pt-9"><div className="care-section-heading"><div>
-    <h2 className="text-2xl">How Mend keeps this honest</h2>
-    <p className="mt-2 text-sm text-muted-foreground">What the platform checks, and what it does not claim.</p></div></div>
-    <div className="lp-trust mt-7">{trustPoints.map(t=><article key={t.title}><strong>{t.title}</strong><p>{t.body}</p></article>)}</div></section>
-   <section className="lp-phone mt-14">
-    <div className="lp-handset" aria-hidden="true"><div className="lp-handset-screen"><i/><i/><i/><i/></div></div>
-    <div><h2>Mend on your phone</h2>
-     <p className="mt-4 max-w-md">The whole of Mend works in your phone&rsquo;s browser — book a visit, join a video consultation and keep prescriptions in one place. There is no app to install.</p>
-     <div className="mt-7 flex flex-wrap gap-3"><Link href="/sign-up" className="care-button">Create an account</Link>
-      <Link href="/search" className="care-button-secondary">Find a doctor</Link></div></div></section>
-  </div><SiteFooter/>
+  {next&&<section className="home-next" aria-label="Your next appointment"><div className="care-container">
+   <div><h2>{next.doctor_name}, {slotDay(next.starts_at)} at {slotTime(next.starts_at)} IST</h2><p className="text-sm text-muted-foreground">{next.status==='requested'?(next.payment_required?'Waiting for your payment':'Waiting for the clinic to confirm'):'Confirmed'}</p></div>
+   <Link href={paying?`/account/checkout/${encodeURIComponent(next.id)}`:'/account'} className={paying?'care-button':'care-secondary'}>{paying?'Continue to payment':'View visit'}</Link>
+  </div></section>}
+
+  <section className="home-hero"><div className="care-container">
+   {user?.name&&<p className="mb-3">Welcome back, {user.name.trim().split(/\s+/)[0]}</p>}
+   <h1>Find a doctor and book a time</h1>
+   <p>Search by speciality, reason or name. You see the consultation fee before you ask for an appointment.</p>
+   <HomeSearch/>
+   <nav aria-label="Other ways to get care" className="home-shortcuts"><Link href="/search">All doctors</Link><Link href="/search?video=1">Video consultation</Link><Link href="/home-care">Home care</Link><Link href="/labs">Lab tests</Link><Link href="/pets">Pet care</Link></nav>
+  </div></section>
+
+  <Suspense fallback={<SpecialitiesLoading/>}><Specialities doctors={doctors}/></Suspense>
+  <section className="band band-grey" aria-labelledby="soon-title"><div className="care-container"><Suspense fallback={<SoonLoading/>}><AvailableSoon doctors={doctors}/></Suspense></div></section>
+
+  <section className="band" aria-labelledby="services-title"><div className="care-container">
+   <h2 id="services-title" className="mb-5">What you can arrange on Mend</h2>
+   <div className="service-rows">{services.map(s=><article key={s.slug}>
+    <img src={photoUrl(servicePhoto[s.slug],160,1)} srcSet={`${photoUrl(servicePhoto[s.slug],160,1)} 1x, ${photoUrl(servicePhoto[s.slug],320,1)} 2x`} alt="" width={160} height={160} loading="lazy" decoding="async" style={{objectPosition:servicePhoto[s.slug].focus}}/>
+    <div><h3><Link href={s.href}>{s.name}</Link></h3><p>{s.oneLine}</p>
+     {s.slug==='home-care'&&<ul>{homeCareLinks.map(l=><li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}</ul>}</div>
+   </article>)}</div>
+  </div></section>
+
+  <section className="band band-grey"><div className="care-container split">
+   <div><h2 className="mb-4">What Mend checks, and what it does not claim</h2>
+    <dl className="defs">{trustPoints.map(t=><div key={t.title}><dt>{t.title}</dt><dd>{t.body}</dd></div>)}</dl></div>
+   <div><h2 className="mb-4">What the words on your appointment mean</h2>
+    <dl className="defs">{glossary.map(g=><div key={g.term}><dt>{g.term}</dt><dd>{g.plain}</dd></div>)}</dl>
+    <Link href="/help" className="care-text-link mt-2">Visit the help centre</Link></div>
+  </div></section>
+
+  <section className="band"><div className="care-container split">
+   <div><h2>For doctors and clinics</h2><p className="mt-3 max-w-md text-muted-foreground">Publish your hours, accept appointment requests and keep records of each visit. Your registration is checked before your profile is listed.</p>
+    <div className="mt-5 flex flex-wrap gap-3"><Link href="/for-providers" className="care-secondary">Mend for clinics</Link><Link href="/join" className="care-secondary">Register your practice</Link></div></div>
+   <div><h2>Use Mend in your phone’s browser</h2><p className="mt-3 max-w-md text-muted-foreground">Book visits, join video consultations and read your prescriptions from the same account. There is no app to install.</p>
+    {!user&&<Link href="/sign-up" className="care-secondary mt-5">Create an account</Link>}</div>
+  </div></section>
+  <SiteFooter/>
  </main>
 }
+
+async function Specialities({doctors}:{doctors:Promise<DoctorRow[]>}){
+ const counts=new Map<string,number>()
+ for(const d of await doctors)counts.set(d.speciality,(counts.get(d.speciality)??0)+1)
+ const list=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
+ return <section className="band"><div className="care-container">
+  {list.length>0&&<div className="mb-10"><div className="band-head"><h2>Doctors by speciality</h2><Link href="/search" className="care-text-link">See all doctors</Link></div>
+   <nav aria-label="Doctors by speciality" className="link-grid">{list.map(([name,count])=><Link key={name} href={`/search?speciality=${encodeURIComponent(name)}`}><span>{name}</span><span>{count} {count===1?'doctor':'doctors'}</span></Link>)}</nav></div>}
+  <h2 className="mb-2">Common reasons to book</h2>
+  <p className="mb-5 text-muted-foreground">Start here if you are not sure which doctor to see.</p>
+  <nav aria-label="Common reasons to book" className="link-grid">{reasons.map(r=>{const speciality=r.specialities.find(s=>counts.has(s));return <Link key={r.label} href={speciality?`/search?speciality=${encodeURIComponent(speciality)}`:`/search?q=${encodeURIComponent(r.specialities[0])}`}><span>{r.label}</span><span>{speciality??r.specialities[0]}</span></Link>})}</nav>
+ </div></section>
+}
+
+const TILES=4
+async function AvailableSoon({doctors}:{doctors:Promise<DoctorRow[]>}){
+ const all=(await doctors).filter(d=>!d.catalogue_only),open=await openDays(all.map(d=>d.id)),today=istDateKey(new Date())
+ const soon=all.map(doctor=>{const tiles=dayTiles(open[doctor.id]??{},today);return {doctor,tiles,first:tiles.findIndex(t=>t.open>0)}})
+  .filter(d=>d.first>=0).sort((a,b)=>a.first-b.first).slice(0,9)
+ if(!soon.length)return <><h2 id="soon-title">Doctors with times this week</h2><p className="mt-3 max-w-xl text-muted-foreground">No doctor has published an open time for the next seven days. You can still read profiles and fees.</p><div className="mt-5 flex flex-wrap gap-3"><Link href="/search" className="care-secondary">See all doctors</Link><Link href="/help" className="care-secondary">Get help</Link></div></>
+ return <ScrollRow heading={<h2 id="soon-title">Doctors with times this week</h2>} label="Doctors with times this week">{soon.map(({doctor,tiles,first})=>{
+  const from=first<TILES?0:tiles.length-TILES,profile=`/doctor/${doctor.slug}`
+  return <article key={doctor.id} className="soon">
+   <div className="soon-who"><span className="soon-face" aria-hidden="true">{initialsOf(doctor.name)}</span><div className="min-w-0"><h3><Link href={profile}>{doctor.name}</Link></h3><p>{doctor.speciality}</p></div></div>
+   <p className="soon-facts">{doctor.clinic||'Clinic details on profile'}{doctor.locality&&`, ${doctor.locality}`}<br/><strong>₹{doctor.fee.toLocaleString('en-IN')}</strong> consultation fee{doctor.is_demo&&<><br/>Sample profile</>}</p>
+   <div className="soon-days">{tiles.slice(from,from+TILES).map(t=>t.open
+     ?<Link key={t.day} href={`${profile}?date=${t.day}#book`} aria-label={`${t.weekday} ${t.date}, open times with ${doctor.name}`}><strong>{t.weekday}</strong><span>{t.date}</span><span>Open</span></Link>
+     :<div key={t.day}><span>{t.weekday}</span><span>{t.date}</span><span>No times</span></div>)}
+    <Link href={profile} className="soon-more" aria-label={`More times with ${doctor.name}`}><span>More</span></Link></div>
+  </article>})}</ScrollRow>
+}
+
+function SpecialitiesLoading(){return <section className="band" role="status" aria-label="Loading specialities"><div className="care-container"><div className="bone h-8 w-64"/><div className="link-grid mt-7" aria-hidden="true">{Array.from({length:8},(_,i)=><div key={i} className="flex h-[3.3rem] items-center border-b border-border"><span className="bone h-4 w-40"/></div>)}</div><div className="bone mt-10 h-8 w-64"/><div className="mt-5 h-48"/></div></section>}
+function SoonLoading(){return <div role="status" aria-label="Loading doctors with open times"><h2 id="soon-title" className="mb-6">Doctors with times this week</h2><div className="scroll-row" aria-hidden="true">{[0,1,2].map(i=><div key={i} className="soon h-[20.5rem]"><div className="soon-who"><span className="soon-face"/><span className="bone h-5 w-40"/></div><div className="soon-days">{[0,1,2,3,4].map(n=><div key={n}/>)}</div></div>)}</div></div>}

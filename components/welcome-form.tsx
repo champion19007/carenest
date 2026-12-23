@@ -14,7 +14,7 @@ export function WelcomeForm({ next }: { next?: string }) {
       {next && <input type="hidden" name="next" value={next} />}
 
       <div>
-        <label htmlFor="name" className="sr-only">
+        <label htmlFor="name" className="block font-semibold">
           Your full name
         </label>
         <input
@@ -24,13 +24,12 @@ export function WelcomeForm({ next }: { next?: string }) {
           required
           maxLength={80}
           autoComplete="name"
-          placeholder="Your full name"
-          className="w-full rounded-lg border border-input bg-background px-4 py-4 text-lg outline-none focus:ring-2 focus:ring-ring"
+          className="field mt-2 text-lg"
         />
       </div>
 
       {state.error && (
-        <p role="alert" className="rounded-lg bg-warning/10 px-4 py-3 text-sm font-medium text-warning">
+        <p role="alert" className="care-feedback">
           {state.error}
         </p>
       )}
@@ -46,7 +45,7 @@ function Submit() {
     <button
       type="submit"
       disabled={status.pending}
-      className="min-h-14 w-full rounded-lg bg-cta font-semibold text-cta-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+      className="care-button w-full"
     >
       {status.pending ? 'Saving…' : 'Continue'}
     </button>

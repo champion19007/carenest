@@ -17,7 +17,11 @@ test('actual schedule generation anchors to the current IST date and respects cl
   await db.query('INSERT INTO provider.schedule_rules(id,doctor_id,weekday,start_minute,end_minute,duration_minutes) VALUES($1,$2,$3,540,600,30)',['schedule','provider',localDay.getUTCDay()])
   await service.materializeSlots(db,'provider',1,instant)
   const slots=await db.query('SELECT slot_start FROM provider.appointment_slots ORDER BY slot_start')
-  assert.equal(slots.length,2);assert.equal(slots[0].slot_start,'2030-06-02T03:30:00.000Z')
+  /* 09:00 to 10:00 in 30-minute visits: any five-minute mark from 09:00 to 09:30. */
+  assert.equal(slots.length,7);assert.equal(slots[0].slot_start,'2030-06-02T03:30:00.000Z');assert.equal(slots[6].slot_start,'2030-06-02T04:00:00.000Z')
+  await db.query("UPDATE provider.appointment_slots SET status='BLOCKED'");await db.query('UPDATE provider.schedule_rules SET duration_minutes=20')
+  await service.materializeSlots(db,'provider',1,instant)
+  assert.equal((await db.one('SELECT slot_end FROM provider.appointment_slots ORDER BY slot_start LIMIT 1')).slot_end,'2030-06-02T03:50:00.000Z','reopened times take the new visit length')
   await db.query("INSERT INTO provider.schedule_exceptions(doctor_id,day,closed) VALUES('provider','2030-06-02',true)")
   await db.query('DELETE FROM provider.appointment_slots')
   await service.materializeSlots(db,'provider',1,instant);assert.equal(Number((await db.one('SELECT count(*) n FROM provider.appointment_slots')).n),0)

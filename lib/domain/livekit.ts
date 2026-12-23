@@ -4,6 +4,7 @@ import {randomUUID} from 'node:crypto'
 import {ensureSchema,getDb,type Db} from '@/lib/db/client'
 import {localMode,privateKey} from '@/lib/secrets'
 import {hostedDemoVideoHostId} from '@/lib/demo-booking'
+import {reportError} from '@/lib/observability'
 import {reject} from './errors'
 
 export function livekitConfiguration(){
@@ -38,7 +39,7 @@ export async function provisionLivekit(id:string){
  // Deterministic opaque name makes retries safe after an uncertain create outcome.
  const name=room!.external_id??'cn_'+room!.request_ref.replaceAll('-','')
  await getDb().query("UPDATE video_sessions SET state='PROVISIONING',external_id=$2 WHERE id=$1 AND state IN ('PENDING','PROVISIONING')",[room!.id,name])
- await client().createRoom({name,maxParticipants:2,emptyTimeout:300,departureTimeout:30})
+ try{await client().createRoom({name,maxParticipants:2,emptyTimeout:300,departureTimeout:30})}catch(e){reportError(e,'livekit.unreachable');reject('VIDEO_UNREACHABLE','The video service is not responding. Try again in a moment. If it keeps happening, contact the clinic.',503)}
  try{const current=await eligible(getDb(),id);if(current.revision!==b.revision)reject('REVISION','The appointment changed.',409)
  const saved=await getDb().one("UPDATE video_sessions SET state='READY',error_code=NULL,updated_at=now() WHERE id=$1 AND state<>'CANCELLED' AND EXISTS(SELECT 1 FROM patient.bookings WHERE id=$2 AND revision=$3 AND status='confirmed') RETURNING id",[room!.id,id,b.revision]);if(!saved)reject('REVISION','The appointment changed.',409)
  }catch(e){await deleteRoom(name);await getDb().query("UPDATE video_sessions SET state='CANCELLED',updated_at=now() WHERE id=$1",[room!.id]);throw e}

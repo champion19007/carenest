@@ -8,7 +8,7 @@ export const dynamic='force-dynamic'
 export default async function Appearance(){
  await requireUser('/account/appearance')
  return <PatientWorkspace title="Appearance" description="Choose how Mend looks on this device.">
-  <section className="max-w-xl rounded-2xl border border-border bg-card p-6">
+  <section className="max-w-xl rounded-xl border border-border bg-card p-6">
    <ThemeToggle labelled/>
    <p className="mt-4 text-sm leading-7 text-muted-foreground">
     <strong className="font-medium text-foreground">System</strong> is the default. It follows the light or dark setting

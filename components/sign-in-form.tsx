@@ -7,8 +7,21 @@ import { requestOtp, verifyOtp, type ActionState } from '@/app/actions/auth'
 
 const empty: ActionState = {}
 
-export function SignInForm({ next, google,whatsapp=false,localDemo=false,dualOtp=false,smsReady=true,setupNotice }: { next?: string; google?: boolean;whatsapp?:boolean;localDemo?:boolean;dualOtp?:boolean;smsReady?:boolean;setupNotice?:string }) {
-  const [channel,setChannel]=useState(dualOtp?'both':!smsReady&&whatsapp?'whatsapp':'sms')
+/** Keeps the ten digits of a typed or pasted number, dropping a leading +91 or 0. */
+const localDigits = (value: string) => {
+  const digits = value.replace(/\D/g, '')
+  return (digits.length > 10 ? digits.replace(/^(?:91|0)/, '') : digits).slice(0, 10)
+}
+
+export function SignInForm({ next, askName=false, google, whatsapp=false, dualOtp=false, smsReady=true, setupNotice }: { next?: string; askName?: boolean; google?: boolean; whatsapp?: boolean; dualOtp?: boolean; smsReady?: boolean; setupNotice?: string }) {
+  const channels = [
+    ...(dualOtp ? [['both', 'SMS and WhatsApp']] : []),
+    ...(smsReady ? [['sms', 'SMS']] : []),
+    ...(whatsapp ? [['whatsapp', 'WhatsApp']] : []),
+  ]
+  const [channel, setChannel] = useState(channels[0]?.[0] ?? 'sms')
+  const [number, setNumber] = useState('')
+  const [name, setName] = useState('')
   const [phoneState, requestAction] = useActionState(requestOtp, empty)
   const [verifyState, verifyAction] = useActionState(verifyOtp, empty)
 
@@ -28,19 +41,22 @@ export function SignInForm({ next, google,whatsapp=false,localDemo=false,dualOtp
         phone={phone}
         otpHint={phoneState.otpHint}
         next={next}
+        name={askName ? name : ''}
       />
     )
   }
 
   return (
     <form action={requestAction} className="mt-8 space-y-5">
-      {setupNotice&&!whatsapp&&<p role="status" className="rounded-lg bg-warning/10 px-4 py-3 text-sm font-medium text-warning">{setupNotice}</p>}
-      <fieldset className="min-w-0"><legend className="font-semibold">Receive your sign-in code</legend><div className="mt-3 flex flex-wrap gap-4">{dualOtp&&<label className="flex min-h-11 items-center gap-2"><input name="channel" type="radio" value="both" checked={channel==='both'} onChange={()=>setChannel('both')}/>SMS and WhatsApp</label>}<label className="flex min-h-11 items-center gap-2"><input name="channel" type="radio" value="sms" checked={channel==='sms'} onChange={()=>setChannel('sms')} disabled={!smsReady}/>{localDemo?'Local demo code':smsReady?'SMS':'SMS (setup required)'}</label>{whatsapp&&<label className="flex min-h-11 items-center gap-2"><input name="channel" type="radio" value="whatsapp" checked={channel==='whatsapp'} onChange={()=>setChannel('whatsapp')}/>WhatsApp</label>}</div></fieldset>
+      {setupNotice&&!whatsapp&&<p role="status" className="care-feedback">{setupNotice}</p>}
+      {askName && <label className="block font-semibold">Full name
+        <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" required minLength={2} maxLength={80} className="field mt-2 w-full font-normal" />
+      </label>}
       <div>
         <label htmlFor="phone" className="block font-semibold">
           Mobile number
         </label>
-        <div className="mt-2 flex min-h-14 overflow-hidden rounded-lg border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
+        <div className="mt-2 flex min-h-12 overflow-hidden rounded-lg border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
           <span className="flex items-center border-r border-border bg-muted px-4 font-semibold">
             +91
           </span>
@@ -50,19 +66,25 @@ export function SignInForm({ next, google,whatsapp=false,localDemo=false,dualOtp
             type="tel"
             inputMode="numeric"
             required
-            maxLength={10}
+            pattern="[6-9][0-9]{9}"
+            title="A 10-digit Indian mobile number"
+            value={number}
+            onChange={(event) => setNumber(localDigits(event.target.value))}
             autoComplete="tel-national"
             placeholder="9876543210"
             className="min-w-0 flex-1 bg-transparent px-4 text-lg outline-none"
           />
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          10 digits, no country code. Indian numbers only for now.
+          Indian mobile numbers only for now.
         </p>
       </div>
+      {channels.length > 1
+        ? <fieldset className="min-w-0"><legend className="font-semibold">Send the code by</legend><div className="mt-1 flex flex-wrap gap-x-5">{channels.map(([value, label]) => <label key={value} className="flex min-h-11 items-center gap-2"><input name="channel" type="radio" value={value} checked={channel === value} onChange={() => setChannel(value)} />{label}</label>)}</div></fieldset>
+        : <input type="hidden" name="channel" value={channel} />}
 
       {phoneState.error && (
-        <p role="alert" className="rounded-lg bg-warning/10 px-4 py-3 text-sm font-medium text-warning">
+        <p role="alert" className="care-feedback">
           {phoneState.error}
         </p>
       )}
@@ -81,7 +103,7 @@ export function SignInForm({ next, google,whatsapp=false,localDemo=false,dualOtp
               browser redirects and has to leave the page. */}
           <a
             href={`/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ''}`}
-            className="flex min-h-14 w-full items-center justify-center gap-3 rounded-lg border border-input bg-background font-semibold transition-colors hover:bg-muted"
+            className="care-secondary w-full"
           >
             <GoogleMark />
             Continue with Google
@@ -111,6 +133,7 @@ function VerifyStep({
   phone,
   otpHint,
   next,
+  name,
   channel,
   notice,
 }: {
@@ -120,6 +143,7 @@ function VerifyStep({
   phone: string
   otpHint?: string
   next?: string
+  name: string
   channel:string
   notice?:string
 }) {
@@ -136,6 +160,7 @@ function VerifyStep({
     <form action={action} className="mt-8 space-y-5">
       <input type="hidden" name="phone" value={phone} />
       <input type="hidden" name="next" value={next ?? ''} />
+      <input type="hidden" name="name" value={name} />
       <input type="hidden" name="channel" value={channel}/>
 
       <div>
@@ -155,12 +180,12 @@ function VerifyStep({
           autoComplete="one-time-code"
           required
           placeholder="------"
-          className="mt-3 w-full rounded-lg border border-input bg-background px-4 py-4 text-center font-mono text-3xl tracking-[0.5em] outline-none focus:ring-2 focus:ring-ring"
+          className="mt-3 field text-2xl tracking-[0.4em]"
         />
       </div>
 
       {otpHint && (
-        <p className="flex items-start gap-2 rounded-lg bg-soft px-4 py-3 text-sm leading-6 text-primary">
+        <p className="flex items-start gap-2 rounded-lg bg-soft px-4 py-3 text-sm">
           <Info className="mt-0.5 size-4 shrink-0" />
           <span>
             Local demonstration only. No phone message was sent. Your code is:{' '}
@@ -171,18 +196,18 @@ function VerifyStep({
       {!otpHint&&notice&&<p role="status" className="text-sm text-muted-foreground">{notice}</p>}
 
       {state.error && (
-        <p role="alert" className="rounded-lg bg-warning/10 px-4 py-3 text-sm font-medium text-warning">
+        <p role="alert" className="care-feedback">
           {state.error}
         </p>
       )}
 
       <Submit label="Verify and continue" pending="Verifying…" />
-      <button type="submit" formAction={resendAction} formNoValidate disabled={cooldown>0} className="min-h-11 w-full text-sm font-semibold text-primary disabled:opacity-50">{cooldown>0?`Resend code in ${cooldown}s`:'Resend code'}</button>
+      <button type="submit" formAction={resendAction} formNoValidate disabled={cooldown>0} className="min-h-11 w-full font-medium underline disabled:opacity-50">{cooldown>0?`Resend code in ${cooldown}s`:'Resend code'}</button>
 
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="w-full text-center text-sm font-semibold text-primary hover:underline"
+        className="min-h-11 w-full font-medium underline"
       >
         Use a different number
       </button>
@@ -196,7 +221,7 @@ function Submit({ label, pending, disabled=false }: { label: string; pending: st
     <button
       type="submit"
       disabled={status.pending||disabled}
-      className="min-h-14 w-full rounded-lg bg-cta font-semibold text-cta-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+      className="care-button w-full"
     >
       {status.pending ? pending : label}
     </button>

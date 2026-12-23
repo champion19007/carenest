@@ -14,18 +14,19 @@ export async function practiceData(actorId:string){
  await ensureSchema()
  return getDb().transaction(async tx=>{
   const doctor=await practitioner(tx,actorId)
-  const appointments=await tx.query<{id:string;status:string;kind:string;starts_at:string;ends_at:string;subject_name:string;checked_in_at:string|null;started_at:string|null;fee:number}>(`SELECT b.id,b.status,b.kind,b.starts_at,b.ends_at,coalesce(p.name,f.name,u.name) subject_name,b.checked_in_at,b.started_at,b.fee
+  const appointments=await tx.query<{id:string;status:string;kind:string;starts_at:string;ends_at:string;subject_name:string;checked_in_at:string|null;started_at:string|null;fee:number;payment_required:boolean}>(`SELECT b.id,b.status,b.kind,b.starts_at,b.ends_at,coalesce(p.name,f.name,u.name) subject_name,b.checked_in_at,b.started_at,b.fee,b.payment_required
    FROM patient.bookings b JOIN patient.users u ON u.id=b.user_id LEFT JOIN patient.family_members f ON f.id=b.patient_for AND f.user_id=b.user_id
    LEFT JOIN patient.pets p ON p.id=b.pet_id AND p.owner_id=b.user_id WHERE b.doctor_id=$1 ORDER BY b.starts_at DESC NULLS LAST LIMIT 200`,[doctor.id])
   const invoices=await tx.query<{id:string;booking_id:string;total_paise:string;state:string;created_at:string;payment_required:boolean;booking_status:string}>(`SELECT i.id,i.booking_id,i.total_paise,i.state,i.created_at,b.payment_required,b.status booking_status FROM clinic.invoices i JOIN patient.bookings b ON b.id=i.booking_id WHERE b.doctor_id=$1 ORDER BY i.created_at DESC LIMIT 200`,[doctor.id])
   const rules=await tx.query<{weekday:number;start_minute:number;end_minute:number;duration_minutes:number}>('SELECT weekday,start_minute,end_minute,duration_minutes FROM provider.schedule_rules WHERE doctor_id=$1 AND enabled ORDER BY weekday,start_minute',[doctor.id])
   const closures=await tx.query<{day:string;reason:string}>('SELECT day,reason FROM provider.schedule_exceptions WHERE doctor_id=$1 AND closed ORDER BY day',[doctor.id])
+  const extraHours=await tx.query<{id:string;day:string;start_minute:number;end_minute:number}>("SELECT id,day,start_minute,end_minute FROM provider.extra_hours WHERE doctor_id=$1 AND day>=(now() AT TIME ZONE 'Asia/Kolkata')::date ORDER BY day,start_minute",[doctor.id])
   const metrics=await tx.one<{requests:string;confirmed:string;attended:string;no_shows:string;collected:string}>(`SELECT count(*) FILTER(WHERE status='requested') requests,count(*) FILTER(WHERE status='confirmed') confirmed,
    count(*) FILTER(WHERE status='attended') attended,count(*) FILTER(WHERE status='no_show') no_shows,
    (SELECT coalesce(sum(i.total_paise),0) FROM clinic.invoices i JOIN patient.bookings x ON x.id=i.booking_id WHERE x.doctor_id=$1 AND i.state='PAID') collected
    FROM patient.bookings WHERE doctor_id=$1`,[doctor.id])
   await tx.query("INSERT INTO audit_log(actor_id,action,resource) VALUES($1,'practice:read',$2)",[actorId,doctor.id])
-  return {doctor,appointments,invoices,rules,closures,metrics}
+  return {doctor,appointments,invoices,rules,closures,extraHours,metrics}
  })
 }
 export async function setSchedule(actorId:string,raw:unknown){
@@ -45,10 +46,31 @@ export async function setSchedule(actorId:string,raw:unknown){
   await tx.query("UPDATE provider.appointment_slots SET status='BLOCKED',version=version+1 WHERE doctor_id=$1 AND status='AVAILABLE' AND slot_start>now()",[doctor.id])
   await tx.query("INSERT INTO domain_events(kind,subject_id,payload,event_key) VALUES('provider.schedule_changed',$1,$2::jsonb,$3)",[doctor.id,JSON.stringify({doctorId:doctor.id}),'schedule_'+randomUUID()])
   await tx.query("INSERT INTO audit_log(actor_id,action,resource) VALUES($1,'schedule:update',$2)",[actorId,doctor.id])
+  return doctor.id
  })
 }
+const realDate=(day:string)=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&!Number.isNaN(Date.parse(day))&&new Date(day).toISOString().slice(0,10)===day
+/** Opens hours on one date only. Saving the same start again moves its end. */
+export async function addExtraHours(actorId:string,input:{day:string;start:number;end:number;duration:number}){
+ const {day,start,end,duration}=input
+ if(!realDate(day)||![start,end,duration].every(Number.isInteger)||start<0||end>1440||duration<5||duration>120||end-start<duration)reject('VALIDATION','Check the date and times. The hours must fit at least one patient.',400)
+ await ensureSchema()
+ return getDb().transaction(async tx=>{
+  const d=await practitioner(tx,actorId,true)
+  if(!(await tx.one<{valid:boolean}>("SELECT ($1::date+make_interval(mins=>$2::int)) AT TIME ZONE 'Asia/Kolkata'>now() AND $1::date<=(now() AT TIME ZONE 'Asia/Kolkata')::date+90 valid",[day,end]))?.valid)reject('VALIDATION','Choose hours that have not passed, within the next 90 days.',400)
+  if(await tx.one('SELECT day FROM provider.schedule_exceptions WHERE doctor_id=$1 AND day=$2 AND closed',[d.id,day]))reject('CLOSED','You closed this date, so it cannot take extra hours.',409)
+  await tx.query('INSERT INTO provider.extra_hours(id,doctor_id,day,start_minute,end_minute,duration_minutes) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(doctor_id,day,start_minute) DO UPDATE SET end_minute=EXCLUDED.end_minute,duration_minutes=EXCLUDED.duration_minutes',['extra_'+randomUUID(),d.id,day,start,end,duration])
+  await tx.query("INSERT INTO audit_log(actor_id,action,resource) VALUES($1,'schedule:extra-hours',$2)",[actorId,d.id])
+  return d.id
+ })
+}
+/** Booked visits stay; only the unbooked times stop being offered. */
+export async function removeExtraHours(actorId:string,id:string){
+ await ensureSchema()
+ await getDb().transaction(async tx=>{const d=await practitioner(tx,actorId,true);await tx.query('DELETE FROM provider.extra_hours WHERE id=$1 AND doctor_id=$2',[id,d.id]);await tx.query("INSERT INTO audit_log(actor_id,action,resource) VALUES($1,'schedule:extra-hours-removed',$2)",[actorId,d.id])})
+}
 export async function closeClinicDate(actorId:string,day:string,reason:string){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||Number.isNaN(new Date(day).getTime())||new Date(day).toISOString().slice(0,10)!==day||reason.length>200)reject('VALIDATION','Check the closure date and reason.',400)
+ if(!realDate(day)||reason.length>200)reject('VALIDATION','Check the closure date and reason.',400)
  await ensureSchema()
  await getDb().transaction(async tx=>{const d=await practitioner(tx,actorId,true);await tx.query('SELECT id FROM provider.doctors WHERE id=$1 FOR UPDATE',[d.id]);await tx.query('INSERT INTO provider.schedule_exceptions(doctor_id,day,reason) VALUES($1,$2,$3) ON CONFLICT(doctor_id,day) DO UPDATE SET closed=true,reason=$3',[d.id,day,reason]);await tx.query("UPDATE provider.appointment_slots SET status='BLOCKED',version=version+1 WHERE doctor_id=$1 AND status='AVAILABLE' AND (slot_start AT TIME ZONE 'Asia/Kolkata')::date=$2::date",[d.id,day]);await tx.query("INSERT INTO audit_log(actor_id,action,resource) VALUES($1,'schedule:closure',$2)",[actorId,d.id])})
 }

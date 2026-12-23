@@ -1,0 +1,104 @@
+/* Video call: waiting room, live call and ended screen. Imported by components/livekit-consultation.tsx only. */
+
+/* ---- waiting room and ended screen: follow the site theme ---- */
+.vc-lobby { display: grid; gap: 1.5rem; margin-top: 1.5rem; font-size: 1rem; line-height: 1.5; }
+.vc-lobby h2 { font-size: 1.375rem; line-height: 1.3; }
+.vc-preview { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius-xl); background: var(--card); color: var(--foreground); }
+.vc-preview video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.vc-preview-off { display: grid; justify-items: center; gap: .75rem; padding: 1rem; text-align: center; }
+.vc-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .75rem; }
+.vc-toggles button { display: flex; min-height: 48px; align-items: center; justify-content: center; gap: .5rem; border: 1px solid var(--input); border-radius: var(--radius-lg); background: var(--card); padding: .5rem .75rem; font-weight: 500; transition: background-color var(--t-control) var(--ease); }
+.vc-toggles button:hover { background: var(--surface); }
+.vc-toggles button[aria-pressed=true] { border-color: var(--foreground); box-shadow: inset 0 0 0 1px var(--foreground); }
+.vc-level { height: 6px; margin-top: .75rem; overflow: hidden; border-radius: 3px; background: var(--border); }
+.vc-level span { display: block; height: 100%; background: var(--foreground); transform: scaleX(0); transform-origin: left; }
+.vc-hint { margin-top: .5rem; color: var(--muted-foreground); }
+.vc-meeting { display: flex; align-items: center; gap: 1rem; padding-block: 1.25rem; border-block: 1px solid var(--border); }
+.vc-meeting p { color: var(--muted-foreground); }
+.vc-devices { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.vc-devices:empty { display: none; }
+.vc-device { display: grid; gap: .375rem; font-weight: 500; }
+.vc-device select { width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--input); border-radius: var(--radius-lg); background: var(--card); color: var(--foreground); padding: .5rem .75rem; font-weight: 400; }
+.vc-device select:disabled { color: var(--muted-foreground); }
+.vc-problem { padding: .75rem 1rem; border: 1px solid var(--foreground); border-radius: var(--radius-lg); background: var(--card); }
+.vc-join { width: 100%; min-height: 52px; margin-top: 1.25rem; font-size: 1rem; }
+.vc-small { margin-top: 1rem; color: var(--muted-foreground); }
+.vc-back { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+.vc-ended { max-width: 34rem; margin-top: 1.5rem; padding-block: 2rem; border-block: 1px solid var(--border); font-size: 1rem; line-height: 1.6; }
+.vc-ended h2 { font-size: 1.75rem; line-height: 1.25; }
+.vc-ended p { margin-top: .75rem; color: var(--muted-foreground); }
+.vc-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.vc-actions > * { min-height: 48px; font-size: 1rem; }
+.vc-initials { display: grid; width: 6rem; height: 6rem; flex-shrink: 0; place-items: center; border-radius: 50%; background: var(--secondary); color: var(--secondary-foreground); font-size: 2rem; font-weight: 600; }
+.vc-initials-small { width: 3.5rem; height: 3.5rem; font-size: 1.25rem; }
+@media (min-width: 900px) {
+  .vc-lobby { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+}
+
+/* ---- live call: the dialog carries the site's .dark class, so these tokens are the dark ones in both themes.
+   The red End button is the one fixed colour: the site has no red token. ---- */
+html:has(.vc-dialog[open]) { overflow: hidden; }
+.vc-dialog { --vc-end: #c9281f;
+  width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--background); color: var(--foreground); color-scheme: dark; font-size: 1rem; line-height: 1.4; }
+.vc-dialog::backdrop { background: var(--background); }
+.vc-dialog :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.vc-room { position: relative; display: flex; height: 100%; flex-direction: column; background: var(--background); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.vc-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; border-bottom: 1px solid var(--border); }
+.vc-who { min-width: 0; }
+.vc-who > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vc-who span { color: var(--muted-foreground); }
+.vc-meta { display: flex; flex-shrink: 0; align-items: center; gap: 1rem; }
+.vc-timer { font-variant-numeric: tabular-nums; }
+.vc-quality { display: inline-flex; align-items: center; gap: .5rem; }
+.vc-quality svg { fill: currentColor; }
+.vc-quality[data-weak] { font-weight: 600; }
+.vc-stage { position: relative; min-height: 0; flex: 1; overflow: hidden; }
+.vc-remote { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.vc-empty { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; padding: 1rem 1.5rem 7rem; text-align: center; }
+.vc-empty .vc-initials { margin-bottom: 1rem; background: var(--card); color: var(--foreground); }
+.vc-empty p { font-size: 1.25rem; }
+.vc-empty small { max-width: 26rem; color: var(--muted-foreground); font-size: 1rem; }
+.vc-self { position: absolute; right: 1rem; bottom: 7.25rem; display: grid; width: 13rem; aspect-ratio: 16 / 9; place-items: center; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
+.vc-self video { width: 100%; height: 100%; object-fit: cover; }
+.vc-self video[data-mirror] { transform: scaleX(-1); }
+.vc-self-off { display: flex; align-items: center; gap: .5rem; padding-bottom: 1.25rem; color: var(--muted-foreground); }
+.vc-self-name, .vc-muted { position: absolute; left: .375rem; bottom: .375rem; display: inline-flex; align-items: center; gap: .375rem; border-radius: var(--radius-lg); background: var(--background); padding: .125rem .5rem; font-size: .875rem; }
+.vc-muted { left: 1rem; top: 1rem; bottom: auto; padding: .375rem .625rem; font-size: 1rem; }
+.vc-status { position: absolute; inset: 1rem 1rem auto; display: flex; justify-content: center; pointer-events: none; }
+.vc-status p { max-width: 34rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); padding: .625rem 1rem; }
+.vc-sound { position: absolute; top: 45%; left: 50%; display: inline-flex; min-height: 48px; align-items: center; gap: .5rem; transform: translateX(-50%); border-radius: var(--radius-lg); background: var(--foreground); color: var(--background); padding: .5rem 1.25rem; font-weight: 500; }
+.vc-controls { position: absolute; right: .5rem; bottom: .75rem; left: .5rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; pointer-events: none; }
+.vc-controls > * { pointer-events: auto; }
+.vc-bar { display: flex; gap: .25rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); padding: .5rem; }
+.vc-bar button { display: grid; min-width: 4.75rem; justify-items: center; gap: .25rem; border-radius: var(--radius-lg); padding: .125rem; font-size: .875rem; white-space: nowrap; }
+.vc-bar i { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 50%; background: var(--chip); transition: background-color var(--t-control) var(--ease); }
+.vc-bar svg { width: 1.25rem; height: 1.25rem; }
+.vc-bar button:hover i { background: var(--open-hover); }
+.vc-bar button[aria-pressed=false] i { background: var(--foreground); color: var(--background); }
+.vc-bar .vc-end i, .vc-bar .vc-end:hover i { background: var(--vc-end); color: #fff; }
+.vc-panel { display: grid; width: min(24rem, 100%); gap: .75rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); padding: 1rem; }
+.vc-panel select { border-color: var(--input); background: var(--background); color: var(--foreground); }
+.vc-foot { padding: .5rem 1rem; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: .875rem; line-height: 1.5rem; text-align: center; }
+@media (max-width: 639px) {
+  .vc-top { padding: .5rem .75rem; }
+  .vc-meta { gap: .75rem; }
+  .vc-quality:not([data-weak]) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vc-quality[data-weak] > span { max-width: 5.5rem; font-size: .875rem; line-height: 1.2; }
+  .vc-remote { object-fit: cover; }
+  .vc-self { right: .75rem; width: 6.75rem; aspect-ratio: 3 / 4; }
+  .vc-self-off { flex-direction: column; font-size: .875rem; }
+  .vc-bar { justify-content: space-between; max-width: 100%; }
+  .vc-bar button { min-width: 3.9rem; }
+  .vc-full { display: none !important; }
+}
+/* A phone held sideways has very little height: keep the video, drop the extras. */
+@media (max-height: 480px) {
+  .vc-foot, .vc-bar button > span { display: none; }
+  .vc-top { padding-block: .25rem; }
+  .vc-controls { bottom: .5rem; }
+  .vc-bar { padding: .25rem; }
+  .vc-bar button { min-width: 3.25rem; }
+  .vc-self { bottom: .75rem; width: 8rem; aspect-ratio: 16 / 9; }
+  .vc-empty { padding-bottom: 4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .vc-dialog *, .vc-lobby * { transition: none; } }

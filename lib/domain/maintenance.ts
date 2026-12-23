@@ -15,6 +15,8 @@ export async function runLocalWork(batch=20){
  if(claimed){const doctors=await getDb().query<{id:string}>("SELECT id FROM provider.doctors WHERE status='ACTIVE' ORDER BY id LIMIT 1000");for(const doctor of doctors)await ensureSlots(doctor.id)}
  const due=await getDb().query<{id:string;owner_id:string}>(`SELECT v.id,p.owner_id FROM patient.pet_vaccinations v JOIN patient.pets p ON p.id=v.pet_id JOIN patient.users u ON u.id=p.owner_id LEFT JOIN patient.notification_preferences pref ON pref.user_id=p.owner_id WHERE v.due_on <= (now() AT TIME ZONE 'Asia/Kolkata')::date+7 AND v.due_on >= (now() AT TIME ZONE 'Asia/Kolkata')::date AND v.reminder_sent=false AND p.archived_at IS NULL AND u.status='ACTIVE' AND coalesce(pref.reminders_enabled,true) LIMIT 100`)
  for(const item of due)await getDb().transaction(async tx=>{const marked=await tx.one('UPDATE patient.pet_vaccinations SET reminder_sent=true WHERE id=$1 AND reminder_sent=false RETURNING id',[item.id]);if(marked)await tx.query("INSERT INTO domain_events(kind,subject_id,payload,event_key) VALUES('pet.vaccine_due',$1,$2::jsonb,$3) ON CONFLICT DO NOTHING",[item.id,JSON.stringify({userId:item.owner_id}),'vaccine:'+item.id])})
+ // Past start times nobody booked. A row any booking points at is history and stays.
+ await getDb().query("DELETE FROM provider.appointment_slots s WHERE s.slot_start<now()-interval '1 day' AND s.status IN ('AVAILABLE','BLOCKED') AND s.reserved_booking_id IS NULL AND NOT EXISTS(SELECT 1 FROM patient.bookings b WHERE b.slot_id=s.slot_id)")
  await getDb().query('DELETE FROM worker_runs WHERE expires_at<now()')
  await getDb().query('DELETE FROM mobile_pairings WHERE expires_at<now()')
  await getDb().query("DELETE FROM phone_verifications WHERE expires_at<now()-interval '1 day'")

@@ -3,18 +3,23 @@
 import { useActionState, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cancelBooking, rescheduleBooking, type BookingState } from '@/app/actions/care'
-import { slotDay, slotTime, type SlotOption } from '@/lib/slot-format'
+import { SlotPicker } from '@/components/slot-picker'
+import { slotLabel, type SlotOption } from '@/lib/slot-format'
 
-export function AppointmentControls({ id, revision, slots, allowReschedule = true, rescheduleHint }: {
+export function AppointmentControls({ id, revision, slots, today, now, allowReschedule = true, rescheduleHint }: {
   id: string
   revision: number
   slots: SlotOption[]
+  today: string
+  now: number
   allowReschedule?: boolean
   rescheduleHint?: string
 }) {
   const [cancel, cancelAction, cancelPending] = useActionState(cancelBooking, {} as BookingState)
   const [move, moveAction, movePending] = useActionState(rescheduleBooking, {} as BookingState)
   const [confirmCancel, setConfirmCancel] = useState(false)
+  const [slotId, setSlotId] = useState('')
+  const chosen = slots.find(slot => slot.slotId === slotId)
   const busy = cancelPending || movePending
 
   return <details className="appointment-tools mt-4 border-t border-border pt-2">
@@ -22,17 +27,13 @@ export function AppointmentControls({ id, revision, slots, allowReschedule = tru
       Manage appointment <ChevronDown size={16} aria-hidden="true" />
     </summary>
     <div className="space-y-3 pb-2">
-      {allowReschedule && slots.length > 0 ? <form action={moveAction} className="flex flex-wrap items-end gap-2">
+      {allowReschedule && slots.length > 0 ? <form action={moveAction} className="move-visit">
         <input type="hidden" name="bookingId" value={id} />
         <input type="hidden" name="revision" value={revision} />
-        <label className="min-w-0 flex-1 basis-52 text-sm font-medium">
-          Choose another time
-          <select name="slotId" required className="field mt-1">
-            <option value="">Select a time</option>
-            {slots.map(slot => <option key={slot.slotId} value={slot.slotId}>{slotDay(slot.startsAt)} · {slotTime(slot.startsAt)}</option>)}
-          </select>
-        </label>
-        <button disabled={busy} className="care-secondary">{movePending ? 'Saving…' : 'Change time'}</button>
+        <input type="hidden" name="slotId" value={slotId} />
+        <p className="mb-2 font-semibold">Choose another time</p>
+        <SlotPicker slots={slots} today={today} now={now} slotId={slotId} onChange={setSlotId} />
+        <button disabled={busy || !chosen} className="care-secondary mt-4">{movePending ? 'Saving…' : chosen ? `Move to ${slotLabel(chosen.startsAt)}` : 'Choose a time'}</button>
       </form> : <p className="text-sm text-muted-foreground">
         {allowReschedule ? 'There are no other times available to book in the next 14 days.' : rescheduleHint}
       </p>}

@@ -2,14 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import {
-  CalendarClock,
-  ChevronDown,
-  FileText,
-  LogOut,
-  Stethoscope,
-  UserRound,
-} from 'lucide-react'
+import { ChevronDown, UserRound } from 'lucide-react'
 import { signOut } from '@/app/actions/auth'
 
 /**
@@ -19,31 +12,23 @@ import { signOut } from '@/app/actions/auth'
 function linksFor(role: string) {
   if (role === 'doctor') {
     return [
-      { href: '/practice/requests', label: 'Appointment requests', Icon: Stethoscope },
-      { href: '/practice/patients', label: 'My practice', Icon: CalendarClock },
-      { href: '/account/profile', label: 'Profile & details', Icon: UserRound },{href:'/staff',label:'Staff workspace',Icon:Stethoscope},
+      { href: '/practice/requests', label: 'Appointment requests' },
+      { href: '/practice/patients', label: 'My practice' },
+      { href: '/account/profile', label: 'Profile & details' },{href:'/staff',label:'Staff workspace'},
     ]
   }
   return [
-    { href: '/dashboard/patient', label: 'My health', Icon: CalendarClock },
-    { href: '/account/profile', label: 'Profile & family', Icon: UserRound },
-    { href: '/account', label: 'Records & bookings', Icon: FileText },
+    { href: '/dashboard/patient', label: 'My health' },
+    { href: '/account/profile', label: 'Profile & family' },
+    { href: '/account', label: 'Records & bookings' },
   ]
 }
 
-/** Signed-in menu. Replaces the Login / Sign up pair once a session exists. */
-export function AccountMenu({
-  name,
-  phone,
-  role = 'patient',
-}: {
-  name: string
-  phone: string | null
-  role?: string
-}) {
-  const links = linksFor(role)
+/** A header menu that closes on Escape or a click elsewhere. */
+function useMenu() {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -51,7 +36,7 @@ export function AccountMenu({
       if (!root.current?.contains(event.target as Node)) setOpen(false)
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') { setOpen(false); trigger.current?.focus() }
     }
     document.addEventListener('mousedown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
@@ -60,64 +45,41 @@ export function AccountMenu({
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
+  return { open, setOpen, root, trigger }
+}
 
+/** Signed-in menu. Replaces the Login / Sign up pair once a session exists. */
+export function AccountMenu({
+  name,
+  phone,
+  role = 'patient',
+  onSignOut,
+}: {
+  name: string
+  phone: string | null
+  role?: string
+  onSignOut?: () => void
+}) {
+  const links = linksFor(role)
+  const { open, setOpen, root, trigger } = useMenu()
   const label = name || (phone ? `+91 ${phone}` : 'Your account')
-  /* Digits from a phone number are not initials, so fall back to an icon. */
-  const initials = name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('')
-
   return (
     <div ref={root} className="relative">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        onClick={() => setOpen(!open)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 font-medium hover:bg-muted"
-      >
-        <span className="flex size-7 items-center justify-center rounded-full bg-soft text-xs font-bold text-primary">
-          {initials || <UserRound className="size-4" aria-hidden="true" />}
-        </span>
-        <span className="hidden max-w-[9rem] truncate sm:inline">{label}</span>
-        <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+      <button ref={trigger} type="button" aria-expanded={open} aria-label={`Account: ${label}`} onClick={() => setOpen(!open)} className="site-outline-button">
+        <UserRound className="size-5 sm:hidden" aria-hidden="true" />
+        <span className="hidden max-w-[8.5rem] truncate sm:inline">{label}</span>
+        <ChevronDown className="size-4" aria-hidden="true" />
       </button>
 
       {open && (
-        <div
-          role="menu"
-          className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-xl border border-border bg-popover shadow-xl"
-        >
+        <div className="site-account-panel">
           <div className="border-b border-border px-4 py-3">
             <p className="truncate font-semibold">{name || 'Your account'}</p>
-            <p className="truncate text-sm text-muted-foreground">+91 {phone}</p>
+            {phone && <p className="truncate text-sm text-muted-foreground">+91 {phone}</p>}
           </div>
-
-          {links.map(({ href, label: text, Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-3 px-4 py-3 font-medium hover:bg-muted"
-            >
-              <Icon className="size-4 text-muted-foreground" />
-              {text}
-            </Link>
-          ))}
-
-          <form action={signOut} className="border-t border-border">
-            <button
-              type="submit"
-              role="menuitem"
-              className="flex w-full items-center gap-3 px-4 py-3 font-medium text-warning hover:bg-warning/10"
-            >
-              <LogOut className="size-4" />
-              Log out
-            </button>
+          {links.map(({ href, label: text }) => <Link key={href} href={href} onClick={() => setOpen(false)}>{text}</Link>)}
+          <form action={signOut} onSubmit={onSignOut} className="border-t border-border">
+            <button type="submit">Log out</button>
           </form>
         </div>
       )}
@@ -125,23 +87,25 @@ export function AccountMenu({
   )
 }
 
+const logIns = [
+  { who: 'Patients', href: '/sign-in' },
+  { who: 'Doctors and clinics', href: '/sign-in?next=/practice' },
+]
+
 /** Shown when nobody is signed in. */
 export function AuthButtons() {
+  const { open, setOpen, root, trigger } = useMenu()
   return (
     <>
-      <Link
-        href="/sign-in"
-        className="hidden min-h-11 items-center rounded-lg border border-primary px-5 font-semibold text-primary transition-colors hover:bg-soft sm:inline-flex"
-      >
-        Log in
-      </Link>
-      <Link
-        href="/sign-up"
-        className="inline-flex min-h-11 items-center rounded-lg bg-cta px-5 font-semibold text-cta-foreground transition-opacity hover:opacity-90"
-      >
-        Sign up
-      </Link>
+      <div ref={root} className="relative">
+        <button ref={trigger} type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="site-login-button">
+          Log in<ChevronDown className="size-4" aria-hidden="true" />
+        </button>
+        {open && <div className="site-account-panel">
+          {logIns.map(({ who, href }) => <Link key={who} href={href} onClick={() => setOpen(false)} className="site-login-choice"><span>{who}</span><strong>Log in</strong></Link>)}
+        </div>}
+      </div>
+      <Link href="/sign-up" className="care-button site-sign-up">Sign up</Link>
     </>
   )
 }
-

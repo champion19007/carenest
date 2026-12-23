@@ -1,168 +1,157 @@
 import Link from 'next/link'
-import {Bell, MessagesSquare, Search} from 'lucide-react'
 import {requireRole} from '@/lib/auth'
 import {practiceData} from '@/lib/domain/practice'
-import {appointmentStatusLabel, visitModeLabel} from '@/lib/appointment-labels'
+import {appointmentStatusLabel, callIsOpen, visitModeLabel} from '@/lib/appointment-labels'
 import {formatPaise} from '@/lib/money'
-import {Bars, Donut, StatCard, VisitType, initials, type ChipTone} from '@/components/workspace/clinic-dashboard'
+import {istDateKey, slotDay, slotTime} from '@/lib/slot-format'
+import {awaitingDecision, confirmedAhead, nextStep, weekLoad, type NextStep} from '@/lib/practice-overview'
+import {RefreshUpdates} from '@/components/whatsapp-controls'
+import {WeekDays} from '@/components/week-days'
+import {VisitCalendar, type VisitItem} from '@/components/visit-calendar'
+import {SetupProgress} from '@/components/workspace/setup-progress'
+import {setupSteps} from '@/lib/practice-setup'
+import {workspaceSettings, workspaceCatalogue} from '@/lib/domain/workspace-settings'
+import {clinicContacts} from '@/lib/domain/workspace-patients'
+import {Count} from '@/components/workspace/clinic-dashboard'
 
 export const dynamic = 'force-dynamic'
 
 const IST = 'Asia/Kolkata'
-const clock = new Intl.DateTimeFormat('en-IN', {timeZone: IST, hour: 'numeric', minute: '2-digit', hour12: true})
-const dayNum = new Intl.DateTimeFormat('en-IN', {timeZone: IST, day: 'numeric'})
-const dayName = new Intl.DateTimeFormat('en-IN', {timeZone: IST, weekday: 'short'})
+const longDate = new Intl.DateTimeFormat('en-IN', {timeZone: IST, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})
 const dateLine = new Intl.DateTimeFormat('en-IN', {timeZone: IST, day: 'numeric', month: 'short'})
-const monthName = new Intl.DateTimeFormat('en-IN', {timeZone: IST, month: 'long', year: 'numeric'})
-
-/* Tone is chosen per status, not from any ordering of the words: a missed
-   visit and a cancelled one both cost the clinic a slot, while a request is
-   neutral because it is simply waiting on a human. */
-const statusTone: Record<string, string> = {
-  attended: 'teal', confirmed: 'purple', requested: 'grey',
-  no_show: 'red', cancelled: 'red', declined: 'red', rejected: 'red', expired: 'red',
+const hour = new Intl.DateTimeFormat('en-GB', {timeZone: IST, hour: 'numeric', hourCycle: 'h23'})
+/* Calendar keys are already IST days, so they are formatted as plain dates. */
+const keyFormat = (options: Intl.DateTimeFormatOptions) => {
+  const format = new Intl.DateTimeFormat('en-IN', {timeZone: 'UTC', ...options})
+  return (day: string) => format.format(new Date(`${day}T00:00:00Z`))
 }
+const shortDate = keyFormat({day: 'numeric', month: 'short'})
+const weekday = keyFormat({weekday: 'short'})
+const dayLabel = keyFormat({weekday: 'long', day: 'numeric', month: 'long'})
 
-const sections = [
-  {href: '/practice', label: 'Overview'},
-  {href: '/practice/calendar', label: 'Calendar'},
-  {href: '/practice/patients', label: 'Patients'},
-  {href: '/practice/requests', label: 'Visit requests'},
-  {href: '/practice/billing', label: 'Billing'},
-]
+/* Only outcomes that cost the clinic a slot are coloured. */
+const lost = new Set(['no_show', 'cancelled', 'declined', 'rejected', 'expired'])
 
-/** Whole percent of a total, or null when there is nothing to take a share of. */
-function share(part: number, total: number) {
-  return total > 0 ? `${Math.round((part / total) * 100)}%` : null
+const openDay = (at: string) => `/practice/calendar?view=day&day=${istDateKey(new Date(at))}`
+const requestsWaiting = (n: number) => `${n} ${n === 1 ? 'request is' : 'requests are'} waiting for your answer.`
+
+/** The one line under the greeting, and the button that acts on it. */
+function headline(step: NextStep): {text: string; href: string; label: string; join?: boolean} {
+  switch (step.kind) {
+    case 'join': return {
+      text: `Your video call with ${step.visit.name} is open, booked for ${slotTime(step.visit.startsAt!)}.`,
+      href: `/consult/${step.visit.id}`, label: 'Join video', join: true,
+    }
+    case 'visit': return {
+      text: `Next is ${step.visit.name}, ${slotDay(step.visit.startsAt!)} at ${slotTime(step.visit.startsAt!)}.${step.waiting ? ` ${requestsWaiting(step.waiting)}` : ''}`,
+      href: openDay(step.visit.startsAt!), label: 'Open the visit',
+    }
+    case 'requests': return {
+      text: requestsWaiting(step.waiting), href: '/practice/requests', label: 'Review requests',
+    }
+    case 'close': return {
+      text: `${step.open} past ${step.open === 1 ? 'visit has' : 'visits have'} not been marked attended or missed.`,
+      href: '/practice/requests', label: 'Update past visits',
+    }
+    case 'clear': return {
+      text: 'Nothing needs you right now.', href: '/practice/calendar', label: 'Open calendar',
+    }
+  }
 }
 
 export default async function PracticeOverview() {
   const user = await requireRole('doctor', '/practice')
-  const {appointments, metrics} = await practiceData(user.id)
-  /* tx.one yields undefined for a clinic with no bookings at all, which is
-     exactly the first-run case this page has to render rather than crash on. */
-  const m = metrics ?? {requests: '0', confirmed: '0', attended: '0', no_shows: '0', collected: '0'}
-
-  const requests = Number(m.requests), confirmed = Number(m.confirmed)
-  const attended = Number(m.attended), noShows = Number(m.no_shows)
-  const decided = attended + noShows
+  const [{appointments, metrics, rules, closures}, settings, catalogue, contacts] = await Promise.all([
+    practiceData(user.id), workspaceSettings(user.id), workspaceCatalogue(user.id), clinicContacts(user.id)])
+  const setup = setupSteps({hours: rules.length, contacts: contacts.length, profile: settings.preferences.profile, catalogue})
 
   const now = Date.now()
-  /* practiceData returns newest first; the schedule panel wants the next few
-     visits, so the upcoming slice is reversed back into chronological order. */
-  const upcoming = appointments
-    .filter(a => a.starts_at && Date.parse(a.starts_at) >= now && ['confirmed', 'requested'].includes(a.status))
-    .reverse().slice(0, 5)
-  const recent = appointments.filter(a => a.starts_at).slice(0, 7)
+  const today = istDateKey(new Date(now))
+  const rows = appointments.map(a => ({
+    ...a, name: a.subject_name || 'Clinic patient',
+    startsAt: a.starts_at, endsAt: a.ends_at, unpaidHold: a.payment_required,
+  }))
+  const waiting = rows.filter(v => awaitingDecision(v, now)).length
+  const ahead = rows.filter(v => confirmedAhead(v, now)).length
+  const attended = Number(metrics?.attended ?? 0), missed = Number(metrics?.no_shows ?? 0)
 
-  const byKind = new Map<string, number>()
-  for (const a of appointments) byKind.set(a.kind, (byKind.get(a.kind) ?? 0) + 1)
-  const palette: Record<string, string> = {
-    clinic: 'var(--primary)', video: 'var(--accent)', home_visit: '#e8a33d',
-  }
-  const segments = [...byKind].map(([kind, value]) => ({
-    label: visitModeLabel(kind), value, colour: palette[kind] ?? 'var(--muted-foreground)',
+  const next = headline(nextStep(rows, now))
+  const week = weekLoad(rows, now).map(d => ({
+    ...d, weekday: weekday(d.day), date: shortDate(d.day), label: dayLabel(d.day),
   }))
 
-  /* Monday-first weekday buckets, read in IST so a late-evening visit counts
-     on the day the clinic actually saw it rather than the UTC day. */
-  const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-  const counts = new Array(7).fill(0)
-  for (const a of appointments) {
-    if (!a.starts_at) continue
-    const d = new Date(new Date(a.starts_at).toLocaleString('en-US', {timeZone: IST}))
-    counts[(d.getDay() + 6) % 7] += 1
-  }
-  const bars = names.map((label, i) => ({label, value: counts[i]}))
+  const visits: VisitItem[] = rows.filter(v => v.starts_at).map(v => ({
+    id: v.id, at: v.starts_at, name: v.name, detail: visitModeLabel(v.kind), kind: v.kind, status: v.status,
+    statusLabel: appointmentStatusLabel(v.status, v.payment_required),
+    decide: awaitingDecision(v, now),
+    actions: v.kind === 'video' && confirmedAhead(v, now)
+      ? [{href: `/consult/${v.id}`, label: callIsOpen(v, now) ? 'Join video' : 'Open call page', primary: callIsOpen(v, now), newTab: true}, {href: openDay(v.starts_at), label: 'Open visit'}]
+      : [{href: openDay(v.starts_at), label: 'Open visit'}],
+  }))
+  const openWeekdays = new Set(rules.map(r => r.weekday))
 
-  const firstName = user.name?.trim().split(/\s+/)[0]
+  /* Whatever is still ahead is in the calendar list; the table holds the rest,
+     so a visit that was just declined or missed does not vanish. */
+  const recent = rows.filter(v => v.starts_at && !awaitingDecision(v, now) && !confirmedAhead(v, now)
+    && !(v.status === 'requested' && Date.parse(v.starts_at) > now)).slice(0, 7)
+
+  const firstName = user.name?.trim().replace(/^dr\.?\s+/i, '').split(/\s+/)[0]
+  const h = Number(hour.format(now))
+  const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
 
   return <div className="dash workspace-page">
-    <div className="dash-top">
-      <nav className="dash-pillnav" aria-label="Clinic sections">
-        {sections.map(s => <Link key={s.href} href={s.href}
-          aria-current={s.href === '/practice' ? 'page' : undefined}>{s.label}</Link>)}
-      </nav>
-      <div className="dash-actions">
-        <Link href="/practice/communications" className="dash-icon-button" aria-label="Messages">
-          <MessagesSquare size={17} aria-hidden="true" />
-        </Link>
-        <Link href="/practice/requests" className="dash-icon-button" aria-label="Visit requests">
-          <Bell size={17} aria-hidden="true" />
-        </Link>
+    {/* An instant booking can start within ten minutes. */}
+    <RefreshUpdates seconds={60}/>
+    <header className="dash-hello">
+      <div>
+        <p className="dash-date">{longDate.format(now)}</p>
+        <h1>{greeting}{firstName ? `, Dr. ${firstName}` : ''}</h1>
+        <p className="dash-next">{next.text}</p>
       </div>
-    </div>
-
-    <header className="dash-greeting">
-      <p>{firstName ? `Hey, Dr. ${firstName}!` : 'Hey there!'}</p>
-      <h1>Let&rsquo;s get to work</h1>
+      <Link href={next.href} className="care-button" {...(next.join ? {target: '_blank', rel: 'noopener noreferrer'} : {})}>{next.label}</Link>
     </header>
 
-    <form action="/practice/patients" className="discovery-search max-w-xl">
-      <Search size={16} aria-hidden="true" className="ml-2 text-[var(--muted-foreground)]" />
-      <input name="q" className="field flex-1 border-0 bg-transparent" placeholder="Search patients" aria-label="Search patients" />
-      <button className="care-button">Search</button>
-    </form>
-
-    <div className="dash-stats">
-      <StatCard label="Consultations" value={String(attended)} caption="completed"
-        chip={share(attended, decided) ?? undefined} tone="good" />
-      <StatCard label="Awaiting you" value={String(requests)} caption="to decide"
-        chip={requests ? 'Needs action' : 'All clear'} tone={requests ? 'flat' : 'good'} />
-      <StatCard label="Upcoming" value={String(confirmed)} caption="confirmed" />
-      <StatCard label="Collected" value={formatPaise(m.collected)} caption="paid invoices"
-        chip={noShows ? `${noShows} missed` : undefined} tone="bad" />
-    </div>
-
-    <div className="dash-split">
-      <section className="dash-card">
-        <header><h2>Current patients</h2>
-          <Link href="/practice/patients" className="care-text-link">All patients</Link></header>
-        {recent.length ? <div className="overflow-x-auto"><table className="dash-table">
-          <thead><tr><th>Patient</th><th>Status</th><th>Visit</th><th>Type</th><th>Fee</th></tr></thead>
-          <tbody>{recent.map(a => <tr key={a.id}>
-            <td><span className="dash-person">
-              <span className="dash-avatar" aria-hidden="true">{initials(a.subject_name ?? '')}</span>
-              <span><strong>{a.subject_name ?? 'Clinic patient'}</strong>
-                <small>{clock.format(new Date(a.starts_at))}</small></span>
-            </span></td>
-            <td><span className={`dash-dot dash-dot-${statusTone[a.status] ?? 'grey'}`}>
-              {appointmentStatusLabel(a.status)}</span></td>
-            <td className="whitespace-nowrap">{dateLine.format(new Date(a.starts_at))}</td>
-            <td><VisitType kind={a.kind} label={visitModeLabel(a.kind)} /></td>
-            <td className="whitespace-nowrap">{formatPaise(String(a.fee ?? 0))}</td>
-          </tr>)}</tbody>
-        </table></div> : <p className="workspace-help">No visits booked yet.</p>}
+    <div className="dash-now">
+      <section aria-labelledby="dash-week">
+        <h2 id="dash-week">Next 7 days</h2>
+        <WeekDays days={week} />
       </section>
-
-      <aside className="dash-schedule">
-        <header><h2>Appointments</h2>
-          <Link href="/practice/calendar" className="care-button">Open calendar</Link></header>
-        <p className="text-sm text-[var(--muted-foreground)] -mt-2">{monthName.format(new Date())}</p>
-        {upcoming.length ? <>
-          <div className="flex gap-1 overflow-x-auto">
-            {upcoming.map((a, i) => <span key={a.id} className="dash-schedule-day"
-              aria-current={i === 0 ? 'date' : undefined}>
-              {dayName.format(new Date(a.starts_at))}<strong>{dayNum.format(new Date(a.starts_at))}</strong>
-            </span>)}
-          </div>
-          <div className="flex flex-col gap-2">
-            {upcoming.map(a => <div className="dash-slot" key={a.id}>
-              <span className="dash-avatar" aria-hidden="true">{initials(a.subject_name ?? '')}</span>
-              <span><strong>{a.subject_name ?? 'Clinic patient'}</strong>
-                <small>{visitModeLabel(a.kind)}</small></span>
-              <time dateTime={a.starts_at}>{clock.format(new Date(a.starts_at))}</time>
-            </div>)}
-          </div>
-        </> : <p className="text-sm text-[var(--muted-foreground)]">Nothing booked ahead. New requests appear here once confirmed.</p>}
-      </aside>
+      <section aria-labelledby="dash-counts">
+        <h2 id="dash-counts">Your clinic</h2>
+        <ul className="dash-counts">
+          <Count href="/practice/requests" label="Requests to answer" value={String(waiting)} />
+          <Count href="/practice/calendar?view=agenda" label="Confirmed and upcoming" value={String(ahead)} />
+          <Count href="/practice/reports" label="Attended" detail={missed ? `${missed} missed` : undefined} value={String(attended)} />
+          <Count href="/practice/billing" label="Collected from paid invoices" value={formatPaise(metrics?.collected ?? '0')} />
+        </ul>
+      </section>
     </div>
 
-    <div className="dash-charts">
-      <section className="dash-card"><header><h2>Visits</h2></header>
-        <Donut segments={segments} /></section>
-      <section className="dash-card"><header><h2>Workload</h2></header>
-        <Bars bars={bars} /></section>
-    </div>
+    {setup.some(s => !s.done) && <SetupProgress steps={setup} />}
+
+    <VisitCalendar visits={visits} today={today}
+      closedWeekdays={rules.length ? [0, 1, 2, 3, 4, 5, 6].filter(d => !openWeekdays.has(d)) : undefined}
+      closedDays={closures.map(c => String(c.day).slice(0, 10))}
+      listTitle="Coming up" empty="Nothing booked ahead. New requests appear here as patients send them."
+      emptyAction={{href: '/practice/settings', label: 'Check your hours'}}
+      dayHref="/practice/calendar?view=day&day=" dayHrefLabel="Open this day in the calendar" />
+
+    <section aria-labelledby="dash-recent">
+      <header className="dash-bar">
+        <h2 id="dash-recent">Recent visits</h2>
+        <Link href="/practice/patients?view=all" className="care-text-link">All patients</Link>
+      </header>
+      {recent.length ? <div className="dash-table-wrap" role="region" aria-labelledby="dash-recent" tabIndex={0}><table className="dash-table">
+        <thead><tr><th>Patient</th><th>Status</th><th>Visit</th><th>Type</th><th>Fee</th></tr></thead>
+        <tbody>{recent.map(v => <tr key={v.id}>
+          <td><Link className="dash-person" href={`/practice/patients?${new URLSearchParams({view: 'all', q: v.name})}`}>{v.name}</Link></td>
+          <td className={lost.has(v.status) ? 'dash-lost' : undefined}>{appointmentStatusLabel(v.status, v.payment_required)}
+            {v.status === 'confirmed' && <Link href="/practice/requests" className="care-text-link">Record outcome</Link>}</td>
+          <td className="whitespace-nowrap">{dateLine.format(new Date(v.starts_at))}, {slotTime(v.starts_at)}</td>
+          <td>{visitModeLabel(v.kind)}</td>
+          <td className="whitespace-nowrap">{formatPaise(Number(v.fee ?? 0) * 100)}</td>
+        </tr>)}</tbody>
+      </table></div> : <p className="dash-date">Visits move here once they are over, declined or cancelled.</p>}
+    </section>
   </div>
 }

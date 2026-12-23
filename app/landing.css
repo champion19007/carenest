@@ -1,235 +1,159 @@
 /* ===========================================================================
-   Landing page sections.
+   The public shell (header, footer) and the public pages.
 
-   The information architecture follows the Practo home page the brief pinned:
-   a search band, a row of entry-point cards, concern shortcuts, in-clinic
-   specialities, reading, trust, and a phone band above a grouped footer.
-   The copy, routes and figures are Mend's own.
+   Colour rule: blue fills appear only on a bookable day or the main action of a
+   page, both of which come from shared classes or the day tiles below.
    ========================================================================= */
 
-/* --- entry-point cards (video consult / doctors / labs / surgeries) ------ */
-.lp-cards {
-  display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+/* --- header --------------------------------------------------------------- */
+.site-header { position: relative; z-index: 50; border-bottom: 1px solid var(--border); background: var(--background); }
+.site-header-bar { display: flex; align-items: center; gap: .75rem; min-height: 4.5rem; }
+.site-nav { display: none; gap: 1.6rem; margin-left: 1.75rem; }
+.site-nav > a, .site-nav-providers { display: inline-flex; align-items: center; min-height: 2.75rem; white-space: nowrap; }
+.site-nav > a:hover, .site-nav-providers:hover, .site-nav a[aria-current], .site-nav-providers[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; }
+.site-nav-providers { display: none; margin-left: auto; }
+.site-account { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; margin-left: auto; }
+.site-outline-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 2.75rem; padding: 0 1rem;
+  border: 1px solid var(--foreground); border-radius: var(--radius-lg);
+  background: var(--background); white-space: nowrap; font-weight: 500;
+  transition: background-color var(--t-control) var(--ease);
 }
-.lp-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-  transition: transform 180ms, box-shadow 180ms;
+.site-outline-button:hover { background: var(--soft); }
+.site-account-loading { width: 5rem; height: 2.75rem; border-radius: var(--radius-lg); background: var(--soft); }
+.site-login-button { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: 0 .75rem; border-radius: var(--radius-lg); white-space: nowrap; font-weight: 500; }
+.site-login-button:hover { background: var(--soft); }
+.site-account-panel > .site-login-choice { justify-content: space-between; min-height: 3.5rem; }
+.site-login-choice + .site-login-choice { border-top: 1px solid var(--border); }
+.site-login-choice span { color: var(--muted-foreground); }
+.site-sign-up { display: none; min-height: 2.75rem; padding: 0 1.1rem; white-space: nowrap; }
+.site-menu-button { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius-lg); }
+.site-menu-button:hover { background: var(--soft); }
+.site-menu { position: absolute; inset: 100% 0 auto; max-height: calc(100dvh - 4.5rem); overflow-y: auto; padding-block: .5rem 1rem; border-block: 1px solid var(--border); background: var(--background); box-shadow: 0 12px 24px rgba(35, 35, 35, .12); }
+.site-menu a { display: flex; align-items: center; min-height: 3rem; border-bottom: 1px solid var(--border); }
+.site-menu a:last-child { border-bottom: 0; }
+.site-menu a[aria-current] { font-weight: 600; }
+.site-account-panel { position: absolute; top: 100%; right: 0; width: 16rem; margin-top: .5rem; overflow: hidden; border-radius: var(--radius-xl); background: var(--popover); box-shadow: var(--shadow-raised); }
+.site-account-panel > a, .site-account-panel button { display: flex; align-items: center; width: 100%; min-height: 2.9rem; padding: 0 1rem; text-align: left; }
+.site-account-panel > a:hover, .site-account-panel button:hover { background: var(--soft); }
+@media (min-width: 640px) {
+  .site-sign-up { display: inline-flex; }
 }
-.lp-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-raised); }
-/* The tinted panel stands in for the reference's photography. Each card gets
-   its own wash so the four read as a set of distinct doors, not one block. */
-/* The reference sits a white circular control on the photograph; the icon
-   takes that place here, so the card still says what it is at a glance when
-   the photo is still loading or fails. */
-.lp-card-art { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--soft); }
-.lp-card-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.lp-card-icon {
-  position: absolute;
-  left: .85rem;
-  bottom: .85rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--foreground);
-  box-shadow: var(--shadow-card);
+@media (min-width: 1024px) {
+  .site-nav { display: flex; }
+  .site-menu-button, .site-menu { display: none; }
+  /* Fixed width: nothing beside it moves when the account name arrives. */
+  .site-account { width: 12.5rem; }
 }
-.lp-card-body { padding: 1rem 1.1rem 1.2rem; }
-.lp-card-body strong { display: block; font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
-.lp-card-body span { display: block; margin-top: .35rem; color: var(--muted-foreground); font-size: .82rem; line-height: 1.5; }
-
-/* --- concern shortcuts --------------------------------------------------- */
-.lp-concerns {
-  display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-}
-.lp-concern { display: flex; flex-direction: column; align-items: center; gap: .55rem; text-align: center; }
-.lp-concern i {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 5.5rem;
-  height: 5.5rem;
-  border-radius: 999px;
-  background: var(--soft);
-  color: var(--primary);
-}
-.lp-concern strong { font-size: .85rem; font-weight: 600; line-height: 1.35; }
-/* Small caps call to action, as in the reference. Letter-spacing rather than
-   text-transform so a screen reader still reads the words, not the letters. */
-.lp-concern span { color: var(--accent-foreground); font-size: .72rem; font-weight: 700; letter-spacing: .06em; }
-.dark .lp-concern span { color: var(--accent); }
-.lp-concern:hover i { background: var(--secondary); color: var(--secondary-foreground); }
-
-/* --- in-clinic speciality cards ------------------------------------------ */
-.lp-specialities {
-  display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-}
-.lp-speciality { display: flex; flex-direction: column; gap: .7rem; }
-.lp-speciality-art {
-  position: relative;
-  aspect-ratio: 16 / 11;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-.lp-speciality-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.lp-speciality strong { font-size: .95rem; font-weight: 600; }
-.lp-speciality p { color: var(--muted-foreground); font-size: .82rem; line-height: 1.55; margin: 0; }
-
-/* --- reading / glossary -------------------------------------------------- */
-.lp-reading { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
-@media (min-width: 60rem) { .lp-reading { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: start; } }
-.lp-reading-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
-/* Pinned to two columns once there is room: auto-fit put four cards into
-   a 3 + 1 wrap, which left the last one stranded against white space. */
-@media (min-width: 60rem) { .lp-reading-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.lp-term {
-  padding: 1.1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-.lp-term strong { display: block; color: var(--primary); font-size: .72rem; font-weight: 700; letter-spacing: .06em; }
-.lp-term p { margin: .5rem 0 0; font-size: .85rem; line-height: 1.55; }
-
-/* --- trust band ---------------------------------------------------------- */
-.lp-trust { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-.lp-trust article {
-  padding: 1.2rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-.lp-trust strong { display: block; font-size: .95rem; font-weight: 600; }
-.lp-trust p { margin: .5rem 0 0; color: var(--muted-foreground); font-size: .83rem; line-height: 1.6; }
-
-/* --- phone band ---------------------------------------------------------- */
-.lp-phone {
-  display: grid;
-  gap: 2rem;
-  align-items: center;
-  padding: 2rem;
-  border-radius: var(--radius-xl);
-  background: var(--panel-gradient);
-  color: var(--panel-foreground);
-  box-shadow: var(--shadow-card);
-}
-@media (min-width: 56rem) { .lp-phone { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
-.lp-phone h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0; }
-.lp-phone p { color: var(--muted-foreground); font-size: .92rem; line-height: 1.65; }
-/* A drawn handset, not a store badge: Mend ships no native app, and an
-   App Store button that leads nowhere is a promise the product cannot keep. */
-.lp-handset {
-  width: min(13rem, 70%);
-  margin-inline: auto;
-  padding: .55rem;
-  border: 3px solid rgba(20, 28, 48, .14);
-  border-radius: 1.75rem;
-  background: rgba(255, 255, 255, .55);
-}
-.lp-handset-screen {
-  display: flex;
-  flex-direction: column;
-  gap: .5rem;
-  padding: .9rem .7rem;
-  border-radius: 1.3rem;
-  /* Follows the theme: a hardcoded white screen glared against the dark panel. */
-  background: var(--card);
-}
-.lp-handset-screen i { display: block; height: .5rem; border-radius: 999px; background: var(--surface); }
-.lp-handset-screen i:first-child { width: 55%; }
-.lp-handset-screen i:nth-child(3) { width: 75%; }
-
-/* --- grouped footer ------------------------------------------------------ */
-.lp-footer-columns {
-  display: grid;
-  gap: 1.75rem 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-}
-.lp-footer-columns h3 { font-size: .85rem; font-weight: 600; margin: 0 0 .7rem; }
-.lp-footer-columns ul { display: flex; flex-direction: column; gap: .45rem; list-style: none; margin: 0; padding: 0; }
-.lp-footer-columns a { color: var(--muted-foreground); font-size: .8rem; }
-.lp-footer-columns a:hover { color: var(--primary); }
-
-/* ===========================================================================
-   Hero.
-
-   This carried a glass helix while the brief pointed at a cool blue reference.
-   The brief moved to the warm cream system, where a grey glass render clashed
-   with every surface around it, so the art is gone rather than recoloured: the
-   headline and the one action are what the hero was ever doing.
-   ========================================================================= */
-/* Big type on the page ground with an image panel beside it, rather than a
-   tinted band across the full width. The asymmetry is most of why the
-   reference reads as composed: one heavy column, one quiet one.
-
-   Sentence case, not uppercase. Caps at this size shout, and screen readers
-   and markup readers see words rather than letters. */
-.lp-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
-  gap: clamp(2rem, 5vw, 4rem);
-  align-items: center;
-  width: 100%;
-  max-width: 1240px;
-  margin: clamp(1.5rem, 4vw, 3.25rem) auto 0;
-  padding-inline: 1.25rem;
-}
-@media (min-width: 1024px) { .lp-hero { padding-inline: 2rem; } }
-
-.lp-hero h1 {
-  font-size: clamp(2.6rem, 6.4vw, 4.4rem);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -.032em;
-  max-width: 13ch;
-  margin: 0;
-  color: var(--foreground);
-}
-.lp-hero-lede { margin-top: 1.35rem; max-width: 40ch; font-size: 1.02rem; line-height: 1.65; color: var(--muted-foreground); }
-.lp-hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
-.lp-hero-cta { font-size: .95rem; padding: .9rem 1.6rem; }
-
-/* The four steps of an actual booking, numbered. It tells a first-time
-   visitor what the product does before they scroll. */
-.lp-hero-steps { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: 2.25rem 0 0; padding: 0; list-style: none; }
-.lp-hero-steps > li { display: flex; align-items: baseline; gap: .45rem; font-size: .85rem; color: var(--muted-foreground); }
-.lp-hero-steps b { font-weight: 600; color: var(--primary); }
-
-.lp-hero-art {
-  position: relative;
-  aspect-ratio: 5 / 4;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  background: var(--soft);
-  box-shadow: var(--shadow-card);
-}
-.lp-hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-@media (max-width: 899px) {
-  .lp-hero { grid-template-columns: 1fr; gap: 2rem; }
-  .lp-hero-art { aspect-ratio: 16 / 10; order: -1; }
-}
-@media (max-width: 639px) {
-  .lp-hero-actions > * { width: 100%; }
-  .lp-hero-steps { gap: .75rem 1.25rem; }
+@media (min-width: 1180px) {
+  .site-nav-providers { display: inline-flex; }
+  .site-account { margin-left: .5rem; }
 }
 
-.lp-hero-tools { padding-top: 2rem; }
+/* --- footer --------------------------------------------------------------- */
+.site-footer { padding-block: 2.5rem 2rem; border-top: 1px solid var(--border); background: var(--surface); }
+.site-footer-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1.5rem; }
+.site-footer-columns h2 { margin-bottom: .35rem; font-size: 1rem; }
+.site-footer-columns a { display: inline-flex; align-items: center; min-height: 2.5rem; font-size: .9375rem; }
+.site-footer-columns a:hover { text-decoration: underline; }
+.site-footer-end { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.site-footer-end > p { flex: 1 1 18rem; color: var(--muted-foreground); font-size: .875rem; }
+@media (min-width: 768px) { .site-footer-columns { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* --- shared page pieces ----------------------------------------------------- */
+.band { padding-block: 3rem; }
+.band-grey { background: var(--surface); }
+.band-line { border-top: 1px solid var(--border); }
+.band h2 { font-size: clamp(1.5rem, 2.4vw, 1.75rem); }
+.band-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; margin-bottom: 1.25rem; }
+.page-head { padding-block: 2.25rem; background: var(--surface); border-bottom: 1px solid var(--border); }
+.page-head h1 { max-width: 24ch; font-size: clamp(1.75rem, 3.2vw, 2.25rem); }
+.page-head h1 + p { margin-top: .75rem; max-width: 62ch; }
+.crumbs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; color: var(--muted-foreground); font-size: .875rem; }
+.crumbs a { text-decoration: underline; }
+/* Bordered rows: the default way to list anything on a public page. */
+.rows { border-top: 1px solid var(--border); }
+.rows > * { border-bottom: 1px solid var(--border); }
+.row-link { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; padding-block: .7rem; }
+.row-link:hover strong, .row-link:hover .row-title { text-decoration: underline; }
+.split { display: grid; gap: 2.5rem clamp(2rem, 6vw, 5rem); align-items: start; }
+@media (min-width: 900px) {
+  .split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split-aside { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+}
+.help-search { display: flex; max-width: 36rem; margin-top: 1.25rem; }
+.help-search > .field { min-width: 0; border-right: 0; border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+.help-search > button { flex: none; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+.bone { border-radius: var(--radius-lg); background: var(--unavailable); }
+
+/* --- home: search ------------------------------------------------------------ */
+.home-hero { padding-block: clamp(3rem, 8vw, 6.5rem); background: linear-gradient(var(--surface), color-mix(in srgb, var(--open) 55%, var(--background))); text-align: center; }
+.home-hero h1 { margin-inline: auto; max-width: 20ch; font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1.06; letter-spacing: -.025em; }
+.home-hero h1 + p { margin: 1rem auto 0; max-width: 54ch; font-size: 1.125rem; }
+.home-search { display: grid; margin: 2.25rem auto 0; max-width: 60rem; border: 1px solid var(--input); border-radius: var(--radius-xl); background: var(--card); box-shadow: 0 10px 30px rgba(16, 37, 77, .12); text-align: left; }
+.home-search > label { position: relative; display: block; min-width: 0; padding: .7rem 1.1rem .8rem 3.25rem; cursor: text; }
+.home-search > label > svg { position: absolute; top: 50%; left: 1.1rem; width: 1.35rem; height: 1.35rem; transform: translateY(-50%); color: var(--primary); }
+.home-search > label + label { border-top: 1px solid var(--border); }
+.home-search > label:focus-within { box-shadow: inset 0 0 0 2px var(--ring); border-radius: calc(var(--radius-lg) - 1px); }
+.home-search span { display: block; font-size: .875rem; font-weight: 600; }
+.home-search input { width: 100%; min-height: 1.75rem; background: transparent; font-size: 1.0625rem; outline: none; }
+.home-search input::placeholder { color: var(--muted-foreground); opacity: 1; }
+.home-search > button { margin: .4rem; display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.25rem; border-radius: var(--radius-lg); background: var(--cta); color: var(--cta-foreground); font-size: 1.0625rem; font-weight: 600; transition: background-color var(--t-control) var(--ease); }
+.home-search > button:hover { background: var(--cta-hover); }
+.home-shortcuts { justify-content: center; display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: .75rem; }
+.home-shortcuts a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; }
+@media (min-width: 768px) {
+  .home-search { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 9.5rem; }
+  .home-search > label + label { border-top: 0; border-left: 1px solid var(--border); }
+}
+
+/* --- home: next visit ---------------------------------------------------------- */
+.home-next { border-bottom: 1px solid var(--border); }
+.home-next > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding-block: .85rem; }
+.home-next h2 { font-size: 1rem; }
+
+/* --- home: specialities and reasons ---------------------------------------------- */
+.link-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); column-gap: 2rem; border-top: 1px solid var(--border); }
+.link-grid > a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; padding-block: .6rem; border-bottom: 1px solid var(--border); }
+.link-grid > a:hover > span:first-child { text-decoration: underline; }
+.link-grid > a > span:last-child:not(:first-child) { flex: none; color: var(--muted-foreground); font-size: .875rem; }
+
+/* --- home: doctors with times ------------------------------------------------------ */
+.scroll-row { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.scroll-row::-webkit-scrollbar { display: none; }
+.scroll-row > * { flex: 0 0 min(22.5rem, 88%); scroll-snap-align: start; }
+.scroll-arrows { display: flex; gap: .25rem; }
+.scroll-arrows button { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius-lg); }
+.scroll-arrows button:hover:not(:disabled) { background: var(--unavailable); }
+.scroll-arrows button:disabled { opacity: .3; cursor: default; }
+.soon { display: flex; flex-direction: column; padding: 1.25rem; border-radius: var(--radius-xl); background: var(--card); }
+.soon-who { display: flex; align-items: center; gap: .9rem; }
+.soon-face { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 4rem; height: 4rem; border-radius: var(--radius-xl); background: var(--open); color: var(--open-foreground); font-size: 1.125rem; font-weight: 600; }
+.soon h3 { font-size: 1.125rem; }
+.soon h3 a:hover { text-decoration: underline; }
+.soon-facts { margin-block: 1rem; color: var(--muted-foreground); font-size: .9375rem; }
+.soon-facts strong { color: var(--foreground); font-weight: 600; }
+.soon-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; margin-top: auto; }
+.soon-days > * { display: flex; flex-direction: column; min-height: 6.5rem; padding: .55rem .45rem; border-radius: var(--radius-lg); background: var(--unavailable); color: var(--unavailable-foreground); font-size: .875rem; line-height: 1.3; }
+.soon-days > * > span:last-child { margin-top: auto; }
+.soon-days > a { background: var(--open); color: var(--open-foreground); transition: background-color var(--t-control) var(--ease); }
+.soon-days > a:hover { background: var(--open-hover); }
+.soon-days > .soon-more { align-items: center; justify-content: center; border: 1px solid var(--foreground); background: var(--card); color: var(--foreground); }
+.soon-days > .soon-more > span { margin: 0; }
+.soon-days > .soon-more:hover { background: var(--soft); }
+
+/* --- home: services ------------------------------------------------------------------ */
+.service-rows { display: grid; column-gap: 3rem; border-top: 1px solid var(--border); }
+.service-rows > article { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.1rem; padding-block: 1.25rem; border-bottom: 1px solid var(--border); }
+.service-rows img { width: 100%; aspect-ratio: 1; border-radius: var(--radius-lg); background: var(--unavailable); object-fit: cover; }
+.service-rows h3 { font-size: 1.125rem; }
+.service-rows h3 a { display: inline-flex; min-height: 2rem; align-items: center; }
+.service-rows h3 a:hover { text-decoration: underline; }
+.service-rows p { color: var(--muted-foreground); }
+.service-rows ul { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.service-rows li a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; }
+@media (min-width: 900px) { .service-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } .service-rows > article { grid-template-columns: 9rem minmax(0, 1fr); } }
+.defs > div { padding-block: .9rem; border-top: 1px solid var(--border); }
+.defs dt { font-weight: 600; }
+.defs dd { margin-top: .2rem; color: var(--muted-foreground); }

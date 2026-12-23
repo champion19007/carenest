@@ -20,13 +20,19 @@ const dayFormat = new Intl.DateTimeFormat('en-IN', {
 })
 
 /** The calendar date in IST, as YYYY-MM-DD, for grouping. */
-function istDateKey(date: Date): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: IST,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date)
+export function istDateKey(date: Date): string {
+  return istIso(date).slice(0, 10)
+}
+
+/** India is UTC+5:30 all year. A formatter per call is too slow for a fortnight of start times. */
+const istIso = (date: Date) => new Date(date.getTime() + 330 * 60_000).toISOString()
+
+/** 24-hour IST time, "15:45": the value of a time input. */
+export const istClock = (iso: string) => istIso(new Date(iso)).slice(11, 16)
+
+/** The open start at a typed time, else the next one that day, else the last. */
+export function closestSlot(daySlots: SlotOption[], clock: string): SlotOption | undefined {
+  return daySlots.find((slot) => istClock(slot.startsAt) >= clock) ?? daySlots.at(-1)
 }
 
 export function slotTime(iso: string): string {

@@ -33,6 +33,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "jose": "^6.2.12",
+    "leaflet": "^1.9.4",
     "livekit-client": "^2.22.3",
     "livekit-server-sdk": "^2.19.1",
     "lucide-react": "^1.16.0",
@@ -49,6 +50,7 @@
   "devDependencies": {
     "@livekit/rtc-node": "^1.1.0",
     "@tailwindcss/postcss": "^4.3.3",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^24",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "8.23.1",

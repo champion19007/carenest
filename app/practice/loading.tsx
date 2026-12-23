@@ -1,1 +1,11 @@
-export default function PracticeLoading(){return <div className="workspace-loading" role="status" aria-label="Loading clinic workspace"><div className="h-8 w-48 animate-pulse rounded bg-muted"/><div className="mt-6 grid gap-4 sm:grid-cols-3">{[1,2,3].map(item=><div key={item} className="h-28 animate-pulse rounded bg-muted"/>)}</div><div className="mt-6 h-96 animate-pulse rounded bg-muted"/></div>}
+/* Holds the shape every clinic page shares, a heading above wide content, so nothing jumps. */
+export default function PracticeLoading() {
+  return <div className="workspace-loading">
+    <p role="status" className="sr-only">Loading clinic workspace</p>
+    <div aria-hidden="true" className="animate-pulse motion-reduce:animate-none">
+      <div className="h-8 w-48 bg-muted" />
+      <div className="mt-6 h-28 bg-muted" />
+      <div className="mt-6 h-96 bg-muted" />
+    </div>
+  </div>
+}

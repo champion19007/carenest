@@ -23,14 +23,14 @@ export function ReviewList({
   const [open, setOpen] = useState(false)
 
   return (
-    <section className="rounded-xl border border-border bg-card p-6">
+    <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl">Patient reviews</h2>
+        <h2>Patient reviews</h2>
         {canReview && !state.ok && (
           <button
             type="button"
             onClick={() => setOpen(!open)}
-            className="inline-flex min-h-10 items-center rounded-lg border border-border px-4 text-sm font-semibold hover:border-primary"
+            className="care-secondary"
           >
             {open ? 'Cancel' : 'Write a review'}
           </button>
@@ -43,7 +43,7 @@ export function ReviewList({
       </p>
 
       {!canReview && (
-        <p className="mt-4 rounded-lg bg-soft px-4 py-3 text-sm text-primary">
+        <p className="mt-4">
           <Link href={`/sign-in?next=/doctor/${doctorSlug}`} className="font-semibold underline">
             Log in
           </Link>{' '}
@@ -53,7 +53,7 @@ export function ReviewList({
 
       {state.ok && (
         <p role="status" className="mt-4 rounded-lg bg-success/10 px-4 py-3 text-sm text-success">
-          Thank you — your review has been published.
+          Thank you. Your review has been published.
         </p>
       )}
 
@@ -72,11 +72,11 @@ export function ReviewList({
                   onClick={() => setRating(value)}
                   aria-label={`${value} out of 5`}
                   aria-pressed={rating === value}
-                  className="rounded p-1 transition-transform hover:scale-110"
+                  className="inline-flex size-11 items-center justify-center rounded-lg"
                 >
                   <Star
                     className={`size-7 ${
-                      value <= rating ? 'fill-accent text-accent' : 'text-muted-foreground'
+                      value <= rating ? 'fill-[var(--rating)] text-[var(--rating)]' : 'text-muted-foreground'
                     }`}
                   />
                 </button>
@@ -112,8 +112,8 @@ export function ReviewList({
           <article key={review._id} className="py-5">
             <div className="flex flex-wrap items-center gap-3">
               <span className="font-semibold">{review.authorName}</span>
-              <span className="inline-flex items-center gap-1 rounded-md bg-accent/15 px-2 py-0.5 text-sm font-bold text-warning">
-                <Star className="size-3.5 fill-current" />
+              <span className="inline-flex items-center gap-1 text-sm font-semibold">
+                <Star className="size-4 fill-[var(--rating)] text-[var(--rating)]" />
                 {review.rating}
               </span>
               {review.createdAt && (
@@ -131,7 +131,7 @@ export function ReviewList({
         ))}
 
         {reviews.length === 0 && (
-          <p className="py-8 text-center text-muted-foreground">
+          <p className="py-5 text-muted-foreground">
             No reviews yet. If you have seen {doctorName}, yours would be the first.
           </p>
         )}
@@ -146,7 +146,7 @@ function Submit() {
     <button
       type="submit"
       disabled={status.pending}
-      className="min-h-12 rounded-lg bg-cta px-6 font-semibold text-cta-foreground disabled:opacity-60"
+      className="care-button"
     >
       {status.pending ? 'Publishing…' : 'Publish review'}
     </button>

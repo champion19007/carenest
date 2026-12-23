@@ -1,75 +1,23 @@
 import Link from 'next/link'
-import { Search } from 'lucide-react'
-import { Logo } from './logo'
-import { ThemeToggle } from './theme-toggle'
+import {SiteHeader} from './site-header'
+import {SiteFooter} from './site-footer'
+import {helpCollections} from '@/lib/data'
 
-/** Navy (violet in dark) Help Centre masthead with the article search field. */
-export function HelpHero({ heading }: { heading?: string }) {
-  return (
-    <>
-      <div className="bg-banner text-banner-foreground">
-        <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-4 px-5 py-5 lg:px-8">
-          <Logo onDark />
-          <nav className="flex items-center gap-4">
-            <Link href="/" className="font-medium hover:underline">
-              Home
-            </Link>
-            <Link href="/help" className="font-medium hover:underline">
-              Contact us
-            </Link>
-            <ThemeToggle />
-          </nav>
-        </div>
-        <div className="mx-auto max-w-[1100px] px-5 pb-14 lg:px-8">
-          <p className="text-sm font-semibold uppercase tracking-wide text-banner-muted">
-            Help centre
-          </p>
-          <label className="mt-4 flex items-center gap-3 rounded-xl bg-background px-5 py-4 text-foreground">
-            <Search className="size-5 shrink-0 text-muted-foreground" />
-            <input
-              placeholder="Search for articles — booking, refunds, cashless…"
-              aria-label="Search help articles"
-              className="w-full bg-transparent outline-none placeholder:text-muted-foreground"
-            />
-          </label>
-        </div>
-      </div>
-      {heading && (
-        <div className="mx-auto max-w-[1100px] px-5 pt-12 lg:px-8">
-          <h1 className="text-3xl font-extrabold sm:text-4xl">{heading}</h1>
-        </div>
-      )}
-    </>
-  )
+/** Every help page: site header, a heading with the article search, then the page. */
+export function HelpPageShell({title,intro,trail=[],query='',children}:{title:string;intro?:string;trail?:{label:string;href:string}[];query?:string;children:React.ReactNode}){
+ return <main className="min-h-screen bg-background"><SiteHeader/>
+  <header className="page-head"><div className="care-container">
+   {trail.length>0&&<nav aria-label="Breadcrumb" className="crumbs">{trail.map((t,i)=><span key={t.href}>{i>0&&<span aria-hidden="true">/ </span>}<Link href={t.href}>{t.label}</Link></span>)}</nav>}
+   <h1>{title}</h1>{intro&&<p>{intro}</p>}
+   <form action="/help" role="search" className="help-search"><input name="q" type="search" defaultValue={query} aria-label="Search help articles" placeholder="Search help, for example refunds" className="field"/><button className="care-secondary">Search</button></form>
+  </div></header>
+  <div className="care-container py-8">{children}</div>
+  <SiteFooter/></main>
 }
 
-export function HelpBreadcrumb({ trail }: { trail: { label: string; href?: string }[] }) {
-  return (
-    <nav aria-label="Breadcrumb" className="mx-auto max-w-[1100px] px-5 pt-10 lg:px-8">
-      <ol className="flex flex-wrap items-center gap-2 text-sm">
-        {trail.map(({ label, href }, index) => (
-          <li key={label} className="flex items-center gap-2">
-            {index > 0 && <span className="text-muted-foreground">›</span>}
-            {href ? (
-              <Link href={href} className="text-primary hover:underline">
-                {label}
-              </Link>
-            ) : (
-              <span className="text-muted-foreground">{label}</span>
-            )}
-          </li>
-        ))}
-      </ol>
-    </nav>
-  )
-}
-
-export function HelpFooter() {
-  return (
-    <footer className="border-t border-border px-5 py-10 text-center lg:px-8">
-      <Link href="/" className="font-semibold text-primary hover:underline">
-        Back to Mend
-      </Link>
-    </footer>
-  )
+/** Articles containing every word typed, in the title, summary or text. */
+export function findArticles(query:string){
+ const words=query.toLowerCase().split(/\s+/).filter(Boolean)
+ if(!words.length)return []
+ return helpCollections.flatMap(c=>c.articles.filter(a=>{const text=[c.title,a.title,a.blurb,...a.body].join(' ').toLowerCase();return words.every(w=>text.includes(w))}).map(a=>({...a,href:`/help/${c.slug}/${a.slug}`,collection:c.title})))
 }

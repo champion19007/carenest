@@ -4,8 +4,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import {
-  CalendarDays, ChevronDown, ClipboardList, CreditCard, FlaskConical, Gauge,
-  HeartHandshake, Home, LogOut, Menu, Monitor, PawPrint, Pill, ShieldCheck, Smartphone,
+  Bell, CalendarDays, ChevronDown, ClipboardList, CreditCard, FlaskConical, Gauge,
+  HeartHandshake, Home, LogOut, Menu, MessageSquare, Monitor, PawPrint, Pill, ShieldCheck, Smartphone,
   Stethoscope, UsersRound,
 } from 'lucide-react'
 import { signOut } from '@/app/actions/auth'
@@ -29,9 +29,9 @@ const link = {
   labs: { href: '/account/labs', label: 'Lab orders', Icon: FlaskConical },
   pharmacy: { href: '/account/pharmacy', label: 'Medicine orders', Icon: Pill },
   claim: { href: '/account/claim', label: 'Claim a clinic visit', Icon: ClipboardList },
-  notifications: { href: '/account/notifications', label: 'Updates', Icon: ChevronDown },
+  notifications: { href: '/account/notifications', label: 'Updates', Icon: Bell },
   billing: { href: '/account/billing', label: 'Invoices', Icon: CreditCard },
-  enquiries: { href: '/account/enquiries', label: 'Enquiries', Icon: ChevronDown },
+  enquiries: { href: '/account/enquiries', label: 'Enquiries', Icon: MessageSquare },
   addresses: { href: '/account/addresses', label: 'Addresses', Icon: Home },
   privacy: { href: '/account/privacy', label: 'Privacy & consent', Icon: ShieldCheck },
   mobile: { href: '/account/mobile', label: 'Mobile devices', Icon: Smartphone },
@@ -44,7 +44,7 @@ const link = {
  * still reachable from the collapsible groups below, so this is purely a
  * question of what a patient should reach without a single extra click.
  */
-const daily: NavLink[] = [link.appointments, link.records, link.billing, link.homeCare]
+const daily: NavLink[] = [link.overview, link.appointments, link.records, link.billing, link.homeCare]
 
 const isDaily = (candidate: NavLink) => daily.some(chosen => chosen.href === candidate.href)
 
@@ -111,7 +111,7 @@ export function PatientShell({ title, description, children }: {
           <Menu size={20} aria-hidden="true" />
         </button>
         <div className="workspace-clinic-label">
-          <strong>{title}</strong><span>Your care · IST</span>
+          <span>Times shown in IST</span>
         </div>
         <div className="ml-auto flex items-center gap-2">
           <form action={signOut}>
@@ -121,9 +121,6 @@ export function PatientShell({ title, description, children }: {
           </form>
         </div>
       </header>
-      <nav className="workspace-quick-nav" aria-label="Your care shortcuts">
-        {(daily.length > 0 ? daily : spillover).slice(0, 3).map(renderLink)}
-      </nav>
       <main id="patient-main" tabIndex={-1} className="workspace-main">
         <div className="workspace-title">
           <div>

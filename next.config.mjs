@@ -4,6 +4,7 @@ const root = path.dirname(fileURLToPath(import.meta.url))
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   turbopack: { root }, outputFileTracingRoot: root, devIndicators: false,
+  allowedDevOrigins: ['127.0.0.1'],
   poweredByHeader:false,compress:true,
   ...(process.env.DOCKER_BUILD==='1'?{output:'standalone'}:{}),
   outputFileTracingExcludes: {'/*':['./.data/**/*','./.env*','./docs/**/*','./tests/**/*','./apps/mobile/**/*','./infra/**/*']},

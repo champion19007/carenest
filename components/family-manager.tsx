@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { Pencil, Plus, Trash2, X } from 'lucide-react'
 import { addFamily, deleteFamily, editFamily, type ProfileState } from '@/app/actions/profile'
-import { Avatar } from '@/components/avatar'
+import { Initials } from '@/components/initials'
 
 const empty: ProfileState = {}
 
@@ -63,7 +63,7 @@ export function FamilyManager({ members }: { members: Member[] }) {
               />
             ) : (
               <div className="flex items-center gap-4">
-                <Avatar name={member.name} speciality={member.relation} size={44} />
+                <Initials name={member.name} className="size-11 text-sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{member.name}</p>
                   <p className="text-sm text-muted-foreground">

@@ -10,25 +10,16 @@ import path from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { splitStatements } from '../scripts/split-sql.mjs'
 
-/** The schema the app actually applies, read from its single source. */
+const dbFile = name => readFileSync(path.join(process.cwd(), 'lib', 'db', name), 'utf8')
+
+/** The schema the app actually applies: every file migrations.ts lists, in its order. */
 export function schemaStatements() {
-  const src = readFileSync(path.join(process.cwd(), 'lib', 'db', 'schema.ts'), 'utf8')
-  const foundation = readFileSync(path.join(process.cwd(), 'lib', 'db', 'foundation-schema.ts'), 'utf8')
-  const extended = readFileSync(path.join(process.cwd(), 'lib', 'db', 'extended-schema.ts'), 'utf8')
-  const maintenance = readFileSync(path.join(process.cwd(), 'lib', 'db', 'maintenance-schema.ts'), 'utf8')
-  const livekit = readFileSync(path.join(process.cwd(), 'lib', 'db', 'livekit-schema.ts'), 'utf8')
-  const messaging = readFileSync(path.join(process.cwd(), 'lib', 'db', 'messaging-demo-schema.ts'), 'utf8')
-  const cashfree = readFileSync(path.join(process.cwd(), 'lib', 'db', 'cashfree-schema.ts'), 'utf8')
-  const paidBooking = readFileSync(path.join(process.cwd(), 'lib', 'db', 'paid-booking-schema.ts'), 'utf8')
-  const fast2sms = readFileSync(path.join(process.cwd(), 'lib', 'db', 'fast2sms-schema.ts'), 'utf8')
-  const appointmentNotifications = readFileSync(path.join(process.cwd(), 'lib', 'db', 'appointment-notification-schema.ts'), 'utf8')
-  const providerKyc = readFileSync(path.join(process.cwd(), 'lib', 'db', 'provider-kyc-schema.ts'), 'utf8')
-  const verify = readFileSync(path.join(process.cwd(), 'lib', 'db', 'verify-schema.ts'), 'utf8')
-  const emailAuth = readFileSync(path.join(process.cwd(), 'lib', 'db', 'email-auth-schema.ts'), 'utf8')
-  const demoDiscovery = readFileSync(path.join(process.cwd(), 'lib', 'db', 'demo-discovery-schema.ts'), 'utf8')
-  const doctorWorkspace = readFileSync(path.join(process.cwd(), 'lib', 'db', 'doctor-workspace-schema.ts'), 'utf8')
-  const homeCare = readFileSync(path.join(process.cwd(), 'lib', 'db', 'home-care-schema.ts'), 'utf8')
-  return [src,foundation,extended,maintenance,livekit,messaging,cashfree,paidBooking,fast2sms,appointmentNotifications,providerKyc,verify,emailAuth,demoDiscovery,doctorWorkspace,homeCare].flatMap(source=>splitStatements(source.slice(source.indexOf('`')+1,source.lastIndexOf('`'))))
+  const source = dbFile('migrations.ts')
+  const files = new Map([...source.matchAll(/import\s*\{\s*(\w+)\s*\}\s*from\s*'\.\/([\w-]+)'/g)].map(([, name, file]) => [name, file]))
+  return [...source.matchAll(/sql:\s*(\w+)/g)].flatMap(([, name]) => {
+    const text = dbFile(files.get(name) + '.ts')
+    return splitStatements(text.slice(text.indexOf('`') + 1, text.lastIndexOf('`')))
+  })
 }
 
 export async function freshDb() {

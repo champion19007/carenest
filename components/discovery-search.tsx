@@ -2,11 +2,12 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState, type FormEvent } from 'react'
+import { useState, useTransition, type FormEvent } from 'react'
 import { Brain, HeartPulse, MapPin, Search, Smile, Sparkles, Stethoscope } from 'lucide-react'
 
-export function DiscoverySearch({ defaultQuery = '', defaultArea = '', preserved = '' }: { defaultQuery?: string; defaultArea?: string; preserved?:string }) {
+export function DiscoverySearch({ defaultQuery = '', defaultArea = '', preserved = '', onSearch }: { defaultQuery?: string; defaultArea?: string; preserved?: string; onSearch?: (params: URLSearchParams) => void }) {
   const router = useRouter()
+  const [pending, startTransition] = useTransition()
   const [query, setQuery] = useState(defaultQuery)
   const [area, setArea] = useState(defaultArea)
   function submit(event: FormEvent) {
@@ -15,12 +16,13 @@ export function DiscoverySearch({ defaultQuery = '', defaultArea = '', preserved
     params.delete('page');params.delete('q');params.delete('area')
     if (query.trim()) params.set('q', query.trim())
     if (area.trim()) params.set('area', area.trim())
-    router.push(`/search${params.size ? `?${params}` : ''}`)
+    if (onSearch) onSearch(params)
+    else startTransition(() => router.push(`/search${params.size ? `?${params}` : ''}`))
   }
   return <form onSubmit={submit} role="search" className="discovery-search">
-    <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 px-3"><Stethoscope className="size-4 shrink-0 text-muted-foreground" /><input aria-label="Doctor name, specialty or symptom" placeholder="Find the right doctor for you" value={query} onChange={e => setQuery(e.target.value)} className="min-w-0 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></label>
-    <label className="flex min-h-12 min-w-0 items-center gap-2 border-t border-border px-3 sm:w-44 sm:border-l sm:border-t-0"><MapPin className="size-4 shrink-0 text-primary" /><input aria-label="Area or PIN code" placeholder="Area or PIN code" value={area} onChange={e => setArea(e.target.value)} className="min-w-0 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" /></label>
-    <button type="submit" aria-label="Search doctors" className="care-button min-h-11 px-5"><Search className="size-4" /><span>Search</span></button>
+    <label className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 px-3"><Stethoscope className="size-4 shrink-0 text-muted-foreground" /><input aria-label="Doctor, speciality or symptom" placeholder="Doctor, speciality or symptom" value={query} onChange={e => setQuery(e.target.value)} className="min-w-0 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground" /></label>
+    <label className="flex min-h-12 min-w-0 items-center gap-2 border-t border-border px-3 sm:w-44 sm:border-l sm:border-t-0"><MapPin className="size-4 shrink-0 text-muted-foreground" /><input aria-label="Area or PIN code" placeholder="Area or PIN code" value={area} onChange={e => setArea(e.target.value)} className="min-w-0 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground" /></label>
+    <button type="submit" aria-label="Search doctors" aria-busy={pending} className="care-button min-h-11 px-5"><Search className="size-4" /><span>Search</span></button>
   </form>
 }
 

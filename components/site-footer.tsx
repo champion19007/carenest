@@ -13,7 +13,7 @@ const columns = [
       { href: '/search?video=1', label: 'Video consultations' },
       { href: '/labs', label: 'Lab tests' },
       { href: '/surgeries', label: 'Surgery enquiries' },
-      { href: '/home-care', label: 'Nurses & home care' },
+      { href: '/home-care', label: 'Nurses and home care' },
       { href: '/pets', label: 'Pet care' },
     ],
   },
@@ -33,38 +33,30 @@ const columns = [
     ],
   },
   {
-    heading: 'Legal & support', links: [
+    heading: 'Legal and support', links: [
       { href: '/policies/privacy', label: 'Privacy' },
       { href: '/policies/terms', label: 'Terms' },
-      { href: '/policies/cancellations', label: 'Cancellation & refunds' },
-      { href: '/contact', label: 'Support & grievances' },
+      { href: '/policies/cancellations', label: 'Cancellation and refunds' },
+      { href: '/contact', label: 'Support and grievances' },
     ],
   },
 ]
 
 export function SiteFooter() {
-  return <footer className="border-t border-border bg-card">
-    <div className="care-container py-12">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]">
-        <div>
-          <Logo />
-          <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-            Care for you, your family, and your pets.<br />Find your next step with Mend.
-          </p>
-        </div>
-        <nav aria-label="Footer" className="lp-footer-columns">
-          {columns.map(column => <div key={column.heading}>
-            <h3>{column.heading}</h3>
-            <ul>{column.links.map(({ href, label }) =>
-              <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
-          </div>)}
-        </nav>
-      </div>
-      <div className="mt-10 flex flex-col justify-between gap-3 border-t border-border pt-5 text-xs leading-6 text-muted-foreground sm:flex-row">
-        <p>© 2026 Mend</p>
+  return <footer className="site-footer">
+    <div className="care-container">
+      <nav aria-label="Footer" className="site-footer-columns">
+        {columns.map(column => <div key={column.heading}>
+          <h2>{column.heading}</h2>
+          <ul>{column.links.map(({ href, label }) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
+        </div>)}
+      </nav>
+      <div className="site-footer-end">
+        <Logo />
+        <p>Mend does not handle emergencies. For urgent medical care, call your local emergency service or go to the nearest hospital.</p>
         <ThemeToggle />
-        <p>For urgent medical care, contact your local emergency service or nearest hospital.</p>
       </div>
+      <p className="pt-4 text-sm text-muted-foreground">© 2026 Mend</p>
     </div>
   </footer>
 }

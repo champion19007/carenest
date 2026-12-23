@@ -1,154 +1,78 @@
-/* ===========================================================================
-   Primitives from the reference set.
+/* Shared visit calendar (both dashboards) and the patient dashboard. */
 
-   These are the motifs that recur across its screens: a slate rounded-square
-   holding a line icon, an orange rating tile overlapping an avatar, a black
-   pill for the one committed action, a stat row of light label over bold
-   value, a calendar whose unavailable days are hatched rather than greyed,
-   and a soft area wave standing in for a week of load.
+/* --- month --------------------------------------------------------------- */
+.vc { display: grid; gap: 2rem; align-items: start; }
+@media (min-width: 68rem) { .vc { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2.5rem; } }
+.vc-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 2.75rem; margin-bottom: .75rem; }
+.vc-bar h2 { margin: 0; font-size: 1.25rem; }
+.vc-bar h2 span { color: var(--muted-foreground); font-weight: 400; }
+.vc-nav { display: flex; align-items: center; gap: .25rem; }
+.vc-nav > button:not(.vc-reset) {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+  border-radius: var(--radius-lg); transition: background-color var(--t-control) var(--ease);
+}
+.vc-nav > button:not(.vc-reset):hover { background: var(--unavailable); }
+.vc-reset { min-height: 2.75rem; padding: 0 .75rem; font-weight: 500; text-decoration: underline; }
+.vc-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+.vc-filters button {
+  min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--input); border-radius: 999px;
+  background: var(--card); transition: background-color var(--t-control) var(--ease);
+}
+.vc-filters button:hover { background: var(--surface); }
+.vc-filters button[aria-pressed='true'] { border-color: var(--foreground); box-shadow: inset 0 0 0 1px var(--foreground); background: var(--surface); font-weight: 500; }
 
-   They live apart from globals.css because they are one reference's
-   vocabulary, not the design system's.
-   ========================================================================= */
-
-/* --- surfaces ------------------------------------------------------------ */
-.rp-card {
-  border-radius: var(--radius-xl);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-  padding: 1.1rem;
+.vc-week, .vc-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
+.vc-week span { padding-bottom: .5rem; color: var(--muted-foreground); font-size: .875rem; }
+.vc-day {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+  min-width: 0; height: 4.25rem; padding: .5rem;
+  border-radius: var(--radius-lg); background: var(--surface); color: var(--foreground);
+  text-align: left; line-height: 1.2; font-variant-numeric: tabular-nums;
+  transition: background-color var(--t-control) var(--ease);
+}
+.vc-day:hover { background: var(--unavailable); }
+.vc-day small { max-width: 100%; font-size: .8125rem; }
+.vc-outside { color: var(--muted-foreground); }
+.vc-closed { background: var(--unavailable); color: var(--unavailable-foreground); }
+.vc-past { background: var(--unavailable); }
+.vc-booked { background: var(--cta); color: var(--cta-foreground); font-weight: 500; }
+.vc-booked:hover { background: var(--cta-hover); }
+.vc-now > span { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.vc-day[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--foreground); }
+.vc-booked[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--cta), inset 0 0 0 4px var(--cta-foreground); }
+.vc-day:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+@media (max-width: 40rem) {
+  .vc-day { height: 3.5rem; padding: .35rem .4rem; }
+  .vc-long { display: none; }
 }
 
-/* --- the slate icon chip ------------------------------------------------- */
-.rp-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  flex: none;
-  border-radius: .85rem;
-  background: var(--chip);
-  color: var(--chip-foreground);
-}
-.rp-chip-sm { width: 2.1rem; height: 2.1rem; border-radius: .6rem; }
+/* --- the list beside it -------------------------------------------------- */
+.vc-list { min-width: 0; }
+.vc-visit { padding: 1.25rem 0; border-top: 1px solid var(--border); }
+.vc-visit:last-of-type { border-bottom: 1px solid var(--border); }
+.vc-when { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; }
+.vc-when span { color: var(--muted-foreground); font-size: .875rem; font-weight: 400; text-align: right; }
+.vc-visit h3 { margin-top: .35rem; font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; }
+.vc-visit p:not(.vc-when) { color: var(--muted-foreground); overflow-wrap: anywhere; }
+.vc-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.vc-empty { padding: 1.25rem 0; border-block: 1px solid var(--border); }
+.vc-empty > a { margin-top: 1rem; }
 
-/* --- circular ghost button ----------------------------------------------- */
-.rp-round {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.9rem;
-  height: 2.9rem;
-  flex: none;
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--foreground);
-  box-shadow: var(--shadow-card);
-  transition: transform 150ms;
-}
-.rp-round:hover { transform: translateY(-1px); }
-.rp-round-outline { background: transparent; box-shadow: none; border: 1px solid var(--input); }
-
-/* --- the black pill ------------------------------------------------------ */
-.rp-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  min-height: 2.9rem;
-  padding: .7rem 1.5rem;
-  border-radius: 999px;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-size: .9rem;
-  font-weight: 600;
-}
-.rp-pill-lime { background: var(--lime); color: var(--lime-foreground); }
-.rp-pill-quiet { background: var(--card); color: var(--foreground); box-shadow: var(--shadow-card); }
-
-/* --- rating tile --------------------------------------------------------- */
-/* Sits over the top-left corner of an avatar, as in the reference. Square
-   with a soft radius so it reads as a tag rather than another avatar. */
-.rp-rating {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.9rem;
-  height: 1.9rem;
-  padding: 0 .3rem;
-  border-radius: .55rem;
-  background: var(--rating);
-  color: var(--rating-foreground);
-  font-size: .72rem;
-  font-weight: 700;
-}
-.rp-avatar-rated { position: relative; flex: none; }
-.rp-avatar-rated .rp-rating { position: absolute; top: -.45rem; left: -.55rem; z-index: 2; }
-
-/* --- label over value ---------------------------------------------------- */
-/* The reference always pairs a light grey label with a heavy value. Keeping
-   the weight jump large is most of what makes those cards read at a glance. */
-.rp-label { display: block; color: var(--muted-foreground); font-size: .78rem; font-weight: 400; line-height: 1.3; }
-.rp-value { display: block; font-size: 1.35rem; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
-.rp-value-sm { font-size: 1.05rem; }
-.rp-unit { font-size: .72rem; font-weight: 500; color: var(--muted-foreground); }
-
-.rp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.rp-stats > div { padding: .2rem .9rem; }
-.rp-stats > div + div { border-left: 1px solid var(--border); }
-
-/* --- avatar stack -------------------------------------------------------- */
-.rp-stack { display: flex; align-items: center; }
-.rp-stack img, .rp-stack span.rp-stack-face {
-  width: 2rem; height: 2rem; border-radius: 999px; border: 2px solid var(--card);
-  object-fit: cover; background: var(--soft);
-}
-.rp-stack > * + * { margin-left: -.65rem; }
-.rp-stack-count {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 2.2rem; height: 2.2rem; padding: 0 .4rem;
-  border-radius: 999px; background: var(--primary); color: var(--primary-foreground);
-  font-size: .72rem; font-weight: 600; border: 2px solid var(--card);
-}
-
-/* --- address / meta chip ------------------------------------------------- */
-.rp-meta {
-  display: inline-flex; align-items: center; gap: .35rem;
-  padding: .35rem .7rem; border-radius: .6rem;
-  background: var(--soft); color: var(--foreground);
-  font-size: .76rem; line-height: 1.3;
-}
-
-/* --- calendar ------------------------------------------------------------ */
-.rp-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; }
-.rp-cal-head { color: var(--muted-foreground); font-size: .7rem; font-weight: 500; text-align: center; padding-bottom: .3rem; }
-.rp-cal-cell {
-  position: relative;
-  display: flex; align-items: center; justify-content: center;
-  aspect-ratio: 1; border-radius: .7rem;
-  font-size: .82rem; font-weight: 500;
-}
-/* Hatched rather than greyed: a closed day still shows it is a day, which a
-   flat grey square stops doing. */
-.rp-cal-closed {
-  color: var(--muted-foreground);
-  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--chip) 45%, transparent) 0 2px, transparent 2px 7px);
-}
-.rp-cal-outside { color: color-mix(in srgb, var(--muted-foreground) 50%, transparent); }
-.rp-cal-booked { background: var(--chip); color: var(--chip-foreground); font-weight: 600; }
-.rp-cal-today { background: var(--lime); color: var(--lime-foreground); font-weight: 700; }
-.rp-cal-has { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
-.rp-cal-mark {
-  position: absolute; top: -.35rem; right: -.25rem;
-  width: 1.3rem; height: 1.3rem; border-radius: 999px;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--lime); color: var(--lime-foreground);
-  border: 2px solid var(--card);
-}
-.rp-cal-face { position: absolute; top: -.4rem; right: -.3rem; width: 1.5rem; height: 1.5rem; border-radius: 999px; border: 2px solid var(--card); object-fit: cover; }
-
-/* --- the schedule wave --------------------------------------------------- */
-.rp-wave { display: block; width: 100%; height: 4.5rem; }
-.rp-wave-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-bottom: .3rem; }
-.rp-wave-days span { color: var(--muted-foreground); font-size: .66rem; text-align: center; }
+/* --- patient dashboard --------------------------------------------------- */
+.pd-next { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
+.pd-next h2 { margin-top: .25rem; font-size: 1.75rem; }
+.pd-next > div > p:last-child { margin-top: .5rem; }
+.pd-next .vc-actions { margin-top: 0; }
+.pd-section { margin-top: 3rem; }
+.pd-section > h2 { margin-bottom: 1rem; font-size: 1.25rem; }
+.pd-vitals { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
+/* Each cell draws its own hairline, so a short last row leaves no filled gap. */
+.pd-vitals > div { padding: 1rem 1.25rem; box-shadow: 0 0 0 1px var(--border); }
+.pd-vitals dt { color: var(--muted-foreground); font-size: .875rem; }
+.pd-vitals dd { margin-top: .15rem; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+.pd-vitals small { color: var(--muted-foreground); font-size: .875rem; font-weight: 400; }
+.pd-links { display: grid; column-gap: 2.5rem; border-top: 1px solid var(--border); }
+@media (min-width: 48rem) { .pd-links { grid-template-columns: 1fr 1fr; } }
+.pd-links > a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding: .75rem 0; border-bottom: 1px solid var(--border); }
+.pd-links > a:hover { text-decoration: underline; }
+.pd-links span { color: var(--muted-foreground); }

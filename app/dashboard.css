@@ -1,213 +1,91 @@
 /* ===========================================================================
-   Clinic overview dashboard.
-
-   Laid out after the CuraNet concept the brief pinned: a pill nav above a
-   greeting, a row of stat cards, a patient table beside a gradient schedule
-   panel, and a row of small charts. Everything here is presentation only —
-   the numbers come from practiceData(), so nothing is invented.
+   Clinic overview dashboard: what needs doing now, the figures, the week, the
+   calendar, then recent visits. Flat and ruled rather than carded; --open marks
+   the days with visits.
    ========================================================================= */
 
-.dash { display: flex; flex-direction: column; gap: 1.5rem; }
+.dash { display: flex; flex-direction: column; gap: 2.5rem; font-size: 1rem; }
+.dash h2 { margin: 0; font-size: 1.25rem; }
+.dash-date { color: var(--muted-foreground); font-size: 1rem; }
 
-/* --- top bar: brand, pill nav, actions ---------------------------------- */
-.dash-top { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.dash-pillnav {
+/* --- header -------------------------------------------------------------- */
+.dash-hello { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; }
+.dash-hello > div { flex: 1 1 20rem; min-width: 0; }
+.dash-hello h1 { margin: .25rem 0 0; font-size: clamp(1.75rem, 4vw, 2.25rem); line-height: 1.2; overflow-wrap: anywhere; }
+.dash-next { max-width: 42rem; margin-top: .5rem; font-size: 1.125rem; line-height: 1.5; overflow-wrap: anywhere; }
+@media (max-width: 639px) { .dash-hello .care-button { width: 100%; } }
+
+/* --- the week beside the counts ------------------------------------------ */
+.dash-now { display: grid; gap: 2rem 3rem; }
+@media (min-width: 72rem) { .dash-now { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } }
+.dash-now > section { min-width: 0; }
+.dash-counts { margin-top: 1rem; border-top: 1px solid var(--border); }
+.dash-counts a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding: .5rem .25rem; border-bottom: 1px solid var(--border); transition: background-color var(--t-control) var(--ease); }
+.dash-counts a:hover { background: var(--soft); }
+.dash-counts a:hover > span { text-decoration: underline; }
+.dash-counts span { min-width: 0; overflow-wrap: anywhere; }
+.dash-counts small { margin-left: .5rem; color: var(--muted-foreground); font-size: .875rem; }
+.dash-counts strong { font-size: 1.125rem; font-weight: 600; }
+
+/* --- next seven days ----------------------------------------------------- */
+.week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; margin-top: 1rem; }
+.week-day {
   display: flex;
-  flex-wrap: wrap;
-  gap: .4rem;
-  margin-inline: auto;
-}
-.dash-pillnav a {
-  display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  min-height: 2.75rem;
-  padding: .55rem 1.1rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--foreground);
+  min-height: 6rem;
+  padding: .75rem .25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--unavailable);
+  color: var(--unavailable-foreground);
   font-size: .875rem;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: background 160ms, color 160ms;
+  line-height: 1.4;
+  text-align: center;
+  transition: border-color var(--t-control) var(--ease);
 }
-.dash-pillnav a:hover { background: var(--soft); }
-/* The current page is the one filled solid — the same cue the reference uses,
-   and the only one here that does not depend on colour alone, because the
-   label also carries aria-current for a screen reader. */
-.dash-pillnav a[aria-current='page'] {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-foreground);
-  font-weight: 600;
+.week-day strong { margin-top: auto; font-size: 1rem; font-weight: 400; }
+.week-day[data-busy='true'] { background: var(--open); color: var(--open-foreground); }
+.week-day[data-busy='true'] strong { font-weight: 600; }
+.week-day:hover { border-color: var(--foreground); }
+.week-day[aria-pressed='true'] { border-color: var(--foreground); box-shadow: inset 0 0 0 1px var(--foreground); }
+/* On the highlight the outline takes the highlight's own ink, which stays dark
+   when the page ink turns light. */
+.week-day[data-busy='true'][aria-pressed='true'] { border-color: var(--open-foreground); box-shadow: inset 0 0 0 1px var(--open-foreground); }
+@media (max-width: 639px) {
+  .week-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .week-day { min-height: 5.25rem; padding-block: .5rem; }
+  .week-day strong { font-size: .875rem; }
 }
-.dash-actions { display: flex; align-items: center; gap: .5rem; }
-.dash-icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--muted-foreground);
-}
-.dash-icon-button:hover { background: var(--soft); color: var(--primary); }
+.week-detail { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-top: .75rem; }
 
-/* --- greeting ------------------------------------------------------------ */
-.dash-greeting p { color: var(--muted-foreground); font-size: .95rem; margin: 0; }
-.dash-greeting h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin: .15rem 0 0; }
+/* --- recent visits ------------------------------------------------------- */
+.dash-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: 1rem; }
+.dash-bar h2 { margin-right: auto; }
+.dash-table-wrap { overflow-x: auto; border-block: 1px solid var(--border); }
+.dash-table-wrap:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.dash-table { width: 100%; border-collapse: collapse; }
+.dash-table th { padding: .75rem; color: var(--muted-foreground); font-size: .875rem; font-weight: 400; text-align: left; white-space: nowrap; }
+.dash-table td { padding: .5rem .75rem; border-top: 1px solid var(--border); }
+.dash-person { display: flex; align-items: center; min-width: 9rem; min-height: 2.75rem; font-weight: 600; overflow-wrap: anywhere; }
+.dash-person:hover { text-decoration: underline; }
+.dash-lost { color: var(--warning); }
 
-/* --- stat cards ---------------------------------------------------------- */
-.dash-stats {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-}
-.dash-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-  padding: 1.4rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-.dash-stat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
-.dash-stat-head span { font-size: 1rem; font-weight: 500; }
-.dash-stat-foot { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; }
-.dash-stat-value { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
-.dash-stat-caption { color: var(--muted-foreground); font-size: .8rem; }
-/* Change chips. Tone is set by the caller, never derived from the sign alone:
-   fewer no-shows is good and more is bad, which is the opposite of revenue. */
-.dash-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: .3rem;
-  margin-left: auto;
-  padding: .25rem .6rem;
-  border-radius: 999px;
-  font-size: .75rem;
-  font-weight: 600;
-}
-.dash-chip-good { background: var(--secondary); color: var(--secondary-foreground); }
-.dash-chip-bad { background: #fde8e8; color: #b42318; }
-.dark .dash-chip-bad { background: #3a1a1c; color: #ff9d99; }
-.dash-chip-flat { background: var(--muted); color: var(--muted-foreground); }
-
-/* --- main split: table + schedule --------------------------------------- */
-.dash-split { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
-@media (min-width: 72rem) { .dash-split { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } }
-
-.dash-card {
-  min-width: 0;
-  padding: 1.4rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-.dash-card > header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
-.dash-card > header h2 { font-size: 1.1rem; margin: 0; }
-
-/* --- patient rows -------------------------------------------------------- */
-.dash-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
-.dash-table th {
-  padding: 0 .75rem .75rem;
-  color: var(--muted-foreground);
-  font-size: .78rem;
-  font-weight: 500;
-  text-align: left;
-  white-space: nowrap;
-}
-.dash-table td { padding: .7rem .75rem; border-top: 1px solid var(--border); vertical-align: middle; }
-.dash-person { display: flex; align-items: center; gap: .7rem; min-width: 0; }
-/* Initials rather than a photograph: the clinic has no patient portraits, and
-   a stock face standing in for a real patient would be a lie on the screen. */
-.dash-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 999px;
-  background: var(--soft);
-  color: var(--primary);
-  font-size: .75rem;
-  font-weight: 700;
-}
-.dash-person strong { display: block; font-size: .875rem; font-weight: 600; }
-.dash-person small { color: var(--muted-foreground); font-size: .75rem; }
-.dash-dot {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  padding: .25rem .65rem;
-  border-radius: 999px;
-  font-size: .78rem;
-  font-weight: 500;
-}
-.dash-dot::before { content: ''; width: .4rem; height: .4rem; border-radius: 999px; background: currentColor; }
-.dash-dot-teal { background: var(--secondary); color: var(--secondary-foreground); }
-.dash-dot-purple { background: var(--soft); color: var(--primary); }
-.dash-dot-grey { background: var(--muted); color: var(--muted-foreground); }
-.dash-dot-red { background: #fde8e8; color: #b42318; }
-.dark .dash-dot-red { background: #3a1a1c; color: #ff9d99; }
-.dash-type { display: inline-flex; align-items: center; gap: .45rem; color: var(--foreground); white-space: nowrap; }
-.dash-type svg { color: var(--muted-foreground); }
-
-/* --- gradient schedule panel -------------------------------------------- */
-.dash-schedule {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1.4rem;
-  border-radius: var(--radius-xl);
-  background: var(--panel-gradient);
-  color: var(--panel-foreground);
-  box-shadow: var(--shadow-card);
-}
-.dash-schedule header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-.dash-schedule h2 { font-size: 1.1rem; margin: 0; }
-.dash-schedule-day {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: .15rem;
-  min-width: 2.9rem;
-  padding: .5rem .35rem;
-  border-radius: .9rem;
-  font-size: .72rem;
-  /* Readable on the gradient without a second colour: the panel is one surface
-     and the selected day is the only thing that reverses out of it. */
-  color: var(--muted-foreground);
-}
-.dash-schedule-day strong { font-size: .95rem; font-weight: 700; }
-.dash-schedule-day[aria-current='date'] { background: var(--primary); color: var(--primary-foreground); }
-.dash-slot {
-  display: flex;
-  align-items: center;
-  gap: .7rem;
-  padding: .7rem .8rem;
-  border-radius: 1rem;
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-.dash-slot .dash-avatar { background: var(--soft); color: var(--primary); }
-.dash-slot strong { display: block; font-size: .85rem; font-weight: 600; }
-.dash-slot small { color: var(--muted-foreground); font-size: .72rem; }
-.dash-slot time { margin-left: auto; font-size: .72rem; color: var(--muted-foreground); white-space: nowrap; }
-
-/* --- small charts -------------------------------------------------------- */
-.dash-charts { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
-.dash-legend { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: .9rem; font-size: .78rem; }
-.dash-legend span { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted-foreground); }
-.dash-legend i { width: .5rem; height: .5rem; border-radius: 999px; }
-.dash-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem; height: 9rem; }
-.dash-bar { display: flex; flex-direction: column; align-items: center; gap: .5rem; flex: 1; min-width: 0; }
-.dash-bar i { width: 100%; max-width: 2.2rem; border-radius: .45rem .45rem .15rem .15rem; background: var(--primary); }
-.dash-bar i[data-peak='true'] { background: var(--accent); }
-.dash-bar span { color: var(--muted-foreground); font-size: .72rem; }
+/* --- clinic setup --- */
+.setup { padding: 1.25rem 1.5rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); }
+.setup-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
+.setup-head p { color: var(--muted-foreground); }
+.setup progress { display: block; width: 100%; height: .5rem; margin: .85rem 0 .5rem; border: 0; border-radius: 99px; overflow: hidden; background: var(--unavailable); accent-color: var(--primary); appearance: none; }
+.setup progress::-webkit-progress-bar { background: var(--unavailable); }
+.setup progress::-webkit-progress-value { background: var(--primary); }
+.setup progress::-moz-progress-bar { background: var(--primary); }
+.setup ul { display: grid; gap: 0 2.5rem; }
+.setup li > * { display: flex; align-items: center; gap: .85rem; min-height: 3.75rem; padding: .5rem 0; }
+.setup li svg, .setup li i { flex: none; width: 1.25rem; height: 1.25rem; }
+.setup li svg { color: var(--primary); }
+.setup li i { border: 2px solid var(--input); border-radius: 50%; }
+.setup li strong { display: block; font-weight: 500; }
+.setup li small { display: block; color: var(--muted-foreground); font-size: .875rem; }
+.setup li a:hover strong { text-decoration: underline; }
+.setup-done { color: var(--muted-foreground); }
+@media (min-width: 48rem) { .setup ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

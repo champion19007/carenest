@@ -30,7 +30,7 @@ export function Logo({ compact = false, onDark = false }: { compact?: boolean; o
       aria-label="Mend home"
       className={`flex shrink-0 items-center gap-2.5 ${onDark ? 'text-banner-foreground' : 'text-foreground'}`}
     >
-      <svg viewBox="0 0 20 20" className="size-7 sm:size-8" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 20 20" className="size-7 text-primary sm:size-8" fill="none" aria-hidden="true">
         <defs>
           <clipPath id="mend-mark">
             <rect x="1" y="1" width="18" height="18" rx="5.75" />

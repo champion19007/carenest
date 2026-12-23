@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { CalendarClock, IndianRupee, Inbox, Phone, Stethoscope, Users, Video } from 'lucide-react'
 import { AttendedAction } from '@/components/attended-action'
 import { RequestActions } from '@/components/request-actions'
-import { Avatar } from '@/components/avatar'
+import { Initials } from '@/components/initials'
 import { EmptyArt } from '@/components/empty-art'
 import { requireRole } from '@/lib/auth'
 import { findDoctorByUserId, requestsForDoctor,writeAudit } from '@/lib/db/sql'
@@ -87,11 +87,7 @@ export default async function RequestsPage() {
               {pending.map((request) => (
                 <li key={request.id} className="rounded-xl border border-border bg-card p-5">
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                    <Avatar
-                      name={request.seen_for ?? request.patient_name}
-                      speciality={request.seen_for_relation ?? 'Self'}
-                      size={52}
-                    />
+                    <Initials name={request.seen_for ?? request.patient_name} className="size-13 text-lg" />
 
                     <div className="min-w-0 flex-1">
                       <p className="font-bold">
@@ -197,7 +193,7 @@ export default async function RequestsPage() {
                       request.status === 'attended'
                         ? 'bg-primary/10 text-primary'
                         : request.status === 'confirmed'
-                          ? 'bg-success/10 text-success'
+                          ? 'bg-soft text-primary'
                           : 'bg-warning/10 text-warning'
                     }`}
                   >

@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 @import 'tw-animate-css';
 @import './ui-variants.css';
 @import './workspace.css';
@@ -13,10 +13,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Inter for everything readable, Plus Jakarta Sans for headings. Both are
-     humanist sans faces — the register healthcare products want. */
-  --font-sans: 'General Sans', var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'General Sans', var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* One face everywhere, self-hosted by next/font. */
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -41,6 +40,10 @@
   --color-cta: var(--cta);
   --color-cta-foreground: var(--cta-foreground);
 
+  /* A day or time that can be booked. */
+  --color-open: var(--open);
+  --color-open-foreground: var(--open-foreground);
+
   --color-soft: var(--soft);
   --color-surface: var(--surface);
   --color-elevated: var(--elevated);
@@ -51,145 +54,147 @@
   --color-banner-foreground: var(--banner-foreground);
   --color-banner-muted: var(--banner-muted);
 
-  --radius-lg: 1.25rem;
-  --radius-xl: 1.75rem;
-  --radius-inner: .875rem;
+  /* Two corners: controls and tiles, then panels. The larger Tailwind names
+     are pinned to the panel corner so older markup cannot bring back bubbles. */
+  --radius-md: .375rem;
+  --radius-lg: .625rem;
+  --radius-xl: .875rem;
+  --radius-2xl: .875rem;
+  --radius-3xl: .875rem;
+  --radius-inner: .375rem;
 }
 
 /* One easing curve and three durations for the whole app. A single curve is
    most of what makes motion feel like one hand made it. */
 :root {
-  --ease: cubic-bezier(.22, 1, .36, 1);
-  --t-control: 200ms;
-  --t-overlay: 340ms;
-  --t-reveal: 520ms;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --t-control: 120ms;
+  --t-overlay: 200ms;
+  --t-reveal: 240ms;
   --gutter: 2.5rem;
   --section-gap: clamp(3.5rem, 8vw, 6.5rem);
 }
 
 /* ---------------------------------------------------------- light theme */
-/* The ground is barely off-white rather than a saturated cream. A strongly
-   tinted ground drags every white card toward beige and eats the contrast
-   headroom that makes type read as crisp; at #fbfaf7 the cards are genuinely
-   white and the near-black ink has room to punch.
-
-   One accent does every committed action. The warm tints below are signals —
-   rating, status, icon chips — and never buttons. Keeping them out of the
-   button role is what stops the palette turning into confetti. */
+/* White page, warm grey bands, near-black ink. Lime is the only colour with a
+   job: it marks a time you can book and the action that books it. Used for
+   anything else it stops meaning that. */
 :root {
   color-scheme: light;
 
-  --background: #fbfaf7;
-  --foreground: #121512;
+  --background: #ffffff;
+  --foreground: #17202e;
   --card: #ffffff;
-  --card-foreground: #121512;
+  --card-foreground: #17202e;
   --popover: #ffffff;
-  --popover-foreground: #121512;
+  --popover-foreground: #17202e;
 
-  --primary: #0f5a4a;
+  --primary: #1746a2;
   --primary-foreground: #ffffff;
-  --cta: #0f5a4a;
+  --cta: #1746a2;
   --cta-foreground: #ffffff;
-  --soft: #eef3f0;
+  --cta-hover: #10367f;
+  --soft: #f0f4fa;
 
-  --accent: #e8f1ed;
-  --accent-foreground: #0f5a4a;
-  --secondary: #e8f1ed;
-  --secondary-foreground: #0f5a4a;
+  --accent: #e9eff8;
+  --accent-foreground: #17202e;
+  --secondary: #e9eff8;
+  --secondary-foreground: #17202e;
 
-  /* Signals, not buttons. */
-  --lime: #b8f556;
-  --lime-foreground: #1d3307;
-  --chip: #a9bdd1;
-  --chip-foreground: #1b2b3a;
-  --rating: #ef7a3d;
+  --open: #dbe7fd;
+  --open-foreground: #10367f;
+  --open-hover: #c4d7fb;
+  --chip: #e9eff8;
+  --chip-foreground: #17202e;
+  --rating: #1746a2;
   --rating-foreground: #ffffff;
-  --peach: #f5a97f;
+  --peach: #f7c9a8;
 
-  --muted: #f5f5f2;
-  --muted-foreground: #5c635e;
-  --surface: #f2f2ee;
+  /* A day or time with nothing to book. */
+  --unavailable: #eceef1;
+  --unavailable-foreground: #5f6875;
+
+  --muted: #f0f4fa;
+  --muted-foreground: #566070;
+  --surface: #f3f6fb;
   --elevated: #ffffff;
 
-  --border: #e7e8e4;
-  --input: #dfe1dc;
-  --ring: #0f5a4a;
+  --border: #dde3ec;
+  --input: #8290a3;
+  --ring: #1746a2;
 
-  --success: #0f5a4a;
-  --warning: #b4690e;
+  --success: #14633f;
+  --warning: #8f5200;
 
-  --banner: #121512;
+  --banner: #10254d;
   --banner-foreground: #ffffff;
-  --banner-muted: #c3c7c3;
+  --banner-muted: #c3cfe4;
 
-  /* A hairline drawn as a ring, not a blur. Every component already asks for
-     --shadow-card, so redefining it here gives the whole app Avyora's crisp
-     1px edge without touching a single component file. */
   --shadow-card: 0 0 0 1px var(--border);
-  --shadow-raised: 0 0 0 1px var(--border), 0 16px 40px rgba(18, 22, 19, .10);
+  --shadow-raised: 0 0 0 1px var(--border), 0 4px 16px rgba(35, 35, 35, .12);
 
-  --rail-gradient: linear-gradient(170deg, #11201c 0%, #0a1512 100%);
-  --panel-gradient: linear-gradient(150deg, #e8f1ed 0%, #f1f4f0 55%, #f7f0e8 100%);
-  --panel-foreground: #121512;
+  --rail-gradient: none;
+  --panel-gradient: none;
+  --panel-foreground: #17202e;
 }
 
 /* ----------------------------------------------------------- dark theme */
-/* The same two hues on a deep indigo ground. Kept because the theme switch is
-   a feature, not decoration: a patient reading results at night needs it. */
 .dark {
   color-scheme: dark;
 
-  /* The same system inverted onto a near-black with the accent's green cast,
-     so the teal stays the accent at night instead of becoming the only light
-     thing on screen. */
-  --background: #0e1211;
-  --foreground: #eef1ee;
-  --card: #161b19;
-  --card-foreground: #eef1ee;
-  --popover: #161b19;
-  --popover-foreground: #eef1ee;
+  --background: #10151d;
+  --foreground: #eef2f8;
+  --card: #171d27;
+  --card-foreground: #eef2f8;
+  --popover: #171d27;
+  --popover-foreground: #eef2f8;
 
-  --primary: #3fa38a;
-  --primary-foreground: #06100d;
-  --cta: #3fa38a;
-  --cta-foreground: #06100d;
-  --soft: #1b2321;
+  --primary: #9dbdff;
+  --primary-foreground: #0b1b3a;
+  --cta: #9dbdff;
+  --cta-foreground: #0b1b3a;
+  --cta-hover: #bcd2ff;
+  --soft: #1f2733;
 
-  --accent: #17302a;
-  --accent-foreground: #7fd0b8;
-  --secondary: #17302a;
-  --secondary-foreground: #7fd0b8;
+  --accent: #232c3a;
+  --accent-foreground: #eef2f8;
+  --secondary: #232c3a;
+  --secondary-foreground: #eef2f8;
 
-  --lime: #b8f556;
-  --lime-foreground: #1d3307;
-  --chip: #3c4f5e;
-  --chip-foreground: #dce8f2;
-  --rating: #ff8a52;
-  --rating-foreground: #1a0c04;
-  --peach: #f5a97f;
+  --open: #203a6b;
+  --open-foreground: #dce8ff;
+  --open-hover: #2a4a86;
+  --chip: #2b3546;
+  --chip-foreground: #eef2f8;
+  --rating: #9dbdff;
+  --rating-foreground: #0b1b3a;
+  --peach: #d9a27c;
 
-  --muted: #171c1a;
-  --muted-foreground: #9aa39d;
-  --surface: #131817;
-  --elevated: #1d2321;
+  --unavailable: #222933;
+  --unavailable-foreground: #a1abba;
 
-  --border: #262e2b;
-  --input: #38423e;
-  --ring: #3fa38a;
+  --muted: #1c232e;
+  --muted-foreground: #aab4c3;
+  --surface: #151b25;
+  --elevated: #1f2733;
 
-  --success: #4fb892;
-  --warning: #e0a44a;
+  --border: #2d3746;
+  --input: #728096;
+  --ring: #9dbdff;
 
-  --banner: #161b19;
-  --banner-foreground: #eef1ee;
-  --banner-muted: #9aa39d;
+  --success: #7fd3a6;
+  --warning: #f0b765;
+
+  --banner: #0a0e15;
+  --banner-foreground: #eef2f8;
+  --banner-muted: #aab4c3;
 
   --shadow-card: 0 0 0 1px var(--border);
-  --shadow-raised: 0 0 0 1px var(--border), 0 18px 44px rgba(0, 0, 0, .55);
+  --shadow-raised: 0 0 0 1px var(--border), 0 6px 20px rgba(0, 0, 0, .5);
 
-  --rail-gradient: linear-gradient(170deg, #11201c 0%, #080f0d 100%);
-  --panel-gradient: linear-gradient(150deg, #17302a 0%, #16201d 55%, #241f1a 100%);
-  --panel-foreground: #eef1ee;
+  --rail-gradient: none;
+  --panel-gradient: none;
+  --panel-foreground: #eef2f8;
 }
 
 * {
@@ -204,7 +209,7 @@ html {
 body {
   @apply bg-background text-foreground antialiased;
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: 1.5;
   /* Lining figures of even width, so ₹ amounts line up in tables. */
   font-variant-numeric: tabular-nums;
 }
@@ -214,17 +219,13 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Headings use the display face at tight tracking. Referencing
-   `--font-jakarta` directly (not the `--font-display` theme token) because
-   `@theme inline` inlines its values into utilities rather than emitting
-   custom properties. */
 h1,
 h2,
 h3 {
-  font-family: 'General Sans', var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.028em;
-  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 /* Theme swap: one composited cross-fade rather than thousands of
@@ -263,7 +264,7 @@ h3 {
 .field {
   width: 100%;
   min-height: 3rem;
-  border-radius: .75rem;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--input);
   background: var(--background);
   color: var(--foreground);
@@ -276,28 +277,27 @@ h3 {
 
 /* Patient-facing discovery system, inspired by the supplied mobile reference. */
 .care-container { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 1.25rem; }
-.care-button { display: inline-flex; min-height: 2.875rem; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; background: var(--cta); color: var(--cta-foreground); padding: .7rem 1.4rem; font-size: .875rem; font-weight: 500; transition: background-color var(--t-control) var(--ease), transform var(--t-control) var(--ease); }
-.care-button:hover { background: color-mix(in srgb, var(--cta) 88%, #fff); }
-.care-button:active { transform: translateY(1px); }
+.care-button { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: .5rem; border-radius: var(--radius-lg); background: var(--cta); color: var(--cta-foreground); padding: .7rem 1.4rem; font-size: 1rem; font-weight: 600; transition: background-color var(--t-control) var(--ease); }
+.care-button:hover { background: var(--cta-hover); }
 .discovery-hero,.dark .discovery-hero { background: var(--background); }
-.discovery-search { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; border: 1px solid var(--input); border-radius: .65rem; background: var(--card); padding: .4rem; }
+.discovery-search { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; border: 1px solid var(--input); border-radius: var(--radius-lg); background: var(--card); padding: .4rem; }
 .discovery-search:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
-.appointment-banner { border-radius: var(--radius-xl); padding: 1.75rem; color: var(--panel-foreground); background: var(--panel-gradient); box-shadow: var(--shadow-card); }
-.pet-discovery { background: linear-gradient(120deg, var(--card), var(--surface)); }
-.specialty-chip { display: inline-flex; align-items: center; gap: .6rem; flex-shrink: 0; padding: .5rem .9rem .5rem .5rem; min-height: 3.5rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); font-size: .8rem; font-weight: 500; transition: border-color 160ms; }
+.appointment-banner { border-radius: var(--radius-xl); padding: 1.75rem; color: var(--panel-foreground); background: var(--surface); box-shadow: var(--shadow-card); }
+.pet-discovery { background: var(--surface); }
+.specialty-chip { display: inline-flex; align-items: center; gap: .6rem; flex-shrink: 0; padding: .5rem .9rem .5rem .5rem; min-height: 3.5rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); font-size: .8rem; font-weight: 500; transition: border-color 160ms; }
 .specialty-chip:hover { border-color: var(--primary); }
 .specialty-blue,.specialty-pink,.specialty-peach,.specialty-purple,.specialty-teal { color: var(--foreground); background: var(--surface); }
 .provider-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-.provider-compact { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: .75rem; background: var(--card); }
-.provider-portrait { position: relative; display: flex; min-height: 10rem; align-items: center; justify-content: center; margin: .5rem .5rem 0; border-radius: 1rem; background: radial-gradient(ellipse at 70% 10%, #c3dbff55, transparent), var(--surface); }
-.provider-list { min-width: 0; border: 1px solid var(--border); border-radius: .75rem; background: var(--card); padding: 1.25rem; display:flex; flex-direction:column; }
+.provider-compact { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
+.provider-portrait { position: relative; display: flex; min-height: 10rem; align-items: center; justify-content: center; margin: .5rem .5rem 0; border-radius: var(--radius-lg); background: var(--surface); }
+.provider-list { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); padding: 1.25rem; display:flex; flex-direction:column; }
 .provider-list > :last-child { margin-top:auto; padding-top:1rem; }
 .mobile-care-nav { display: none; }
 .profile-anchor { scroll-margin-top: 6rem; }
 a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 @media (min-width: 1024px) { .care-container { padding-inline: 2rem; } }
 @media (max-width: 639px) {
-  .appointment-banner { padding: 1rem; border-radius: 1.3rem; }
+  .appointment-banner { padding: 1rem; border-radius: var(--radius-lg); }
   .specialty-chip { min-height: 3rem; }
   .discovery-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
   .discovery-search > label:first-child { grid-column: 1 / -1; }
@@ -318,7 +318,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: 0ms !important; } }
 
 /* Care discovery keeps service choices distinct from bookable provider profiles. */
-.care-title{font-size:clamp(2.25rem,4.4vw,3.5rem);line-height:1.06;font-weight:700;letter-spacing:-.03em}
+.care-title{font-size:clamp(1.75rem,3vw,2.25rem);line-height:1.2;font-weight:600}
 .care-welcome{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr);gap:3rem;align-items:center;padding-block:3.5rem}
 .care-welcome h1{font-size:clamp(2.25rem,4.6vw,3.8rem);line-height:1.04;letter-spacing:-.032em;font-weight:700;margin-top:1rem}
 .care-welcome-photo{max-width:400px;justify-self:end;width:100%}
@@ -326,22 +326,22 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 .care-entry{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:.5rem .875rem;border:1px solid var(--border);border-radius:.5rem;background:var(--card);font-size:.875rem;font-weight:500;white-space:nowrap}
 .care-entry:hover{background:var(--surface);border-color:var(--input)}
 .care-entry>svg{flex-shrink:0;color:var(--muted-foreground)}
-.care-next-visit{display:flex;align-items:center;gap:1.25rem;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:.75rem;background:var(--card);padding:1.5rem}
+.care-next-visit{display:flex;align-items:center;gap:1.25rem;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius: var(--radius-lg);background:var(--card);padding:1.5rem}
 .care-home-preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:4rem;padding-block:3.5rem;align-items:center}
 .care-home-choices>a{display:flex;align-items:center;gap:1rem;padding:1.35rem 0;border-bottom:1px solid var(--border)}
 .care-home-choices>a:first-child{border-top:1px solid var(--border)}
 .care-home-choices>a>div{flex:1}.care-home-choices>a:hover h3{text-decoration:underline}
-.care-service-icon{display:inline-flex;width:3rem;height:3rem;flex-shrink:0;align-items:center;justify-content:center;background:var(--secondary);border-radius:.9rem;color:var(--secondary-foreground)}
+.care-service-icon{display:inline-flex;width:3rem;height:3rem;flex-shrink:0;align-items:center;justify-content:center;background:var(--secondary);border-radius: var(--radius-lg);color:var(--secondary-foreground)}
 .care-section-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
 .care-panel{border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--card);box-shadow:var(--shadow-card);min-width:0}
 footer nav>a{display:flex;align-items:center;min-height:2.75rem;font-size:.875rem}
-.care-text-link{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;color:var(--primary);font-size:.875rem;font-weight:600;width:fit-content}.care-text-link:hover{text-decoration:underline}
-.care-secondary{display:inline-flex;min-height:2.875rem;gap:.5rem;align-items:center;justify-content:center;padding:.6rem 1rem;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:.875rem;font-weight:500;transition:background-color var(--t-control) var(--ease)}.care-secondary:hover{background:var(--surface)}
+.care-text-link{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;font-size:1rem;font-weight:500;text-decoration:underline;width:fit-content}.care-text-link:hover{text-decoration:underline}
+.care-secondary{display:inline-flex;min-height:3rem;gap:.5rem;align-items:center;justify-content:center;padding:.6rem 1.25rem;border:1px solid var(--foreground);border-radius:var(--radius-lg);background:var(--card);font-size:1rem;font-weight:500;transition:background-color var(--t-control) var(--ease)}.care-secondary:hover{background:var(--surface)}
 button:disabled{cursor:wait;opacity:.65}
 .care-home-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:4rem;align-items:center}
 .care-service-list{border-top:1px solid var(--border)}.care-service-list>article{display:grid;grid-template-columns:auto minmax(0,1fr) 13rem;gap:1.5rem;padding:2rem 0;border-bottom:1px solid var(--border)}
 .care-home-note{padding:1.25rem 1.5rem;background:var(--surface);border-left:3px solid var(--primary);border-radius:0 .5rem .5rem 0;overflow-wrap:anywhere}
-.care-segments{display:flex;width:fit-content;max-width:100%;gap:.3rem;padding:.3rem;border:1px solid var(--input);border-radius:.65rem;background:var(--card)}.care-segments>a,.care-segments>label{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.5rem 1rem;min-height:2.75rem;border-radius:.4rem;font-size:.875rem;cursor:pointer}.care-segments .selected{background:var(--soft);color:var(--primary);font-weight:600}.care-segments input{width:1rem;height:1rem;accent-color:var(--primary)}
+.care-segments{display:flex;color:var(--foreground);width:fit-content;max-width:100%;gap:.3rem;padding:.3rem;border:1px solid var(--input);border-radius: var(--radius-lg);background:var(--card)}.care-segments>a,.care-segments>label{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.5rem 1rem;min-height:2.75rem;border-radius:.4rem;font-size:.875rem;cursor:pointer}.care-segments .selected{background:var(--soft);color:var(--primary);font-weight:600}.care-segments input{width:1rem;height:1rem;accent-color:var(--primary)}
 .care-status{display:inline-flex;align-items:center;gap:.4rem;color:var(--muted-foreground);font-size:.875rem;font-weight:500}
 .care-feedback{padding:.85rem;border:1px solid var(--warning);border-radius:.5rem;color:var(--foreground);font-size:.875rem}
 .care-filter-dialog{width:min(28rem,100%);max-height:100dvh;height:100dvh;max-width:100%;margin:0;padding:1.25rem;border:0;background:var(--background);color:var(--foreground);overflow-y:auto}.care-filter-dialog::backdrop{background:#0008}
@@ -360,7 +360,7 @@ input:focus-visible,textarea:focus-visible{outline:2px solid var(--ring);outline
 
 /* Browser-owned surfaces. Left unstyled these ship the UA defaults — a blue
    highlight, a black caret and light scrollbars that stay light in dark mode. */
-::selection { background: var(--soft); color: var(--primary); }
+::selection { background: var(--open); color: var(--open-foreground); }
 html { scrollbar-color: var(--input) transparent; }
 input, textarea, select { caret-color: var(--primary); }
 

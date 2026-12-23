@@ -113,7 +113,7 @@ export default async function AdminPage() {
             {stats.map(({ Icon, label, value, source }) => (
               <div key={label} className="rounded-xl border border-border bg-background p-5">
                 <div className="flex items-center justify-between">
-                  <Icon className="size-5 text-accent" />
+                  <Icon className="size-5 text-primary" />
                   <span className="rounded bg-muted px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-muted-foreground">
                     {source}
                   </span>

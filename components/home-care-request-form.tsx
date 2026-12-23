@@ -1,16 +1,15 @@
 'use client'
 import Link from 'next/link'
 import {useActionState,useState} from 'react'
-import {ArrowRight,CheckCircle2} from 'lucide-react'
 import {submitHomeCare,cancelHomeCare,reviewHomeCare} from '@/app/actions/home-care'
 import {CARE_WINDOWS,HOME_CARE_SERVICES,careServiceName,type HomeCareService,type CareAudience} from '@/lib/home-care'
 
 export function HomeCareRequestForm({requestKey,initialService,initialAudience,family,pets,today}:{requestKey:string;initialService:HomeCareService;initialAudience:CareAudience;family:{id:string;name:string}[];pets:{id:string;name:string}[];today:string}){
  const [service,setService]=useState(initialService),[audience,setAudience]=useState(initialAudience)
  const [state,action,pending]=useActionState(submitHomeCare,{})
- if(state.id)return <div role="status" className="care-panel p-6 sm:p-8"><CheckCircle2 className="size-8 text-success"/><h2 className="mt-4 text-2xl">Request received</h2><p className="mt-3 text-muted-foreground">{state.notice} This is not a confirmed appointment or reserved stay. Check your requests for a review response.</p><Link href="/account/home-care" className="care-button mt-6">View my requests<ArrowRight className="size-4"/></Link></div>
+ if(state.id)return <div role="status" className="care-panel p-6"><h2 className="text-2xl">Request received</h2><p className="mt-3 text-muted-foreground">{state.notice} This is not a confirmed appointment or reserved stay. Check your requests for a review response.</p><Link href="/account/home-care" className="care-button mt-6">View my requests</Link></div>
  // A returned validation error still completes a server action; keep the user's draft when React resets the form.
- return <form action={action} onReset={event=>event.preventDefault()} className="care-panel space-y-6 p-5 sm:p-8">
+ return <form action={action} onReset={event=>event.preventDefault()} className="space-y-6">
   <input type="hidden" name="requestKey" value={requestKey}/>
   <fieldset><legend className="mb-3 text-sm font-semibold">Who needs care?</legend><div className="care-segments">{(['human','pet'] as const).map(kind=><label key={kind} className={audience===kind?'selected':''}><input type="radio" name="audience" value={kind} checked={audience===kind} onChange={()=>setAudience(kind)}/>{kind==='human'?'A person':'A pet'}</label>)}</div></fieldset>
   <label className="block text-sm font-medium">Service<select className="field mt-2" name="service" value={service} onChange={e=>setService(e.target.value as HomeCareService)}>{HOME_CARE_SERVICES.map(s=><option key={s} value={s}>{careServiceName(s,audience)}</option>)}</select></label>
@@ -22,7 +21,7 @@ export function HomeCareRequestForm({requestKey,initialService,initialAudience,f
   <label className="flex min-h-11 items-start gap-3 text-sm"><input type="checkbox" className="mt-1 size-5 shrink-0" required name="consent"/><span>I agree to share this request with Mend’s care coordination team for review and contact. <Link className="underline" href="/policies/privacy">Privacy policy</Link></span></label>
   {state.error&&<p role="alert" className="care-feedback">{state.error}</p>}
   <p className="text-sm text-muted-foreground">No payment is taken. Service availability, suitability and a quote must be reviewed before care can be arranged. For urgent care, contact a local emergency service.</p>
-  <button className="care-button w-full sm:w-auto" disabled={pending||(audience==='pet'&&!pets.length)}>{pending?'Saving request…':'Send care request'}<ArrowRight className="size-4"/></button>
+  <button className="care-button w-full sm:w-auto" disabled={pending||(audience==='pet'&&!pets.length)}>{pending?'Saving request…':'Send care request'}</button>
  </form>
 }
 

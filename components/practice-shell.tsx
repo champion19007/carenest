@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import {
-  Activity, BarChart3, CalendarDays, ChevronDown, Inbox, LogOut, Menu,
+  Activity, BarChart3, CalendarDays, ChevronDown, Inbox, LayoutList, LogOut, Menu,
   Megaphone, MessagesSquare, Package, Plug, Plus, Receipt, Search,
   Settings, UserRound, UsersRound, Wallet,
 } from 'lucide-react'
@@ -14,6 +14,7 @@ import { ThemeToggle } from './theme-toggle'
 import { Dialog } from './workspace/forms'
 
 const daily = [
+  { href: '/practice', label: 'Overview', Icon: LayoutList },
   { href: '/practice/calendar', label: 'Calendar', Icon: CalendarDays },
   { href: '/practice/patients', label: 'Patients', Icon: UsersRound },
   { href: '/practice/requests', label: 'Visit requests', Icon: Inbox },
@@ -43,7 +44,7 @@ export function PracticeShell({ children, clinicLabel, clinicianName, demo = fal
 }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/')
+  const isActive = (href: string) => pathname === href || (href !== '/practice' && pathname.startsWith(href + '/'))
   const renderLink = ({ href, label, Icon }: typeof daily[number]) =>
     <Link key={href} href={href} onClick={() => setOpen(false)}
       aria-current={isActive(href) ? 'page' : undefined}>
