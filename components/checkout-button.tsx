@@ -10,7 +10,7 @@ export async function loadCheckout(){
  await loading;if(!window.Cashfree){loading=undefined;throw new Error('Cashfree checkout is unavailable.')}
 }
 async function verifyOrder(orderId:string,demo:boolean){
- const response=await fetch('/api/payments/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:orderId,demo})}),result=await response.json()
+ const response=await fetch('/api/payments/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:orderId,demo})}).catch(()=>{throw new Error('We could not reach Mend. If you have already paid, do not pay again. Check the payment status when you are back online.')}),result=await response.json()
  if(!response.ok)throw new Error(result.error??'Payment verification failed.')
  return result
 }
@@ -23,7 +23,7 @@ export function CheckoutButton({invoiceId,requestKey,demo=false,bookingId}:{invo
  async function open(){
   setPending(true);setMessage('Preparing Cashfree sandbox checkout…')
   try{
-   const response=await fetch('/api/payments/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invoiceId,requestKey:intent,demo})}),order=await response.json()
+   const response=await fetch('/api/payments/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invoiceId,requestKey:intent,demo})}).catch(()=>{throw new Error('We could not reach Mend, so checkout did not open. Check your connection and try again.')}),order=await response.json()
    if(!response.ok)throw new Error(order.error??'Order creation failed.')
    if(order.mode!=='sandbox'||typeof order.paymentSessionId!=='string'||typeof order.externalOrderId!=='string')throw new Error('A valid sandbox checkout session is required.')
    setLastOrder(order.externalOrderId);await loadCheckout()
